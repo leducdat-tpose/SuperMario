@@ -57,6 +57,10 @@ public:
 	virtual void SetCollisionPosition(const FVector2D& Position) = 0;
 	// The source itself as a collider, so it is never its own target (may be nullptr).
 	virtual const ICollider* GetSelfCollider() const { return nullptr; }
+	// Legacy gating: an inactive (disabled/deleted) source neither moves nor collides; a source that
+	// cannot scan (not collidable, no box) only moves freely.
+	virtual bool IsSourceActive() const { return true; }
+	virtual bool CanScan() const { return true; }
 
 	// No collision this step: move freely (legacy OnNoCollision: position += velocity * dt).
 	virtual void OnNoCollision(float DeltaMs) = 0;

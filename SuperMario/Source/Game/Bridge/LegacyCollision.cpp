@@ -54,10 +54,13 @@ void FLegacySource::SetCollisionPosition(const FVector2D& Position) { Object->Se
 
 void FLegacySource::OnNoCollision(float DeltaMs) { Object->OnNoCollision((DWORD)DeltaMs); }
 
+bool FLegacySource::IsSourceActive() const { return Object->IsEnable() && !Object->IsDeleted(); }
+bool FLegacySource::CanScan() const { return Object->CanCollideAsSource(); }
+
 void FLegacySource::OnCollisionHit(const FHitResult& Hit)
 {
-	// Only colliders made by this bridge reach a legacy object.
-	const FLegacyCollider* Target = static_cast<const FLegacyCollider*>(Hit.Other);
+	const FLegacyCollider* Target = dynamic_cast<const FLegacyCollider*>(Hit.Other);
+	if (Target == nullptr) return;
 	CCollisionEvent Event(Hit.Time, Hit.NormalX, Hit.NormalY, Hit.Delta.X, Hit.Delta.Y, Target->GetLegacyObject(), Object);
 	Object->OnCollisionWith(&Event);
 }

@@ -75,8 +75,10 @@ void FCollisionSystem::SweptAABB(const FBox2D& Moving, const FVector2D& Delta, c
 
 	if ((tx_entry < 0.0f && ty_entry < 0.0f) || tx_entry > 1.0f || ty_entry > 1.0f) return;
 
-	t_entry = (std::max)(tx_entry, ty_entry);
-	t_exit = (std::min)(tx_exit, ty_exit);
+	// Written like the Windows max/min macros the legacy code used: for equal values they return the
+	// second argument, which matters for the sign of zero (std::max/min return the first).
+	t_entry = tx_entry > ty_entry ? tx_entry : ty_entry;
+	t_exit = tx_exit < ty_exit ? tx_exit : ty_exit;
 
 	if (t_entry > t_exit) return;
 
@@ -133,11 +135,15 @@ void FCollisionSystem::Filter(std::vector<FEvent>& Events, int& OutX, int& OutY,
 // Port of CCollision::Process (Scan, Filter, resolve, callbacks).
 void FCollisionSystem::Process(ICollisionSource& Source, float DeltaMs, const std::vector<ICollider*>& Targets)
 {
+	// Same gating as the legacy Process.
+	if (!Source.IsSourceActive()) return;
+
 	// Scan
 	std::vector<FEvent> Events;
 	const ICollider* Self = Source.GetSelfCollider();
-	for (ICollider* Target : Targets)
+	for (size_t i = 0; Source.CanScan() && i < Targets.size(); i++)
 	{
+		ICollider* Target = Targets[i];
 		if (Target == nullptr || Target == Self || !Target->IsColliderActive()) continue;
 		FEvent Event = Sweep(Source, DeltaMs, Target);
 		const FHitResult& Hit = Event.Hit;

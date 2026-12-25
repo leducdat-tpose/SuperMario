@@ -40,8 +40,11 @@ public:
 	FVector2D GetCollisionPosition() const override;
 	void SetCollisionPosition(const FVector2D& Position) override;
 	const ICollider* GetSelfCollider() const override { return Self; }
+	bool IsSourceActive() const override;
+	bool CanScan() const override;
 	void OnNoCollision(float DeltaMs) override;
-	// Delivered to the legacy OnCollisionWith as a CCollisionEvent.
+	// Delivered to the legacy OnCollisionWith as a CCollisionEvent (only hits on legacy colliders;
+	// hits on new-framework colliders reach legacy code through proxies, not here).
 	void OnCollisionHit(const FHitResult& Hit) override;
 
 private:
