@@ -177,7 +177,12 @@ void CCollision::Scan(LPGAMEOBJECT objSrc, DWORD dt, vector<LPGAMEOBJECT>* objDe
 {
 	for (UINT i = 0; i < objDests->size(); i++)
 	{
-		LPCOLLISIONEVENT e = SweptAABB(objSrc, dt, objDests->at(i));
+		LPGAMEOBJECT objDest = objDests->at(i);
+		// Never collide with itself, nor with objects that are disabled, deleted or have no box.
+		if (objDest == objSrc) continue;
+		if (!objDest->IsEnable() || objDest->IsDeleted() || !objDest->IsCollisionEnabled()) continue;
+
+		LPCOLLISIONEVENT e = SweptAABB(objSrc, dt, objDest);
 
 		if (e->WasCollided() == 1)
 			coEvents.push_back(e);
@@ -241,7 +246,7 @@ void CCollision::Process(LPGAMEOBJECT objSrc, DWORD dt, vector<LPGAMEOBJECT>* co
 	coEvents.clear();
 	//Need modify at here
 	//Have to Scan other object not base on IsCollidable or make them can collider
-	if (objSrc->IsCollidable())
+	if (objSrc->IsCollidable() && objSrc->IsCollisionEnabled())
 	{
 		Scan(objSrc, dt, coObjects, coEvents);
 	}

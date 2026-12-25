@@ -501,11 +501,8 @@ void CPlayScene::LoadObjectsFromMap()
 
 void CPlayScene::Update(DWORD dt)
 {
-	vector<LPGAMEOBJECT> coObjects;
-	for (size_t i = 1; i < objects.size(); i++)
-	{
-		coObjects.push_back(objects[i]);
-	}
+	// Every object is a potential collision target; CCollision::Scan skips the source itself.
+	vector<LPGAMEOBJECT> coObjects(objects.begin(), objects.end());
 
 	for (size_t i = 0; i < objects.size(); i++)
 	{

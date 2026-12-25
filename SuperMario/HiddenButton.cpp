@@ -29,7 +29,6 @@ void CHiddenButton::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 }
 void CHiddenButton::GetBoundingBox(float& l, float& t, float& r, float& b)
 {
-	if (!enable) return;
 	l = x - HIDDENBUTTON_BBOX_WIDTH / 2;
 	t = y - HIDDENBUTTON_BBOX_HEIGHT / 2;
 	r = l + HIDDENBUTTON_BBOX_WIDTH;

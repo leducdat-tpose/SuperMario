@@ -25,7 +25,6 @@ void CGoomba::SetSpecialAbility(bool specialAbility) {
 
 void CGoomba::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (!enable) return;
 	if (state == GOOMBA_STATE_DIE)
 	{
 		left = x - GOOMBA_BBOX_WIDTH / 2;

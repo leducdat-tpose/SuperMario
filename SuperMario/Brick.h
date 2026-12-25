@@ -33,6 +33,8 @@ public:
 	void Render();
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	void GetBoundingBox(float& l, float& t, float& r, float& b);
+	// While shown as a coin the brick has no collision of its own.
+	bool IsCollisionEnabled() override { return !isChangeToCoin; }
 	void ChangeToCoin();
 	void ChangeBackToBrick();
 	int GetType() const{

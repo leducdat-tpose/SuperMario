@@ -11,7 +11,6 @@ CMushroom::CMushroom(float x, float y, bool isGreen) :CGameObject(x, y)
 
 void CMushroom::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (!enable) return;
 	//From goomba code
 	left = x - MUSHROOM_BBOX_WIDTH / 2;
 	top = y - MUSHROOM_BBOX_HEIGHT / 2;

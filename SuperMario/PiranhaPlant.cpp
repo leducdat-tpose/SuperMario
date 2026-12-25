@@ -20,7 +20,6 @@ CPiranhaPlant::CPiranhaPlant(float x, float y,int type) :CGameObject(x, y)
 
 void CPiranhaPlant::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (!enable) return;
 	left = x - PIRANHAPLANT_BBOX_WIDTH / 2;
 	top = y - PIRANHAPLANT_BBOX_HEIGHT / 2;
 	right = left + PIRANHAPLANT_BBOX_WIDTH;

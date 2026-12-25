@@ -292,6 +292,9 @@ public:
 
 	int IsBlocking() { return (state != MARIO_STATE_DIE && untouchable == 0); }
 
+	// No collision while the power-up transform animation plays.
+	bool IsCollisionEnabled() override { return !inTransform; }
+
 	void OnNoCollision(DWORD dt);
 	void OnCollisionWith(LPCOLLISIONEVENT e);
 	void SetLevel(int l);

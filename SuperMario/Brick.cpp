@@ -4,7 +4,7 @@ void CBrick::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	if (type != TYPE_GOLD_BRICK) return;
 	CHiddenButton* hiddenbutton = (CHiddenButton*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetHiddenButton();
-	if (hiddenbutton->GetIsClicked() && hiddenbutton->IsEnable() && !isChangeToCoin)
+	if (hiddenbutton != nullptr && hiddenbutton->GetIsClicked() && hiddenbutton->IsEnable() && !isChangeToCoin)
 	{
 		ChangeToCoin();
 	}
@@ -56,7 +56,6 @@ void CBrick::Render()
 
 void CBrick::GetBoundingBox(float& l, float& t, float& r, float& b)
 {
-	if (isChangeToCoin == true) return;
 	l = x - BRICK_BBOX_WIDTH / 2;
 	t = y - BRICK_BBOX_HEIGHT / 2;
 	r = l + BRICK_BBOX_WIDTH;

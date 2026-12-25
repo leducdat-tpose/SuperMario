@@ -14,6 +14,8 @@ CGameObject::CGameObject()
 	vx = vy = 0;
 	nx = 1;
 	state = -1;
+	dynamicObject = 0;
+	enable = true;
 	isDeleted = false;
 }
 

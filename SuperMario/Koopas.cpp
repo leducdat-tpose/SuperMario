@@ -24,7 +24,6 @@ void CKoopas::SetSpecialAbility(bool specialAbility) {
 
 void CKoopas::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (!enable) return;
 	if (state == KOOPAS_STATE_WALKING_RIGHT)
 	{
 		left = x - KOOPAS_BBOX_WIDTH / 2;

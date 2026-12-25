@@ -30,7 +30,6 @@ CFireBall::CFireBall(float x, float y, float disX, float disY) :CGameObject(x, y
 
 void CFireBall::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (!enable) return;
 	left = x - FIREBALL_BBOX_WIDTH / 2;
 	top = y  - FIREBALL_BBOX_HEIGHT / 2;
 	right = left + FIREBALL_BBOX_WIDTH;

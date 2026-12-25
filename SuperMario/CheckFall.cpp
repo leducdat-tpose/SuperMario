@@ -1,7 +1,6 @@
 #include "CheckFall.h"
 void CCheckFall::GetBoundingBox(float& l, float& t, float& r, float& b)
 {
-	if (!enable) return;
 	l = x - bboxWidth / 2;
 	t = y - bboxHeight / 2;
 	r = l + bboxWidth;

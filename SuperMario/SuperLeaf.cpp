@@ -10,7 +10,6 @@ CSuperLeaf::CSuperLeaf(float x, float y) :CGameObject(x, y)
 
 void CSuperLeaf::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (!enable) return;
 	left = x - SUPERLEAF_BBOX_WIDTH / 2;
 	top = y - SUPERLEAF_BBOX_HEIGHT / 2;
 	right = left + SUPERLEAF_BBOX_WIDTH;

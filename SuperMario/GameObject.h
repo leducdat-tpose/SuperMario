@@ -70,6 +70,10 @@ public:
 	//
 	virtual int IsCollidable() { return 0; };
 
+	// Does this object currently have a collision box at all? When false it is skipped as a
+	// collision target and does not scan as a source. GetBoundingBox must still write all four values.
+	virtual bool IsCollisionEnabled() { return true; }
+
 	virtual int IsCollidableInside() { return 0; };
 
 	// When no collision has been detected (triggered by CCollision::Process)
@@ -83,7 +87,7 @@ public:
 
 	virtual int IsDirectionColliable(float nx, float ny) { return 1; }
 
-	~CGameObject();
+	virtual ~CGameObject();
 
 	static bool IsDeleted(const LPGAMEOBJECT& o) { return o->isDeleted; }
 };
