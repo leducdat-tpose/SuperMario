@@ -180,6 +180,7 @@
     <ClInclude Include="GameClock.h" />
     <ClInclude Include="InputRecorder.h" />
     <ClInclude Include="StateLog.h" />
+    <ClInclude Include="GameEngine.h" />
     <ClInclude Include="DebugOverlay.h" />
   </ItemGroup>
   <ItemGroup>
@@ -225,6 +226,7 @@
     <ClCompile Include="AutomationDriver.cpp" />
     <ClCompile Include="InputRecorder.cpp" />
     <ClCompile Include="StateLog.cpp" />
+    <ClCompile Include="GameEngine.cpp" />
     <ClCompile Include="DebugOverlay.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
