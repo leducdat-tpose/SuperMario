@@ -232,7 +232,7 @@ GameMode được chọn theo map (property trong file map), thay cho `if (id ==
 
 ## 4. Các phase
 
-> **Tiến độ (2026-12-25):** Phase 0a, 0b, 1 xong; Phase 2 xong phần engine core và UWorld trong scene (branch `refactor/phase-0a` → `0b` → `1` → `2`). Chi tiết ở mục 9.
+> **Tiến độ (2026-12-25):** Phase 0a, 0b, 1, 2 xong; Phase 3 đang làm (branch `refactor/phase-0a` → `0b` → `1` → `2` → `3`). Chi tiết ở mục 9.
 
 ### Phase 0a — Build và dọn bug
 - [ ] Build CLI: `nuget restore SuperMario.sln` (`msbuild -restore` không xử lý `packages.config`), sau đó `msbuild SuperMario.sln /p:Configuration=Debug /p:Platform=x64`. Ghi lệnh vào README.
@@ -409,3 +409,8 @@ Bước 2 (tuỳ chọn): Tiled.
 - **Còn mở:** một bản ghi chơi tay thật trong bộ test; `v = a*dt` ở Coin/FireBall/Effects/PiranhaPlant/SuperLeaf (không còn phụ thuộc dt vì dt luôn 16).
 - **Phase 1 (sau review):** `Render` không còn ghi trạng thái gameplay (kick); phím giữ xử lý mỗi bước, sự kiện phím ở bước đầu; nhả phím trong lúc pause được giao khi resume; đo thời gian bằng QueryPerformanceCounter.
 - **Phase 2 (đang làm):** source chuyển vào `SuperMario/Source/{Engine,Game}` (code cũ ở `Source/Game/Legacy`), chỉ còn x64, `Tools/Project/sync_project.py` đồng bộ `.vcxproj`. Engine core: `FVector2D`, `FBox2D`, `TDelegate`, `TMulticastDelegate`, `LOG`, `UObject`, `AActor`, `UActorComponent`, `USceneComponent` (attach), `UWorld` (spawn/destroy hoãn tới ranh giới bước, tick group, `FActorHandle`, render theo layer), `FTimerManager`; `--selftest` (44 check). `CPlayScene` sở hữu một `UWorld` và tick nó sau object cũ; `AAutomationProbe` + script `world_probe` kiểm tra trong game thật. Thay cho cầu nối `ALegacyActor`/proxy: object cũ vẫn ở danh sách của `CPlayScene`, actor mới ở `UWorld`; va chạm giữa hai bên làm ở Phase 3.
+- **Phase 3 (đang làm):**
+  - `FCollisionSystem` là bản port 1:1 của `CCollision`; test parity 20.000 tình huống (gồm callback đổi blocking / xoá target / đổi kích thước source, t = 0, t = 1, góc, dt 16/32/64) giống hệt từng bit. Cầu nối `FLegacyCollider` / `FLegacySource`.
+  - `UBoxComponent`, `UPlatformerMovementComponent` (đúng thứ tự xử lý của Mario: giảm tốc theo bước, kẹp vận tốc có dấu), `UWorld::GatherColliders` (object cũ + box của actor). `ATestRunner` chạy trong màn 1 và va chạm với địa hình cũ.
+  - State log chung cho object cũ và actor (id ổn định, tên bỏ tiền tố C/A, `o=` cho thứ tự cập nhật). Bộ đếm `COVERAGE()` + `expect_coverage` để chứng minh script thật sự chạy qua nhánh xử lý.
+  - **Còn lại:** script phủ thêm (đá mai vào gạch / LuckyBox, Mario bị thương, đuôi phá gạch, nút ẩn → coin); đổi code cũ từ `dynamic_cast` theo kiểu sang interface (`IStompable`, `IPickup`, `IBumpable`); object cũ va chạm được với actor qua proxy; component sprite/flipbook, input, pawn, controller. Sau đó mới chuyển Coin, Goomba, cuối cùng là Mario.
