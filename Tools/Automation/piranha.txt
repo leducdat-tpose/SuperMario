@@ -1,0 +1,24 @@
+# Piranha plant at the pipe near x=360: its fireball hits big Mario (shrinks); later Mario drops
+# onto the plant and is hurt by touching it.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+setlevel 2
+wait 90
+teleport 300 380    # in front of the pipe: the plant shoots at the player
+wait 330            # the plant rises, waits 2 s and shoots at the player
+wait 30
+state after_fireball
+shot ../Saved/Automation/piranha/01_fireball.png
+wait 170            # untouchable time is over
+teleport 360 310 0 0.2   # drop onto the plant (it is up out of the pipe again later)
+wait 200
+state after_plant
+expect_coverage Mario.FireBall Mario.PiranhaPlant
+quit
