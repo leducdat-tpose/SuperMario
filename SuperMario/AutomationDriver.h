@@ -25,6 +25,7 @@
 		                         change that must not show in the shot
 		state [label]            write scene / player state to the log
 		objects [radius]         log non-static objects within radius (default 200) of the player
+		teleport <x> <y>         move the player there with zero speed (test setup)
 		quit                     exit the game (also happens after the last command)
 
 	Key events are derived from state changes: a key pressed and released in the same frame produces

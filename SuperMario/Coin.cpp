@@ -19,6 +19,7 @@ CCoin::CCoin(float x, float y, bool fromLuckyBox) : CGameObject(x, y)
 
 void CCoin::Render()
 {
+	if (bCollected) return;
 	CAnimations* animations = CAnimations::GetInstance();
 	animations->Get(ID_ANI_COIN)->Render(x, y);
 
@@ -35,6 +36,7 @@ void CCoin::GetBoundingBox(float& l, float& t, float& r, float& b)
 
 void CCoin::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
+	if (bCollected) return;
 	vy = ay * dt;
 	vx = ax * dt;
 	if (FGameClock::NowMs() - fly_start > TIME_FLY_UP && fromLuckyBox)

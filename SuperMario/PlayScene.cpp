@@ -506,6 +506,9 @@ void CPlayScene::Update(DWORD dt)
 
 	for (size_t i = 0; i < objects.size(); i++)
 	{
+		// The HUD is updated exactly once below; updating it here as well made the level timer run
+		// twice as fast whenever the player was within 300 px of the HUD object.
+		if (objects[i] == hud) continue;
 		if (abs(objects[i]->GetPositionX() - player->GetPositionX()) <= 300)
 			objects[i]->Update(dt, &coObjects);
 	}
@@ -519,6 +522,8 @@ void CPlayScene::Update(DWORD dt)
 
 	PurgeDeletedObjects();
 }
+#define CAMERA_TOP_MARGIN 60.0f
+
 void CPlayScene::UpdateCameraPosition()
 {
 	float cx, cy;
@@ -533,7 +538,10 @@ void CPlayScene::UpdateCameraPosition()
 	if (id == SCENE_1)
 	{
 		if (cx > 2495) cx = 2495;
-		if (150 < cy) cy = 255;
+		// Lock the bottom of the view to the ground; follow the player up only when they get within
+		// CAMERA_TOP_MARGIN px of the top of the view (used to snap 105 px at once when cy crossed 150).
+		cy = min(cy + game->GetBackBufferHeight() / 2 - CAMERA_TOP_MARGIN, 255.0f);
+		if (cy < 0) cy = 0;
 		if (mario->GetIsInSecretRoom())
 		{
 			cy = 416;

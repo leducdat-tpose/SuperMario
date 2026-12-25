@@ -217,6 +217,7 @@ class CMario : public CGameObject
 	ULONGLONG fly_cooldown_start;
 	ULONGLONG transform_start;
 	ULONGLONG switchscene_start;
+	static bool IsRunningSpeed(float speed) { return fabsf(speed) >= MARIO_RUNNING_SPEED - 0.0001f; }
 
 	BOOLEAN isOnPlatform;
 	BOOLEAN isNextToWall;

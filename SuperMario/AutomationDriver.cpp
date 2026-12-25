@@ -205,6 +205,16 @@ void FAutomationDriver::Execute(const FCommand& Command)
 	{
 		LogState(Arg(0));
 	}
+	else if (Command.Name == "teleport")
+	{
+		CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+		if (Scene != nullptr && Scene->GetPlayer() != nullptr)
+		{
+			Scene->GetPlayer()->SetPosition((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str()));
+			Scene->GetPlayer()->SetSpeed(0.0f, 0.0f);
+			Log("[INFO] frame %d teleport to (%s,%s)", Frame, Arg(0).c_str(), Arg(1).c_str());
+		}
+	}
 	else if (Command.Name == "objects")
 	{
 		LogObjects(Arg(0).empty() ? 200.0f : (float)atof(Arg(0).c_str()));

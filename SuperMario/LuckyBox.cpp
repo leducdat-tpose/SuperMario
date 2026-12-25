@@ -56,10 +56,9 @@ void CLuckyBox::SetIsCollected(bool isCollected) {
 	this->isCollected = isCollected;
 }
 
-bool CLuckyBox::GetIsCollected()
+void CLuckyBox::Bump()
 {
 	SetState(LUCKYBOX_STATE_DEFLECT);
-	return isCollected;
 }
 
 void CLuckyBox::SpawnObject()

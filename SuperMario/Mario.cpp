@@ -24,6 +24,14 @@
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	if (!enable) return;
+	// After dying, go back to the world map once the death animation had its time. This used to run
+	// inside SetState and only worked because the key handler calls SetState every frame.
+	if (state == MARIO_STATE_DIE && switchscene_start != (ULONGLONG)-1
+		&& FGameClock::NowMs() - switchscene_start > MARIO_SWITCH_SCENE_OVERWORLD_TIME)
+	{
+		switchscene_start = -1;
+		CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
+	}
 	if (inTransform)
 	{
 		vx = 0;
@@ -154,6 +162,7 @@ void CMario::OnCollisionWithTeleport(LPCOLLISIONEVENT e)
 void CMario::OnCollisionWithLuckybox(LPCOLLISIONEVENT e) {
 	CLuckyBox* luckybox = dynamic_cast<CLuckyBox*>(e->obj);
 	if (e->ny <= 0) return;
+	luckybox->Bump();
 	if (!luckybox->GetIsCollected())
 	{
 		switch (luckybox->GetTypeObjectSpawned())
@@ -340,7 +349,7 @@ int CMario::GetAniIdSmall()
 	int aniId = -1;
 	if (!isOnPlatform)
 	{
-		if (abs(vx) == MARIO_RUNNING_SPEED)
+		if (IsRunningSpeed(vx))
 		{
 			if (nx >= 0)
 				aniId = ID_ANI_MARIO_SMALL_JUMP_RUN_RIGHT;
@@ -378,7 +387,7 @@ int CMario::GetAniIdSmall()
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_SMALL_KICK_RIGHT;
-				else if (vx == MARIO_RUNNING_SPEED)
+				else if (IsRunningSpeed(vx))
 					aniId = ID_ANI_MARIO_SMALL_RUNNING_RIGHT;
 				else if (vx > 0 && vx < MARIO_RUNNING_SPEED)
 					aniId = ID_ANI_MARIO_SMALL_WALKING_RIGHT;
@@ -392,7 +401,7 @@ int CMario::GetAniIdSmall()
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_SMALL_KICK_LEFT;
-				else if (vx == -MARIO_RUNNING_SPEED)
+				else if (IsRunningSpeed(vx))
 					aniId = ID_ANI_MARIO_SMALL_RUNNING_LEFT;
 				else if (-MARIO_RUNNING_SPEED < vx && vx < 0)
 					aniId = ID_ANI_MARIO_SMALL_WALKING_LEFT;
@@ -411,7 +420,7 @@ int CMario::GetAniIdBig()
 	int aniId = -1;
 	if (!isOnPlatform)
 	{
-		if (abs(vx) == MARIO_RUNNING_SPEED)
+		if (IsRunningSpeed(vx))
 		{
 			if (nx >= 0)
 				aniId = ID_ANI_MARIO_JUMP_RUN_RIGHT;
@@ -449,7 +458,7 @@ int CMario::GetAniIdBig()
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_KICK_RIGHT;
-				else if (vx == MARIO_RUNNING_SPEED)
+				else if (IsRunningSpeed(vx))
 					aniId = ID_ANI_MARIO_RUNNING_RIGHT;
 				else if (vx > 0 && vx < MARIO_RUNNING_SPEED)
 					aniId = ID_ANI_MARIO_WALKING_RIGHT;
@@ -463,7 +472,7 @@ int CMario::GetAniIdBig()
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_KICK_LEFT;
-				else if (vx == -MARIO_RUNNING_SPEED)
+				else if (IsRunningSpeed(vx))
 					aniId = ID_ANI_MARIO_RUNNING_LEFT;
 				else if (-MARIO_RUNNING_SPEED < vx && vx < 0)
 					aniId = ID_ANI_MARIO_WALKING_LEFT;
@@ -481,7 +490,7 @@ int CMario::GetAniIdRaccoon()
 	int aniId = -1;
 	if (aniFly)
 	{
-		if (abs(vx) == MARIO_RUNNING_SPEED)
+		if (IsRunningSpeed(vx))
 		{
 			if (nx >= 0)
 			{
@@ -556,7 +565,7 @@ int CMario::GetAniIdRaccoon()
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_RACCOON_KICK_RIGHT;
-				else if (vx == MARIO_RUNNING_SPEED)
+				else if (IsRunningSpeed(vx))
 					aniId = ID_ANI_MARIO_RACCOON_RUNNING_RIGHT;
 				else if (vx > 0 && vx < MARIO_RUNNING_SPEED)
 					aniId = ID_ANI_MARIO_RACCOON_WALKING_RIGHT;
@@ -572,7 +581,7 @@ int CMario::GetAniIdRaccoon()
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_RACCOON_KICK_LEFT;
-				else if (vx == -MARIO_RUNNING_SPEED)
+				else if (IsRunningSpeed(vx))
 					aniId = ID_ANI_MARIO_RACCOON_RUNNING_LEFT;
 				else if (-MARIO_RUNNING_SPEED < vx && vx < 0)
 					aniId = ID_ANI_MARIO_RACCOON_WALKING_LEFT;
@@ -631,15 +640,8 @@ void CMario::Render()
 
 void CMario::SetState(int state)
 {
-	// DIE is the end state, cannot be changed! 
-	if (this->state == MARIO_STATE_DIE) {
-		if (FGameClock::NowMs() - switchscene_start > MARIO_SWITCH_SCENE_OVERWORLD_TIME)
-		{
-			CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
-			switchscene_start = -1;
-		}
-		return;
-	}
+	// DIE is the end state, cannot be changed! (The return to the world map is driven by Update.)
+	if (this->state == MARIO_STATE_DIE) return;
 	switch (autoMoving)
 	{
 	case 0: break;
@@ -680,14 +682,14 @@ void CMario::SetState(int state)
 		if (isOnPlatform)
 		{
 			if (!isFly) {
-				if (abs(this->vx) == MARIO_RUNNING_SPEED)
+				if (IsRunningSpeed(this->vx))
 					vy = -MARIO_JUMP_RUN_SPEED_Y;
 				else
 					vy = -MARIO_JUMP_SPEED_Y;
 				if (GetLevel() == MARIO_LEVEL_RACCOON) AllowToFly();
 			}
 			else {
-				if (abs(this->vx) == MARIO_RUNNING_SPEED)
+				if (IsRunningSpeed(this->vx))
 					vy = -MARIO_FLY_SPEED_Y;
 				else
 					vy = -MARIO_FLY_SPEED_Y / 2;

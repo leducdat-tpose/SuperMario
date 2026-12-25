@@ -17,11 +17,13 @@
 #define TYPE_NORMAL_BRICK 0
 #define TYPE_GOLD_BRICK 100
 
+class CCoin;
+
 class CBrick : public CGameObject {
 	int type;
 	bool isChangeToCoin;
 	ULONGLONG change_to_coin_start;
-	LPGAMEOBJECT coin;
+	CCoin* coin;
 public:
 	CBrick(float x, float y, int type = TYPE_NORMAL_BRICK) : CGameObject(x, y)
 	{

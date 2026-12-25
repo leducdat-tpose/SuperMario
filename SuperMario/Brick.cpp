@@ -21,6 +21,7 @@ void CBrick::ChangeToCoin()
 	change_to_coin_start = FGameClock::NowMs();
 	isChangeToCoin = true;
 	this->coin = new CCoin(this->x, this->y);
+	this->coin->SetOwnedByBrick();
 	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
 	if (playScene != nullptr)
 	{
@@ -33,11 +34,11 @@ void CBrick::ChangeToCoin()
 
 void CBrick::ChangeBackToBrick()
 {
-	if (!coin->IsDeleted())
-	{
-		coin->Delete();
-	}
-	else this->Delete();
+	// The coin is never freed while the brick shows it, so this pointer is valid here.
+	bool bCoinTaken = coin->IsCollected();
+	coin->ForceDelete();
+	coin = nullptr;
+	if (bCoinTaken) this->Delete();
 	isChangeToCoin = false;
 	change_to_coin_start = -1;
 }

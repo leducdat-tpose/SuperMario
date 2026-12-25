@@ -59,13 +59,17 @@ void CHitBox::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 void CHitBox::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 {
 	CKoopas* koopas = dynamic_cast<CKoopas*>(e->obj);
-	if ((koopas->GetState() != KOOPAS_STATE_HIDE && koopas->GetState() != KOOPAS_STATE_HIDE_FLIP) || koopas->GetState() == KOOPAS_STATE_HIDE_MOVING)
+	int koopasState = koopas->GetState();
+	if (koopasState == KOOPAS_STATE_HIDE || koopasState == KOOPAS_STATE_HIDE_FLIP)
 	{
-		koopas->SetState(KOOPAS_STATE_HIDE_FLIP);
-	}
-	else if (state == KOOPAS_STATE_HIDE_FLIP || state == KOOPAS_STATE_HIDE)
-	{
+		// A resting shell is knocked away in the direction of the swing.
+		koopas->SetDirKicked(nx >= 0 ? 1 : -1);
 		koopas->SetState(KOOPAS_STATE_HIDE_MOVING);
+	}
+	else
+	{
+		// Walking, flying or sliding: flip it onto its back.
+		koopas->SetState(KOOPAS_STATE_HIDE_FLIP);
 	}
 }
 void CHitBox::OnCollisionWithBrick(LPCOLLISIONEVENT e)

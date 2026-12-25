@@ -1,0 +1,33 @@
+# Camera: drop the player from high above; the view must follow smoothly, without a jump.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 120 120
+wait 1
+state f00
+shot ../Saved/Automation/camera/f00.png
+wait 6
+state f06
+shot ../Saved/Automation/camera/f06.png
+wait 6
+state f12
+shot ../Saved/Automation/camera/f12.png
+wait 6
+state f18
+shot ../Saved/Automation/camera/f18.png
+wait 6
+state f24
+shot ../Saved/Automation/camera/f24.png
+wait 6
+state f30
+shot ../Saved/Automation/camera/f30.png
+wait 40
+state landed
+shot ../Saved/Automation/camera/landed.png
+quit

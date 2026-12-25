@@ -51,7 +51,9 @@ public:
 	void SpawnObject();
 	void SetIsCollected(bool isCollected);
 	void SetState(int state);
-	bool GetIsCollected();
+	bool GetIsCollected() const { return isCollected; }
+	// Bounce the box (when hit from below or by a shell).
+	void Bump();
 	void SetTypeObjectSpawned(int objectSpawned) { this->objectSpawned = objectSpawned; }
 	int GetTypeObjectSpawned() const { return objectSpawned; }
 };

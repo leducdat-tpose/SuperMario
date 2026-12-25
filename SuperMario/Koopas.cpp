@@ -24,54 +24,14 @@ void CKoopas::SetSpecialAbility(bool specialAbility) {
 
 void CKoopas::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	if (state == KOOPAS_STATE_WALKING_RIGHT)
-	{
-		left = x - KOOPAS_BBOX_WIDTH / 2;
-		top = y - KOOPAS_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_BBOX_WIDTH;
-		bottom = top + KOOPAS_BBOX_HEIGHT;
-	}
-	else if (state == KOOPAS_STATE_WALKING_LEFT)
-	{
-		left = x - KOOPAS_BBOX_WIDTH / 2;
-		top = y - KOOPAS_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_BBOX_WIDTH;
-		bottom = top + KOOPAS_BBOX_HEIGHT;
-	}
-	else if (state == KOOPAS_STATE_HIDE || state == KOOPAS_STATE_HIDE_FLIP || state == KOOPAS_STATE_HIDE_MOVING)
-	{
-		left = x - KOOPAS_HIDE_BBOX_WIDTH / 2;
-		top = y - KOOPAS_HIDE_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_HIDE_BBOX_WIDTH;
-		bottom = top + KOOPAS_HIDE_BBOX_HEIGHT;
-	}
-	else if (state == PARAKOOPAS_STATE_WALKING_LEFT|| state == PARAKOOPAS_STATE_WALKING_RIGHT)
-	{
-		left = x - KOOPAS_BBOX_WIDTH / 2;
-		top = y - KOOPAS_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_BBOX_WIDTH;
-		bottom = top + KOOPAS_BBOX_HEIGHT;
-	}
-	else if (PARAKOOPAS_STATE_FLY_LEFT)
-	{
-		left = x - KOOPAS_BBOX_WIDTH / 2;
-		top = y - KOOPAS_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_BBOX_WIDTH;
-		bottom = top + KOOPAS_BBOX_HEIGHT;
-	}
-	else if (PARAKOOPAS_STATE_FLY_LEFT)
-	{
-		left = x - KOOPAS_BBOX_WIDTH / 2;
-		top = y - KOOPAS_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_BBOX_WIDTH;
-		bottom = top + KOOPAS_BBOX_HEIGHT;
-	}
-	else {
-		left = x - KOOPAS_BBOX_WIDTH / 2;
-		top = y - KOOPAS_BBOX_HEIGHT / 2;
-		right = left + KOOPAS_BBOX_WIDTH;
-		bottom = top + KOOPAS_BBOX_HEIGHT;
-	}
+	bool bInShell = (state == KOOPAS_STATE_HIDE || state == KOOPAS_STATE_HIDE_FLIP || state == KOOPAS_STATE_HIDE_MOVING);
+	// int on purpose: the original code used integer division for the half size.
+	int width = bInShell ? KOOPAS_HIDE_BBOX_WIDTH : KOOPAS_BBOX_WIDTH;
+	int height = bInShell ? KOOPAS_HIDE_BBOX_HEIGHT : KOOPAS_BBOX_HEIGHT;
+	left = x - width / 2;
+	top = y - height / 2;
+	right = left + width;
+	bottom = top + height;
 }
 
 void CKoopas::OnNoCollision(DWORD dt)
@@ -96,7 +56,7 @@ void CKoopas::OnCollisionWith(LPCOLLISIONEVENT e)
 	{
 		isFly = false;
 		if (state == PARAKOOPAS_STATE_FLY_LEFT) SetState(PARAKOOPAS_STATE_WALKING_LEFT);
-		else SetState(PARAKOOPAS_STATE_FLY_RIGHT);
+		else SetState(PARAKOOPAS_STATE_WALKING_RIGHT);
 	}
 	if (e->ny != 0)
 	{
@@ -161,6 +121,7 @@ void CKoopas::OnCollisionWithLuckyBox(LPCOLLISIONEVENT e)
 	CLuckyBox* luckybox = dynamic_cast<CLuckyBox*>(e->obj);
 	if (state == KOOPAS_STATE_HIDE_MOVING)
 	{
+		luckybox->Bump();
 		if (!luckybox->GetIsCollected())
 		{
 			CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
