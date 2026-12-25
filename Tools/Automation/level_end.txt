@@ -1,0 +1,20 @@
+# End of level 1: touching the random gadget finishes the level, Mario walks right on his own into
+# the portal, which goes back to the world map.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 2688 300 0 0.2   # above the random gadget at 2688,336: fall into it
+wait 30
+state gadget
+shot ../Saved/Automation/level_end/01_gadget.png
+wait 200
+state after_portal
+shot ../Saved/Automation/level_end/02_world_map.png
+expect_coverage Mario.RandomGadget Mario.Portal
+quit
