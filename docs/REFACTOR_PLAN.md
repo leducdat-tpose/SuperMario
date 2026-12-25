@@ -232,6 +232,8 @@ GameMode được chọn theo map (property trong file map), thay cho `if (id ==
 
 ## 4. Các phase
 
+> **Tiến độ (2026-12-25):** Phase 0a, 0b và 1 đã xong (branch `refactor/phase-0a` → `refactor/phase-0b` → `refactor/phase-1`). Chi tiết thay đổi so với kế hoạch ban đầu nằm ở mục 9.
+
 ### Phase 0a — Build và dọn bug
 - [ ] Build CLI: `nuget restore SuperMario.sln` (`msbuild -restore` không xử lý `packages.config`), sau đó `msbuild SuperMario.sln /p:Configuration=Debug /p:Platform=x64`. Ghi lệnh vào README.
 - [ ] Bỏ cấu hình Win32 (không khai báo `d3d10/dinput8` lib); chỉ giữ x64.
@@ -397,3 +399,11 @@ Bước 2 (tuỳ chọn): Tiled.
   - Thêm chi tiết rendering (neo tâm, lệch nửa tile, 2 đường vẽ, spike flip) và chi tiết build (`.vcxproj`, NuGet path, working dir).
   - Bỏ hoặc hoãn `AAIController`, `APlayerState`, `TSubclassOf`, subsystems, Enhanced Input, `UUserWidget` (§5).
   - Đổi "done when" thành tiêu chí kiểm tra được (replay, grep = 0, số dòng).
+
+## 9. Đã làm (Phase 0a – 1)
+
+- **Phase 0a:** build CLI x64 (NuGet restore), bỏ Win32; destructor virtual; init `enable`/`dynamicObject`; collision bỏ qua chính nó / object tắt / object không có box (`IsCollisionEnabled`), box luôn được ghi đủ; object tắt không di chuyển; các bug logic (HUD timer x2, tail vs mai, parakoopa, camera snap, chuyển cảnh khi chết, coin của gạch vàng, LuckyBox getter); leak/ownership khi unload; overlay debug (O); view 302x202 thành một hằng số, cửa sổ scale nguyên theo DPI, không resize; xoá `Grid`; phím debug chỉ trong bản Debug.
+- **Thêm ngoài kế hoạch:** `FAutomationDriver` (script, inject input, chụp backbuffer) và `FGameClock` (đồng hồ ảo) được làm trước Phase 0b để mọi thay đổi đều kiểm tra được bằng hình và log.
+- **Phase 0b:** `--record` / `--replay` (dt, phím, event theo thứ tự, action, frame không có input `D:!`), `--statelog` với hash của mọi object, `Tools/Automation/run_tests.py` + golden cho 6 script (smoke, tail attack, camera, reload, pause, game over). Bản Release chạy hai lần khớp golden của Debug.
+- **Phase 1:** bước mô phỏng cố định 16 ms qua accumulator (1–4 bước/frame, input ở bước đầu); pause = world và đồng hồ đứng yên; `UGameEngine` giữ cửa sổ và vòng lặp. `FTimerManager` chuyển sang Phase 2 cùng `UWorld`.
+- **Còn mở:** một bản ghi chơi tay thật trong bộ test; `v = a*dt` ở Coin/FireBall/Effects/PiranhaPlant/SuperLeaf (không còn phụ thuộc dt vì dt luôn 16).

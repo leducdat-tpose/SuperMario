@@ -34,16 +34,26 @@ Yêu cầu: Visual Studio 2022 (MSBuild), Windows 10 1703 trở lên.
 Chạy game với thư mục làm việc là `SuperMario/` (asset được load theo đường dẫn tương đối).
 
 ### AUTOMATION
-Game có thể chạy bằng script, ở chế độ nền, không dùng bàn phím thật:
+Game có thể chạy bằng script hoặc replay, ở chế độ nền, không dùng bàn phím thật:
 
 ```powershell
 cd SuperMario
 ..\x64\Debug\SuperMario.exe --script ..\Tools\Automation\smoke_title.txt
 ```
 
-- Mỗi frame dùng dt cố định 16 ms, nên cùng một script luôn cho cùng kết quả.
-- Lệnh: `wait`, `press`, `release`, `hold`, `shot`, `state`, `objects`, `teleport`, `quit` (xem `SuperMario/AutomationDriver.h`).
+- Mô phỏng chạy theo bước cố định 16 ms; cùng một script hoặc replay luôn cho cùng kết quả.
+- Lệnh script: `wait`, `press`, `release`, `hold`, `shot`, `state`, `objects`, `teleport`, `kill`, `setlevel`, `bbox`, `overlay`, `quit` (xem `SuperMario/AutomationDriver.h`).
+- `--record <file>`: ghi input từng frame (cả khi chơi tay); `--replay <file>`: phát lại.
+- `--statelog <file>` / `--statelog-full <file>`: ghi trạng thái từng frame (kèm hash của mọi object).
+- `--frame-ms <n>`: chạy script qua vòng lặp thời gian thực (accumulator) với frame dài n ms.
 - Ảnh chụp và log nằm trong `Saved/Automation/` (không commit).
-- Script có sẵn trong `Tools/Automation/`: `smoke_title`, `tail_attack`, `camera_fall`, `reload_level`, `pause`.
+
+Chạy toàn bộ test hồi quy (so với `Tools/Automation/golden/`):
+
+```powershell
+python Tools\Automation\run_tests.py
+```
+
+`--update` để chấp nhận kết quả mới, `--config Release --twice` để chạy bản Release hai lần, `--verbose` để in từng object ở frame đầu tiên bị lệch.
 
 Phím debug (chỉ bản Debug): `1/2/3` đổi dạng, `0` chết, `U` phòng bí mật, `I` bounding box, `O` overlay, `P` về world map, `T` log vị trí.
