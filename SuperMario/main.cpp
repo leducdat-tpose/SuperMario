@@ -242,8 +242,9 @@ int WINAPI WinMain(
 	// Game time is always the sum of the dt given to Update (see RunFrame).
 	FGameClock::EnableVirtualTime();
 
-	// Draw at real pixels on high-DPI screens, and pick the integer scale from the DPI.
-	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+	// Draw at real pixels on high-DPI screens, and pick the integer scale from the system DPI.
+	// System-aware (not per-monitor): on a monitor with another DPI Windows rescales the window.
+	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
 	UINT dpi = GetDpiForSystem();
 	int viewScale = max(1, (int)(VIEW_SCALE * dpi / 96.0f + 0.5f));
 

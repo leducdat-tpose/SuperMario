@@ -1,0 +1,18 @@
+# Pause in level 1: the pause banner must be centred in the view.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+hold W 2            # pause
+wait 10
+state paused
+shot ../Saved/Automation/pause/01_paused.png
+hold W 2            # resume
+wait 10
+state resumed
+quit

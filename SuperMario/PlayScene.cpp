@@ -522,7 +522,8 @@ void CPlayScene::Update(DWORD dt)
 
 	PurgeDeletedObjects();
 }
-#define CAMERA_TOP_MARGIN 60.0f
+// Distance from the top of the view at which the camera starts following the player up.
+static constexpr float CAMERA_TOP_MARGIN = 60.0f;
 
 void CPlayScene::UpdateCameraPosition()
 {
@@ -540,7 +541,7 @@ void CPlayScene::UpdateCameraPosition()
 		if (cx > 2495) cx = 2495;
 		// Lock the bottom of the view to the ground; follow the player up only when they get within
 		// CAMERA_TOP_MARGIN px of the top of the view (used to snap 105 px at once when cy crossed 150).
-		cy = min(cy + game->GetBackBufferHeight() / 2 - CAMERA_TOP_MARGIN, 255.0f);
+		cy = min(mario->GetPositionY() - CAMERA_TOP_MARGIN, 255.0f);
 		if (cy < 0) cy = 0;
 		if (mario->GetIsInSecretRoom())
 		{

@@ -30,4 +30,13 @@ shot ../Saved/Automation/camera/f30.png
 wait 40
 state landed
 shot ../Saved/Automation/camera/landed.png
+teleport 300 30     # near the top of the map: the view must still follow
+wait 1
+state top_f00
+shot ../Saved/Automation/camera/top_f00.png
+wait 10
+state top_f10
+shot ../Saved/Automation/camera/top_f10.png
+wait 60
+state top_landed
 quit

@@ -317,9 +317,9 @@ void FAutomationDriver::LogState(const std::string& Label)
 	float X, Y, Vx, Vy;
 	Mario->GetPosition(X, Y);
 	static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
-	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d cam=(%.1f,%.1f)",
+	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d paused=%d cam=(%.1f,%.1f)",
 		Frame, Label.c_str(), Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(),
-		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), CamX, CamY);
+		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(Game->GetIsPauseGame() == 1), CamX, CamY);
 }
 
 void FAutomationDriver::LogObjects(float Radius)
