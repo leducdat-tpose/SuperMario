@@ -6,6 +6,7 @@
 #include "Mario.h"
 #include "OverGameMenu.h"
 #include "PlayScene.h"
+#include "DebugOverlay.h"
 
 void CSampleKeyHandler::OnKeyDown(int KeyCode)
 {
@@ -97,6 +98,9 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		break;
 	case DIK_I:
 		CGame::GetInstance()->OnOffDisplayBoundingBox();
+		break;
+	case DIK_O:
+		FDebugOverlay::Get()->Toggle();
 		break;
 	case DIK_P:
 		//CDataManager::getInstance()->SetIsFinishStage(playScene->GetId(), true);

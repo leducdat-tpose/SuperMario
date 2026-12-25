@@ -179,6 +179,7 @@
     <ClInclude Include="Utils.h" />
     <ClInclude Include="AutomationDriver.h" />
     <ClInclude Include="GameClock.h" />
+    <ClInclude Include="DebugOverlay.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
@@ -222,6 +223,7 @@
     <ClCompile Include="TileMaps.cpp" />
     <ClCompile Include="Utils.cpp" />
     <ClCompile Include="AutomationDriver.cpp" />
+    <ClCompile Include="DebugOverlay.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

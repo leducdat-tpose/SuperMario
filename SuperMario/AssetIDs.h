@@ -7,6 +7,12 @@
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 240
 
+// Size of the rendered view (back buffer) in game pixels. The level, HUD and camera were tuned for
+// this size; the window shows it at an integer scale (VIEW_SCALE) so pixels stay sharp.
+#define VIEW_WIDTH 302
+#define VIEW_HEIGHT 202
+#define VIEW_SCALE 2
+
 #define FILEPATH_FONT L"font\\SuperMarioBros.ttf"
 
 #define DEFAULT_TIME_PLAY 300

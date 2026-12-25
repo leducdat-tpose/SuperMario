@@ -27,14 +27,9 @@ void CGame::Init(HWND hWnd, HINSTANCE hInstance)
 	this->hInstance = hInstance;
 
 	// retrieve client area width & height so that we can create backbuffer height & width accordingly 
-	RECT r;
-	GetClientRect(hWnd, &r);
-	r.right = SCREEN_WIDTH + 1 - 20;
-	r.bottom = SCREEN_HEIGHT + 1 - 40;
-	backBufferWidth = r.right + 1;
-	backBufferHeight = r.bottom + 1;
-	
-	DebugOut(L"[INFO] Window's client area: width= %d, height= %d\n", r.right - 1, r.bottom - 1);
+	backBufferWidth = VIEW_WIDTH;
+	backBufferHeight = VIEW_HEIGHT;
+	DebugOut(L"[INFO] Back buffer: width= %d, height= %d\n", backBufferWidth, backBufferHeight);
 
 	// Create & clear the DXGI_SWAP_CHAIN_DESC structure
 	DXGI_SWAP_CHAIN_DESC swapChainDesc;

@@ -30,6 +30,7 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 #include "Game.h"
 #include "AutomationDriver.h"
 #include "GameClock.h"
+#include "DebugOverlay.h"
 #include "ObjectPool.h"
 #include "PlayScene.h"
 #include "GameObject.h"
@@ -98,6 +99,7 @@ void Render()
 	pD3DDevice->OMSetBlendState(g->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
 
 	CGame::GetInstance()->GetCurrentScene()->Render();
+	FDebugOverlay::Get()->Render();
 	
 	spriteHandler->End();
 	FAutomationDriver::Get()->AfterRender();
@@ -152,9 +154,12 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 }
 
 // One frame: input, update, render, then apply any scene switch requested during the frame.
+#define MAX_FRAME_DT 32	// ms; longer frames are clamped
+
 static void RunFrame(DWORD dt)
 {
 	FAutomationDriver::Get()->BeginFrame();
+	FDebugOverlay::Get()->OnFrame(dt);
 	CGame::GetInstance()->ProcessKeyboard();
 	Update(dt);
 	Render();
@@ -199,6 +204,8 @@ int Run()
 		if (dt >= tickPerFrame)
 		{
 			frameStart = now;
+			// After a stall (window drag, breakpoint) do not let objects jump through walls.
+			if (dt > MAX_FRAME_DT) dt = MAX_FRAME_DT;
 			RunFrame(dt);
 		}
 		else
@@ -240,7 +247,10 @@ int WINAPI WinMain(
 
 	game->Load(L"mario-sample.txt");
 
-	SetWindowPos(hWnd, 0, 0, 0, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER | (bScripted ? SWP_NOACTIVATE : 0));
+	// Size the window so its client area is exactly the view at VIEW_SCALE (sharp integer scaling).
+	RECT windowRect = { 0, 0, VIEW_WIDTH * VIEW_SCALE, VIEW_HEIGHT * VIEW_SCALE };
+	AdjustWindowRect(&windowRect, WS_OVERLAPPEDWINDOW, FALSE);
+	SetWindowPos(hWnd, 0, 0, 0, windowRect.right - windowRect.left, windowRect.bottom - windowRect.top, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER | (bScripted ? SWP_NOACTIVATE : 0));
 
 	Run();
 

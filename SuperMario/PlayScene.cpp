@@ -552,7 +552,10 @@ void CPlayScene::RenderMap()
 {
 	D3DXVECTOR3 camPosition = game->GetCameraPositon();
 	int startColDraw = (int)camPosition.x/TILE_WIDTH;
-	int endColDraw = startColDraw + SCREEN_WIDTH/TILE_WIDTH;
+	// Tiles are drawn centred on j*16, so covering the view needs VIEW_WIDTH/16 + 2 more columns.
+	int endColDraw = startColDraw + VIEW_WIDTH / TILE_WIDTH + 2;
+	// Never read past the last column of the map, whatever the camera clamp is.
+	if (numsColInMap > 0 && endColDraw > numsColInMap - 1) endColDraw = numsColInMap - 1;
 
 	for (int i = 0; i < numsRowInMap; i++)
 	{

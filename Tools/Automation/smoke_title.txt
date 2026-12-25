@@ -26,6 +26,10 @@ shot ../Saved/Automation/smoke/05_walking.png
 hold I 2            # toggle bounding boxes
 wait 4
 shot ../Saved/Automation/smoke/06_bbox.png
+wait 1
+hold O 2            # toggle debug overlay
+wait 4
+shot ../Saved/Automation/smoke/07_overlay.png
 release RIGHT
 wait 30
 state end
