@@ -3,64 +3,73 @@
 Mục tiêu: biến repo đồ án SE102 thành một codebase platformer 2D có kiến trúc **mô phỏng Unreal Engine** (Object / Actor / Component / World / GameMode…), dùng làm repo học tập.
 
 Nguyên tắc:
-- **Giống Unreal về khái niệm và naming, không bê nguyên cơ chế nặng.** Không reflection, không GC, không `UPROPERTY` / Blueprint. Ownership bằng `std::unique_ptr`, lifecycle bằng hàm virtual.
-- **Mỗi phase để game build và chơi được.** Không "big bang rewrite": framework mới chạy song song, object cũ được bọc lại rồi chuyển dần.
+- **Giống Unreal về khái niệm và naming, không bê nguyên cơ chế nặng.** Không reflection, không GC, không `UPROPERTY` / Blueprint. Ownership bằng `std::unique_ptr`, lifecycle bằng hàm virtual. Chỉ thêm khái niệm UE khi có chỗ dùng thật trong game này (xem §5 "Không làm / hoãn").
+- **Mỗi phase để game build và chơi được**, và được kiểm tra bằng replay (Phase 0b), không chỉ bằng "chơi thử".
 - **Mỗi phase = 1 branch / vài commit nhỏ**, review xong mới qua phase sau.
 - C++17: `enum class`, `constexpr` thay `#define`, không `using namespace std` trong header.
 
 ---
 
-## 1. Quy ước (Coding Standard kiểu Unreal)
+## 1. Quy ước
 
-### 1.1 Prefix
+### 1.1 Prefix (theo Unreal)
 
 | Prefix | Dùng cho | Ví dụ |
 |---|---|---|
 | `U` | Class kế thừa `UObject` nhưng **không** đặt vào world (component, subsystem, asset, game instance) | `UActorComponent`, `UBoxComponent`, `UGameInstance`, `UFlipbook` |
 | `A` | Class kế thừa `AActor` (có mặt trong world) | `AActor`, `APawn`, `ACharacter`, `APlayerCharacter`, `AWalkerEnemy` |
-| `F` | Struct / class giá trị, không kế thừa `UObject` | `FVector2D`, `FBox2D`, `FHitResult`, `FTimerHandle`, `FDamageEvent` |
-| `E` | `enum class` | `ECollisionChannel`, `EMovementMode`, `EPowerForm` |
-| `I` | Interface (chỉ hàm pure virtual) | `IDamageable`, `IInteractable`, `IBumpable` |
-| `T` | Template | `TDelegate<>`, `TMulticastDelegate<>`, `TSubclassOf<>` |
+| `F` | Struct / class giá trị, không kế thừa `UObject` | `FVector2D`, `FBox2D`, `FHitResult`, `FTimerHandle`, `FDamageEvent`, `FActorHandle` |
+| `E` | `enum class` | `ECollisionChannel`, `EMovementMode`, `ERenderLayer` |
+| `I` | Interface (chỉ hàm pure virtual) | `IStompable`, `IBumpable`, `IHoldable`, `IInteractable` |
+| `T` | Template | `TDelegate<>`, `TMulticastDelegate<>` |
 | `b` | Biến bool | `bIsCrouching`, `bCanFly`, `bHidden` |
 
 - Tên class, hàm, biến: **PascalCase** (`MaxWalkSpeed`, `GetActorLocation()`, `BeginPlay()`).
-- Tên file **bỏ prefix**: `AActor` → `Actor.h/.cpp`, `UBoxComponent` → `BoxComponent.h/.cpp`.
+- Tên file **bỏ prefix**: `AActor` → `Actor.h/.cpp`.
 - Hằng số: `static constexpr` trong class, hoặc đọc từ config. Không `#define` cho số.
-- Hàm getter không có side effect. Setter có thể kích hoạt logic phải đặt tên động từ (`Bump()`, `Collect()`), không đặt `SetX`.
 
-### 1.2 Cấu trúc thư mục
+### 1.2 Quy ước riêng của repo (không phải của UE)
+- Getter không có side effect (`CLuckyBox::GetIsCollected()` hiện vi phạm).
+- Hàm làm thay đổi gameplay đặt tên động từ (`Bump()`, `Collect()`, `Kick()`).
+- Class gameplay trong `Source/Game` **không dùng `dynamic_cast`** (số lượng mục tiêu = 0). `Cast<T>()` chỉ dùng trong `Source/Engine`.
+
+### 1.3 Cấu trúc thư mục
 
 ```
 SuperMario/
   Source/
     Engine/                 ← không biết gì về gameplay
-      Core/                 UObject, FName?, delegates, FTimerManager, math (FVector2D, FBox2D), log
-      GameFramework/        AActor, APawn, ACharacter, AController, APlayerController,
-                            AGameModeBase, AGameStateBase, APlayerState, AHUD, UGameInstance
+      Core/                 FVector2D, FBox2D, delegates, FActorHandle, log
+      GameFramework/        UObject, AActor, APawn, ACharacter, AController, APlayerController,
+                            AGameModeBase, AGameStateBase, AHUD, UGameInstance
       Components/           UActorComponent, USceneComponent, UBoxComponent,
-                            USpriteComponent, UFlipbookComponent, UMovementComponent,
-                            UPlatformerMovementComponent, UCameraComponent
-      World/                UWorld, ULevel, UWorldSubsystem, FTileMap, level loader
-      Physics/              FCollisionSystem, channels/responses, sweep, spatial hash
+                            USpriteComponent, UFlipbookComponent,
+                            UMovementComponent, UPlatformerMovementComponent, UCameraComponent
+      World/                UWorld, ULevel, FTileMap, FTimerManager, level loader
+      Physics/              FCollisionSystem, channels/responses, sweep, tile collision
       Rendering/            D3D10 device, UTexture, USprite, UFlipbook, render queue
-      Input/                UInputAction, UInputMappingContext, UEnhancedInputComponent
+      Input/                FInputAction, FInputMap, UInputComponent
       Engine/               UGameEngine (window, main loop), UAssetManager
     Game/                   ← gameplay, phụ thuộc Engine
       Framework/            APlatformerGameMode, AWorldMapGameMode, ATitleGameMode,
-                            APlatformerGameState, APlatformerPlayerState,
-                            APlatformerPlayerController, UPlatformerGameInstance, APlatformerHUD
-      Player/               APlayerCharacter, UPowerForm*, player states
+                            APlatformerGameState, APlatformerPlayerController,
+                            UPlatformerGameInstance, APlatformerHUD
+      Player/               APlayerCharacter, UPowerForm*
       Enemies/              AEnemyBase, AWalkerEnemy, AShellEnemy, APlantEnemy, AFireball
       Pickups/              APickupBase, ACoin, APowerUpPickup
       Blocks/               ABlockBase, AItemBlock, ABreakableBlock, ASwitchBlock
-      World/                ALevelExit, AWarpVolume, AKillVolume, ACameraBoundsVolume, AWorldMapNode
-      Effects/              AEffectActor, UEffectSubsystem
+      World/                ALevelExit, ALevelGoal, AWarpVolume, AKillVolume, ACameraBoundsVolume, AWorldMapNode
+      Effects/              AEffectActor
       Legacy/               code C* cũ trong lúc chuyển đổi (xoá dần)
-  Content/                  texture, sprite/anim defs, maps (.tmj), config
+  Content/                  textures, sprite/anim defs, maps, config
+  Tools/                    replay compare, map converter
 ```
 
-`.vcxproj.filters` sẽ theo đúng cây thư mục này.
+Lưu ý khi di chuyển file (Phase 2):
+- Phải sửa danh sách `ClCompile` / `ClInclude` trong `.vcxproj` và cả `.vcxproj.filters`.
+- Phải sửa include paths (`$(ProjectDir)Source\Engine;...`).
+- Phải sửa đường dẫn tương đối `..\packages\...` của NuGet D3DX.
+- Asset (`*.txt`, `textures/`) đang được load **tương đối theo working directory**. Khi chuyển sang `Content/`, đặt `LocalDebuggerWorkingDirectory` và resolve đường dẫn qua `UAssetManager` từ một root duy nhất.
 
 ---
 
@@ -70,106 +79,124 @@ SuperMario/
 
 ```
 UObject
- ├─ AActor                         Transform (qua RootComponent), Tick, BeginPlay/EndPlay, Destroy
+ ├─ AActor                         RootComponent, Tick, BeginPlay/EndPlay, Destroy, RenderLayer
  │   ├─ APawn                      có thể bị Controller possess
- │   │   └─ ACharacter             UBoxComponent (capsule 2D) + UPlatformerMovementComponent + UFlipbookComponent
+ │   │   └─ ACharacter             UBoxComponent + UPlatformerMovementComponent + UFlipbookComponent
  │   │       ├─ APlayerCharacter
- │   │       └─ AEnemyBase → AWalkerEnemy, AShellEnemy
+ │   │       └─ AEnemyBase → AWalkerEnemy, AShellEnemy   (AI viết thẳng trong Tick, không có AAIController)
  │   ├─ AController
- │   │   ├─ APlayerController      input → Pawn
- │   │   └─ AAIController          (tuỳ chọn, cho enemy phức tạp)
- │   ├─ AGameModeBase              luật chơi của map hiện tại (chỉ tồn tại trong world)
- │   ├─ AGameStateBase             trạng thái của trận/màn (timer màn, đã qua checkpoint…)
- │   ├─ APlayerState               xu, điểm của người chơi trong màn
+ │   │   └─ APlayerController      input → Pawn
+ │   ├─ AGameModeBase              luật chơi của map hiện tại
+ │   ├─ AGameStateBase             trạng thái của màn (đồng hồ, xu, điểm, form hiện tại — chỉ 1 người chơi nên gộp PlayerState vào đây)
  │   ├─ AHUD                       vẽ UI
- │   └─ các actor gameplay khác    APlantEnemy, AItemBlock, ACoin, ALevelExit, …
+ │   └─ actor gameplay khác        APlantEnemy, AItemBlock, ACoin, ALevelExit, …
  ├─ UActorComponent                logic gắn vào actor, có TickComponent
- │   ├─ USceneComponent            có vị trí tương đối, attach vào parent
+ │   ├─ USceneComponent            vị trí tương đối, AttachToComponent(parent, offset)
  │   │   ├─ UBoxComponent          collision AABB, channel/response, OnHit/OnBeginOverlap
- │   │   ├─ USpriteComponent / UFlipbookComponent   render
+ │   │   ├─ USpriteComponent / UFlipbookComponent
  │   │   └─ UCameraComponent
  │   └─ UMovementComponent
- │       └─ UPlatformerMovementComponent   gravity, walk/run/jump, ground check (≈ UCharacterMovementComponent)
- ├─ UWorld                         sở hữu actors, FTimerManager, FCollisionSystem, subsystems, GameMode
- ├─ ULevel                         dữ liệu map: tile layers, collision tiles, danh sách spawn
- ├─ UGameInstance                  sống suốt game: mạng, màn đã qua, save/load
- ├─ UWorldSubsystem / UGameInstanceSubsystem
+ │       └─ UPlatformerMovementComponent   gravity, walk/run/jump, ground check, P-meter
+ ├─ UWorld                         actors, FTimerManager, FCollisionSystem, GameMode, world clock
+ ├─ ULevel                         tile layers, collision tiles, danh sách spawn
+ ├─ UGameInstance                  sống suốt game: mạng, màn đã qua, save/load, OpenLevel
  └─ asset: UTexture, USprite, UFlipbook
 ```
 
-### 2.2 Lifecycle
+### 2.2 Vòng đời và thứ tự trong một frame
 
 ```
 UGameEngine::Run
-  └─ mỗi frame (fixed 60Hz):
-       UWorld::Tick(dt)
-         1. Input  → APlayerController::ProcessInput → gọi action đã bind
-         2. FTimerManager::Tick(dt)
-         3. Tick actor theo tick group: PrePhysics → (movement + collision) → PostPhysics
-         4. Dispatch OnComponentHit / OnComponentBeginOverlap / EndOverlap
-         5. Xoá actor đã Destroy() (pending kill) cuối frame → EndPlay
-       UWorld::Render → camera → tile layers → actors theo layer → AHUD::DrawHUD
+  └─ accumulator; mỗi step cố định 16 ms (FixedDtMs = 16, kiểu int):
+       UWorld::Tick(16)
+         1. Input: snapshot bàn phím → APlayerController::ProcessInput → hàm đã bind
+         2. WorldTimeMs += 16; FTimerManager::Tick; flipbook đọc WorldTimeMs
+         3. Tick actor + component theo thứ tự:
+              a. PrePhysics   (controller, AI ra quyết định, set velocity)
+              b. Physics      (mỗi actor có movement: sweep trục X rồi trục Y, như CCollision::Process hiện tại)
+              c. PostPhysics  (component attach cập nhật theo parent: tail hitbox, mai đang bị cầm, camera)
+         4. Dispatch OnComponentHit / BeginOverlap / EndOverlap đã gom trong step
+         5. Flush: actor spawn trong step được thêm vào world (BeginPlay);
+            actor Destroy() bị xoá (EndPlay)
+       UWorld::Render: camera → tile layers → actors sort theo (RenderLayer, spawn order) → AHUD::DrawHUD
 ```
 
-- `AActor::BeginPlay()` gọi khi actor được spawn vào world (sau khi component đã đăng ký).
-- `AActor::Destroy()` chỉ đánh dấu; world xoá thật cuối frame → hết lỗi con trỏ treo giữa frame.
-- Tham chiếu chéo giữa actor dùng `TWeakObjectPtr<T>` (đơn giản: handle + check `IsValid`), ví dụ actor mà player đang cầm.
+Quy tắc:
+- **Spawn trong lúc tick là deferred.** `SpawnActor` đưa actor vào `PendingAdd`, actor bắt đầu tick từ step sau. Constructor không bao giờ tự thêm mình hay thêm actor khác vào world (hiện `CKoopas` tạo `CCheckFall` qua `AddObject`, `CMario::AddHitBox` cũng vậy). Actor con được tạo trong `BeginPlay` hoặc là component.
+- **Thứ tự khởi tạo:** constructor tạo component → world đăng ký component (`OnRegister`) → `BeginPlay` của actor → `BeginPlay` của component.
+- **Destroy** chỉ đánh dấu; xoá thật ở bước Flush.
+- **Tham chiếu chéo** dùng `FActorHandle { uint32 Index; uint32 Serial; }`. `UWorld::Resolve(handle)` trả `nullptr` nếu actor đã bị xoá. Đây là bản thay `TWeakObjectPtr` khi không có GC, dùng cho mai đang bị cầm, mục tiêu của plant, v.v.
+- **Draw order** do `ERenderLayer` (`Background`, `Tiles`, `Blocks`, `Items`, `Enemies`, `Player`, `Effects`, `Foreground`, `HUD`) quyết định, không còn phụ thuộc thứ tự trong vector.
 
-### 2.3 Spawn
+### 2.3 Spawn theo tên
 
 ```cpp
 AWalkerEnemy* E = GetWorld()->SpawnActor<AWalkerEnemy>(Location);
-GetWorld()->SpawnActor(TSubclassOf<AActor>(PowerUpClass), Location);   // theo class lấy từ data
+AActor* A = GetWorld()->SpawnActorByName("PowerUpPickup", Location, Params);  // từ data
 ```
-- `TSubclassOf<T>` = class được đăng ký trong `FActorClassRegistry` theo tên (`"WalkerEnemy"`). Level loader và `AItemBlock` (nội dung khai báo bằng tên class) đều spawn qua registry này.
+- `FActorClassRegistry`: map `string → factory`, đăng ký bằng `REGISTER_ACTOR_CLASS(AWalkerEnemy)`. Không làm `TSubclassOf`.
 
-### 2.4 Collision (giống Unreal)
+### 2.4 Collision
 
+**Tile và actor là hai thứ khác nhau:**
+- *Tile collision* (trong `ULevel`): `Solid`, `OneWay` (chỉ chặn khi đi từ trên xuống và đáy box cũ nằm trên mặt tile). Ground, platform và ống nằm ở đây. Chúng không phải actor.
+- *Actor collision* (`UBoxComponent`): block (`AItemBlock`, `ABreakableBlock`), enemy, pickup, projectile, trigger volume.
+
+**Channel và response:**
 - `ECollisionChannel`: `WorldStatic`, `WorldDynamic`, `Pawn`, `Enemy`, `Pickup`, `Projectile`, `Trigger`.
-- `ECollisionResponse`: `Ignore`, `Overlap`, `Block` cho từng channel; đặt preset ở `UBoxComponent` (`"BlockAll"`, `"OverlapPawnOnly"`, `"Pickup"`…).
-- `Block` → movement dừng lại + `OnComponentHit(FHitResult)`. `Overlap` → `OnComponentBeginOverlap` / `EndOverlap`.
-- Platform một chiều: flag `bOneWay` trên component/tile, chỉ block từ trên xuống.
-- Thay `IsBlocking`, `IsCollidable`, `IsCollidableInside`, `IsDirectionColliable` hiện tại.
-- Query: `UWorld::SweepSingle`, `OverlapBox`, `LineTrace` (dùng cho dò mép vực của enemy, thay `CCheckFall`).
+- `ECollisionResponse`: `Ignore` / `Overlap` / `Block` cho từng channel, có preset (`BlockAll`, `Pickup`, `TriggerPawn`, `EnemyBody`, `PlayerAttack`).
+- `Block` → movement dừng lại + `OnComponentHit(FHitResult{Normal, Other, Time})`.
+- `Overlap` → `BeginOverlap` / `EndOverlap`. Đây là bản thay cơ chế "inside" `t == -0.5f` hiện nay (`Collision.cpp:374`): overlap là kiểm tra AABB giao nhau, không phải sweep.
 
-### 2.5 Damage & tương tác
+**Quy tắc bắt buộc:**
+- Bỏ qua target `bHidden || !bCollisionEnabled || pending kill`. Hiện tại `CCollision::Scan` không lọc; `GetBoundingBox` có lúc return sớm và để `l/t/r/b` chưa khởi tạo.
+- Không tự va chạm với chính mình.
+- Mỗi step: sweep trục X rồi trục Y, giữ đúng cách `Process` hiện tại để cảm giác không đổi, rồi mới thêm channel.
+- Ground check: `bIsOnGround` = có hit với `Normal.Y < 0` trong step, **hoặc** probe 1px xuống dưới chạm Solid/OneWay. Bản probe này thay cách reset `isOnPlatform` mỗi frame hiện nay.
+- Broadphase: bắt đầu bằng danh sách actor trong vùng camera + margin; chỉ thêm spatial hash khi đo thấy chậm. `CCollisionEvent` hiện được `new/delete` cho mỗi cặp mỗi frame; thay bằng mảng giá trị dùng lại.
+- Query: `UWorld::SweepBox`, `OverlapBox`, `IsSolidAt(point)` (enemy dò mép vực → xoá `CCheckFall`).
+
+**Các trường hợp đặc biệt:**
+- *Tail attack:* `UBoxComponent` attach vào player với offset theo hướng, preset `PlayerAttack` (chỉ overlap `Enemy` + `WorldDynamic`), bật/tắt bằng timer.
+- *Mai đang bị cầm:* attach vào player (`PostPhysics`), tắt movement và tắt block với Pawn, vẫn overlap `Enemy` để giết khi va vào.
+- *Mai đang trượt:* movement bình thường, có `Enemy` overlap → `ApplyDamage(Shell)`, block tường → đảo chiều.
+
+### 2.5 Damage và tương tác
 
 ```cpp
-struct FDamageEvent { EDamageType Type; /* Stomp, Tail, Shell, Fire, Bump, Lava */ FVector2D Direction; };
-
-virtual float AActor::TakeDamage(float Amount, const FDamageEvent&, AController* Instigator, AActor* DamageCauser);
+struct FDamageEvent { EDamageType Type; /* Stomp, Tail, Shell, Fire, Bump, Fall */ int Direction; };
+virtual float AActor::TakeDamage(float Amount, const FDamageEvent&, AController* Instigator, AActor* Causer);
 UGameplayStatics::ApplyDamage(Target, Amount, Event, Instigator, Causer);
 ```
-- Mỗi actor tự quyết phản ứng trong `TakeDamage` (Shell enemy bị dẫm → chui vào mai, bị đuôi quất → lật ngửa).
-- Interface cho phần không phải sát thương: `IInteractable` (pickup), `IBumpable` (khối bị đội từ dưới / bị mai đâm), `IHoldable` (mai có thể cầm), `IStompable` (trả về có cho dẫm không + độ nảy).
-- Kết quả: `APlayerCharacter` không còn `dynamic_cast` theo từng loại object.
+- Mỗi actor tự quyết phản ứng của mình trong `TakeDamage`.
+- Interface: `IStompable` (có cho dẫm không, độ nảy), `IBumpable` (khối bị đội từ dưới / bị mai đâm), `IHoldable` (có thể cầm), `IInteractable` (pickup).
+- `AActor::GetInterface<IStompable>()` trả con trỏ hoặc `nullptr`: mỗi class override `QueryInterface(EInterfaceId)`, không dùng RTTI.
 
-### 2.6 Delegates & Timer
+### 2.6 Delegate, timer, world time
 
-- `TDelegate<Sig>`, `TMulticastDelegate<Sig>` (bind lambda hoặc member, `Broadcast`, `RemoveAll(this)`).
-- Ví dụ: `OnComponentHit`, `OnBeginOverlap`, `APlayerState::OnCoinsChanged`, `AGameModeBase::OnPlayerDied`.
-- `FTimerManager` trong `UWorld`: `SetTimer(FTimerHandle&, Callback, Seconds, bLoop)`, `ClearTimer`, `IsTimerActive`. Dừng theo pause của world. Thay toàn bộ `GetTickCount64()` + 7 timer trong Mario.
+- `TDelegate<Sig>`, `TMulticastDelegate<Sig>`: bind lambda hoặc member, `Broadcast`, `RemoveAll(owner)`. Owner được gỡ ở `EndPlay`.
+- `FTimerManager`: `SetTimer(FTimerHandle&, Callback, DelayMs, bLoop)`, `ClearTimer`, `IsTimerActive`, chạy theo `WorldTimeMs`. Pause = world không tick, nên timer và animation dừng theo.
+- `CAnimation` (`Animation.cpp:19`) và mọi timer trong object đang dùng `GetTickCount64()`; tất cả chuyển sang `WorldTimeMs`.
 
-### 2.7 Input (kiểu Enhanced Input)
+### 2.7 Input
 
-- `UInputAction` (`IA_Move`, `IA_Jump`, `IA_Run`, `IA_Crouch`, `IA_Pause`, `IA_Confirm`…).
-- `UInputMappingContext` ánh xạ phím DirectInput / XInput → action; có thể có context riêng cho gameplay / menu / world map.
-- `APlayerController::SetupInputComponent()` bind: `Input->BindAction(IA_Jump, ETriggerEvent::Started, this, &APlatformerPlayerController::OnJumpStarted)`.
-- Controller chuyển lệnh cho Pawn đang possess (`APlayerCharacter::Jump()`, `StopJumping()`, `Move(float)`), giống Unreal.
+- `FInputAction` (`Move`, `Jump`, `Run`, `Crouch`, `Pause`, `Confirm`, `Debug*`) và `FInputMap` (phím DirectInput → action, đọc từ config).
+- Mỗi step có snapshot `Pressed` / `Released` / `Held`; snapshot này cũng là dữ liệu được ghi lại để replay (Phase 0b).
+- `UInputComponent::BindAction(Action, EInputEvent::Pressed, this, &APlatformerPlayerController::OnJump)`.
+- Controller gọi API của pawn đang possess (`Move(float)`, `Jump()`, `StopJumping()`, `SetRunning(bool)`, `Attack()`).
 
-### 2.8 GameMode / State / Instance — ai giữ cái gì
+### 2.8 GameMode / GameState / GameInstance
 
-| Class | Sống bao lâu | Giữ gì / làm gì |
+| Class | Sống bao lâu | Trách nhiệm |
 |---|---|---|
-| `UPlatformerGameInstance` | Cả game | Mạng, màn đã qua, item kho, save/load, chuyển map (`OpenLevel`) |
-| `APlatformerGameMode` | 1 map màn chơi | Luật: spawn player, xử lý player chết (trừ mạng, restart / về world map), qua màn, power-up theo form |
-| `AWorldMapGameMode` | Map world map | Di chuyển giữa các node, vào màn |
+| `UPlatformerGameInstance` | Cả game | Mạng, màn đã qua, save/load, `OpenLevel(name)` + fade transition |
+| `APlatformerGameMode` | 1 map màn chơi | Spawn player; xử lý chết (trừ mạng, về world map hoặc game over); qua màn; quy tắc power-up theo form (`PowerUpFor(form)`) |
+| `AWorldMapGameMode` | Map world map | Đi giữa `AWorldMapNode`, vào màn |
 | `ATitleGameMode` | Map tiêu đề | Menu bắt đầu |
-| `APlatformerGameState` | 1 map | Đồng hồ đếm ngược, trạng thái màn (playing / cleared / game over) |
-| `APlatformerPlayerState` | 1 map (copy từ/về GameInstance khi đổi map) | Xu, điểm, form hiện tại |
-| `APlatformerHUD` | 1 map | Vẽ thanh trạng thái, P-meter, menu game over, đọc từ PlayerState/GameState qua delegate |
+| `APlatformerGameState` | 1 map | Đồng hồ, xu, điểm, form người chơi; delegate `OnCoinsChanged`, `OnScoreChanged`… |
+| `APlatformerHUD` | 1 map | Vẽ thanh trạng thái, P-meter, menu game over / pause |
 
-GameMode được chọn theo map (khai báo trong file map hoặc file `DefaultGame.ini`), thay cho `if (id == SCENE_X)` hiện tại.
+GameMode được chọn theo map (property trong file map), thay cho `if (id == SCENE_X)`.
 
 ---
 
@@ -177,130 +204,196 @@ GameMode được chọn theo map (khai báo trong file map hoặc file `Default
 
 | Hiện tại | Mới |
 |---|---|
-| `CGame` | `UGameEngine` (window, D3D, loop) + `UGameInstance` (chuyển map) |
-| `CScene` / `CPlayScene` | `UWorld` + `ULevel`; luật theo map → các `AGameModeBase` |
+| `CGame` | `UGameEngine` (window, D3D, loop, fixed step) + `UGameInstance` |
+| `CScene` / `CPlayScene` | `UWorld` + `ULevel`; luật theo map → `AGameModeBase` con |
 | `CGameObject` | `AActor` + components |
-| `CMario` | `APlayerCharacter : ACharacter` + `APlatformerPlayerController` + `UPlatformerMovementComponent` + `UPowerForm*` |
-| `CSampleKeyHandler`, `CKeyEventHandler` | `UInputMappingContext` + `UEnhancedInputComponent` trong controller |
-| `CGoomba` | `AWalkerEnemy` (+ `UWingComponent` cho biến thể có cánh) |
+| `CMario` | `APlayerCharacter` + `APlatformerPlayerController` + `UPlatformerMovementComponent` + `UPowerForm` |
+| `CSampleKeyHandler` | `FInputMap` + `UInputComponent` trong controller |
+| `CGoomba` | `AWalkerEnemy` (+ `UWingComponent`) |
 | `CKoopas` | `AShellEnemy` (`IStompable`, `IHoldable`) |
-| `CCheckFall` | xoá, dùng `UWorld::LineTrace` |
+| `CCheckFall` | xoá → `UWorld::IsSolidAt` |
 | `CPiranhaPlant` / `CFireBall` | `APlantEnemy` / `AFireball` |
-| `CHitBox` (đuôi) | `UBoxComponent` gắn vào player, bật khi tấn công, gây `FDamageEvent{Tail}` |
-| `CLuckyBox` | `AItemBlock` (`IBumpable`, nội dung = `TSubclassOf<APickupBase>` từ map) |
+| `CHitBox` | `UBoxComponent` attach vào player |
+| `CLuckyBox` | `AItemBlock` (`IBumpable`, nội dung = tên class trong data) |
 | `CBrick` (gold) / `CHiddenButton` | `ABreakableBlock` / `ASwitchBlock` |
-| `CCoin`, `CMushroom`, `CSuperLeaf` | `ACoin`, `APowerUpPickup` (kiểu form cấp ra là data) |
+| `CCoin`, `CMushroom`, `CSuperLeaf` | `ACoin`, `APowerUpPickup` |
 | `CRandomGadget` / `CPortal` | `ALevelGoal` / `ALevelExit` |
-| `CTeleport` | `AWarpVolume` (đích = actor/điểm khai báo trong map) |
-| `CGround`, `CPlatform` | tile collision trong `ULevel` (không còn là actor) |
-| `CEffects` + `CObjectPool` | `AEffectActor` + `UEffectSubsystem : UWorldSubsystem` (pool theo world) |
-| `CDataManager` | `UPlatformerGameInstance` + `APlatformerPlayerState` |
-| `CPlayer` (HUD), `COverGameMenu` | `APlatformerHUD` (+ widget đơn giản `UUserWidget`) |
-| `CIntroScene`, `CPath` | `AWorldMapNode` actors + `AWorldMapGameMode` + `AWorldMapPawn` |
-| `CCollision` | `FCollisionSystem` trong `UWorld` |
-| `Grid` | `FSpatialHash` trong `FCollisionSystem` |
-| `CTextures`, `CSprites`, `CAnimations` | `UAssetManager` quản lý `UTexture`, `USprite`, `UFlipbook` |
+| `CTeleport` | `AWarpVolume` |
+| `CGround`, `CPlatform` | tile collision trong `ULevel` |
+| `CEffects` + `CObjectPool` | `AEffectActor` spawn/destroy bình thường (pool chỉ thêm khi đo thấy cần) |
+| `CDataManager` | `UPlatformerGameInstance` + `APlatformerGameState` |
+| `CPlayer` (HUD), `COverGameMenu` | `APlatformerHUD` |
+| `CIntroScene`, `CPath` | `AWorldMapNode` + `AWorldMapGameMode` + `AWorldMapPawn` |
+| `CCollision` | `FCollisionSystem` |
+| `Grid` | xoá (dead code) |
+| `CTextures`, `CSprites`, `CAnimations` | `UAssetManager` + `UTexture` / `USprite` / `UFlipbook` |
 
 ---
 
 ## 4. Các phase
 
-### Phase 0 — Lưới an toàn
-Mục tiêu: build được bằng CLI; dọn bug trước khi đụng kiến trúc.
-
-- [ ] Build CLI: `msbuild SuperMario.sln /p:Configuration=Debug` (xác nhận platform trong `.vcxproj`), ghi vào README.
-- [ ] Sửa bug:
-  - [ ] `CLuckyBox::GetIsCollected()` đổi state (getter có side effect).
-  - [ ] `CKoopas::GetBoundingBox`: `else if (PARAKOOPAS_STATE_FLY_LEFT)` luôn true.
-  - [ ] `CHitBox::OnCollisionWithKoopas` so `state` của hitbox thay vì của koopas.
-  - [ ] Parakoopa đáp đất bên phải gọi `FLY_RIGHT` thay vì `WALKING_RIGHT`.
-  - [ ] Chuyển scene sau khi chết phụ thuộc `KeyState` gọi `SetState` mỗi frame.
-  - [ ] So sánh float `abs(vx) == MARIO_RUNNING_SPEED`.
-  - [ ] `heldKoopas` có thể dangling khi koopas bị xoá.
-  - [ ] `CPlayScene::Update` bỏ `objects[0]` vì giả định là Mario.
-  - [ ] `RenderMap` có thể đọc ngoài mảng ở cột cuối.
+### Phase 0a — Build và dọn bug
+- [ ] Build CLI: `nuget restore SuperMario.sln` (`msbuild -restore` không xử lý `packages.config`), sau đó `msbuild SuperMario.sln /p:Configuration=Debug /p:Platform=x64`. Ghi lệnh vào README.
+- [ ] Bỏ cấu hình Win32 (không khai báo `d3d10/dinput8` lib); chỉ giữ x64.
+- [ ] **`virtual ~CGameObject()`**. Hiện destructor không virtual (`GameObject.h:85`), nên mọi `delete obj` là UB và destructor con không chạy.
+- [ ] `CPlayScene::Update`: coObjects của mỗi object = tất cả object trừ chính nó. Hiện code bỏ `objects[0]`; với `scene01.txt` đó là viên brick tường (`-8,320`), còn Mario lại nằm trong coObjects của chính mình.
+- [ ] `CCollision::Scan` bỏ qua target `!IsEnable() || IsDeleted()` và bỏ qua chính `objSrc`. Mọi `GetBoundingBox` luôn ghi đủ 4 giá trị (`CKoopas`, `CMario`, `CHitBox` đang return sớm).
+- [ ] Clamp `dt ≤ 32 ms` trong main loop. Thêm overlay debug hiển thị dt, FPS, số object.
+- [ ] Sửa bug logic:
+  - [ ] `CLuckyBox::GetIsCollected()` đổi state → tách `Bump()`.
+  - [ ] `CKoopas::GetBoundingBox`: `else if (PARAKOOPAS_STATE_FLY_LEFT)` luôn true, nhánh bị lặp, `FLY_RIGHT` không được xử lý.
+  - [ ] `CHitBox::OnCollisionWithKoopas` so `state` của hitbox thay vì của koopas (`HitBox.cpp:66`); `|| HIDE_MOVING` thừa (`:62`).
+  - [ ] Parakoopa đáp đất bên phải gọi `FLY_RIGHT` thay vì `WALKING_RIGHT` (`Koopas.cpp:100`).
+  - [ ] Chuyển scene sau khi chết chỉ xảy ra vì `KeyState` gọi `SetState` mỗi frame (`Mario.cpp` `SetState`) → kiểm tra trong `Update`.
+  - [ ] So sánh float `abs(vx) == MARIO_RUNNING_SPEED` (8 chỗ) → so với ngưỡng.
+  - [ ] Timer `ULONGLONG` dùng `-1` làm "chưa bắt đầu" → `now - start` tràn về số nhỏ, nên timer bị coi như hết hạn ngay. Thêm cờ active hoặc dùng `0`.
+  - [ ] Camera: `if (150 < cy) cy = 255` là snap chứ không phải clamp.
+  - [ ] `hud` vừa nằm trong `objects` vừa được `hud->Update(dt)` riêng → update 2 lần mỗi frame.
+- [ ] Sửa leak và ownership:
+  - [ ] `Unload` không delete `listPaths`.
+  - [ ] `listStaticObjects` chỉ vào `objects` nhờ một dòng `OBJECT_TYPE_PIPE` (21): không có dòng nào thì leak, có 2 dòng thì double delete. Đổi thành luôn được thêm khi load map.
+  - [ ] `hud`, `gameOverMenu`, `hiddenbutton` không được reset trong `Unload`.
+  - [ ] `CObjectPool::getEffect()` gọi `front()` trên list rỗng nếu `startInit` chưa chạy; `~CObjectPool` delete các effect mà scene đã sở hữu.
+  - [ ] Xoá TODO cũ trong `Unload`: sprite và animation **đã** được giải phóng ở `CGame::SwitchScene`.
+- [ ] Xoá `Grid.*` (dead code, chỉ được include ở `PlayScene.h`).
 - [ ] Phím debug (`1/2/3/0/U/P/T/I`) bọc trong `#ifdef _DEBUG`.
+- [ ] Ghi chú phòng ngừa, chưa phải bug hiện tại:
+  - `heldKoopas` chỉ dangling khi unload scene vì hiện không có code nào `Delete()` koopas. Reset nó trong `Unload`.
+  - `RenderMap` hiện không đọc ngoài mảng nhờ camera clamp `2495`. Khi clamp chuyển sang data (Phase 6) thì phải giới hạn cột theo `numsColInMap`.
 
-**Xong khi:** build sạch từ CLI, chơi hết màn 1 như trước.
+**Xong khi:** `nuget restore` + `msbuild` x64 build sạch; chạy hết màn 1, sang world map, game over → continue mà không crash.
 
-### Phase 1 — Engine core
-- [ ] Tạo cây thư mục `Source/Engine`, `Source/Game`, `Content`; chuyển file cũ vào `Source/Game/Legacy` (chỉ di chuyển, chưa sửa).
-- [ ] Core: `FVector2D`, `FBox2D`, `TDelegate`, `TMulticastDelegate`, `TWeakObjectPtr`, `UE_LOG`-style `LOG(Category, Verbosity, ...)`.
-- [ ] `UObject` (tên, outer, `GetWorld()`), `AActor`, `UActorComponent`, `USceneComponent`.
-- [ ] `UWorld`: danh sách actor (`unique_ptr`), `SpawnActor<T>`, destroy cuối frame, tick group, `FTimerManager`, pause.
-- [ ] `UGameEngine`: main loop fixed timestep 60Hz (accumulator, clamp dt).
-- [ ] **Cầu nối legacy:** `ALegacyActor : AActor` bọc một `CGameObject` → toàn bộ object cũ chạy trong `UWorld` mới mà không phải sửa. `CPlayScene` trở thành người nạp map vào `UWorld`.
+### Phase 0b — Regression harness
+- [ ] Recorder: mỗi frame ghi `{frame, dt, keyBitmask}` ra `Saved/Replays/*.rep`.
+- [ ] Player replay: đọc file, cấp dt và phím từ file thay vì từ thiết bị (`--replay <file>`).
+- [ ] State hash mỗi frame: Mario `x, y, vx, vy, state, level`, xu, mạng, số object → ghi `*.log`.
+- [ ] `Tools/compare_replay.py golden.log new.log` báo frame đầu tiên lệch.
+- [ ] Ghi các replay golden: chạy hết màn 1; lấy mai đá trúng Goomba; quất đuôi phá gạch; bay; chết rơi xuống hố; vào phòng bí mật.
 
-**Xong khi:** game chạy y như cũ nhưng loop/tick/xoá actor đi qua `UWorld`.
+Trước Phase 1, replay vẫn có thể lệch vì `CAnimation` và timer dùng giờ thật. Ở phase này chỉ coi log là tham khảo; nó trở thành golden thật từ Phase 1.
 
-### Phase 2 — Components, collision, input
-- [ ] `UBoxComponent` + `FCollisionSystem`: channel/response, swept AABB (port từ `CCollision`), `OnComponentHit`, overlap begin/end, `SweepSingle`, `LineTrace`.
-- [ ] `USpriteComponent`, `UFlipbookComponent` (flip theo hướng → bỏ animation `_LEFT`).
-- [ ] `UAssetManager` + `UTexture` / `USprite` / `UFlipbook` (bọc `CTextures/CSprites/CAnimations`).
-- [ ] `UMovementComponent`, `UPlatformerMovementComponent` (gravity, walk/run accel/decel, jump, `IsMovingOnGround()`, `EMovementMode::Walking / Falling / Flying`), thông số đọc từ `Content/Config/Movement.ini`.
-- [ ] Enhanced Input: `UInputAction`, `UInputMappingContext`, `UEnhancedInputComponent`.
-- [ ] `APawn`, `ACharacter`, `AController`, `APlayerController`.
+**Xong khi:** replay cùng file 2 lần cho log giống nhau trên những trường không phụ thuộc timer.
 
-**Xong khi:** có thể dựng một `ACharacter` test đi/nhảy trên tile collision bằng hệ thống mới, song song với Mario cũ.
+### Phase 1 — Fixed timestep và world time
+- [ ] Tách main loop khỏi `main.cpp` vào `UGameEngine` (chỉ phần loop/window; `CPlayScene` vẫn là "world" trong phase này).
+- [ ] Fixed step `16 ms` (int), accumulator, tối đa 4 step mỗi frame. 16 ms gần với dt thực tế hiện nay (~15.6 ms, do độ phân giải `GetTickCount64`), nên giữ được cảm giác điều khiển.
+- [ ] `WorldTimeMs` + `FTimerManager`; chuyển `CAnimation` và toàn bộ timer `GetTickCount64()` trong object (Mario 7 timer, Koopas, Goomba, Plant, LuckyBox…) sang world time.
+- [ ] Kiểm tra các chỗ **gán** vận tốc theo dt (`vy = ay * dt`: `Coin.cpp:38-39`, `FireBall.cpp:49-50`, `Effects.cpp:88`, `PiranhaPlant.cpp:44`, `SuperLeaf.cpp:40`). Sửa thành vận tốc cố định hoặc tích phân đúng, rồi chỉnh hằng số cho khớp.
+- [ ] Pause = không tick world; xoá `PauseGame` / `SetIsDynamicObject`.
+- [ ] Chỉnh hằng số nếu cần, rồi **ghi lại toàn bộ replay golden**.
 
-### Phase 3 — Player
-- [ ] `APlayerCharacter : ACharacter` + `APlatformerPlayerController`.
-- [ ] State machine gameplay (`EPlayerAction`: Idle, Walk, Run, Skid, Jump, Fall, Crouch, Kick, Hold, Attack, Fly, Transform, Dead, AutoWalk, Pipe) — chuyển state ở một chỗ, xoá cờ `isSitting / isAttack / isKick / isFly / allowFly / aniFly / inTransform / transformSmallToBig / autoMoving`.
-- [ ] `UPowerForm` (strategy, `U` vì không phải actor): `USmallForm`, `UBigForm`, `UTailForm` — cung cấp kích thước box, bộ flipbook, `CanAttack()`, `CanFly()`, `GetFormOnDamaged()`.
-- [ ] P-meter trong `UPlatformerMovementComponent` (chạy đủ lâu → được bay).
-- [ ] Tấn công đuôi = `UBoxComponent` con, bật bằng timer, gây `FDamageEvent{Tail}`.
-- [ ] Chết → `AGameModeBase::OnPlayerDied` broadcast; GameMode quyết định restart / về world map.
-- [ ] Xoá `CMario` và `CSampleKeyHandler`.
+**Xong khi:** `grep GetTickCount64 SuperMario/*.cpp` chỉ còn trong `UGameEngine`; replay golden ổn định 100% (chạy 2 lần cho log giống hệt); pause dừng cả animation và timer.
 
-**Xong khi:** chơi được đầy đủ như cũ (đi, chạy, nhảy, ngồi, đá/cầm mai, quất đuôi, bay, biến hình, chết); `PlayerCharacter.cpp` < ~400 dòng.
+### Phase 2 — Engine core và UWorld
+- [ ] Tạo cây `Source/Engine`, `Source/Game`, `Content`, `Tools`; chuyển file cũ vào `Source/Game/Legacy`; sửa `.vcxproj`, filters, include paths, đường dẫn NuGet, working directory và root asset.
+- [ ] Core: `FVector2D`, `FBox2D`, `TDelegate`, `TMulticastDelegate`, `FActorHandle`, `LOG(Category, Verbosity, ...)`.
+- [ ] `UObject`, `AActor`, `UActorComponent`, `USceneComponent` (attach + offset).
+- [ ] `UWorld`: `SpawnActor<T>` deferred, destroy cuối step, thứ tự tick PrePhysics/Physics/PostPhysics, `FTimerManager` chuyển vào world, `ERenderLayer`.
+- [ ] **Không bọc từng object cũ.** `UWorld` giữ một `LegacyObjects` list (chính `CPlayScene::objects`) và tick nó trước actor mới bằng code update/collision hiện tại; render legacy ở layer tương ứng. Object cũ vẫn dùng `CPlayScene` như trước.
+- [ ] Unit test (Microsoft Native Unit Test): `FBox2D`, delegate, timer, handle serial, deferred spawn/destroy.
 
-### Phase 4 — Actors gameplay
-- [ ] `FDamageEvent`, `AActor::TakeDamage`, `UGameplayStatics::ApplyDamage`; interfaces `IStompable`, `IBumpable`, `IHoldable`, `IInteractable`.
+**Xong khi:** replay golden khớp; một `AActor` test (vd. hộp quay) spawn và destroy được trong lúc tick mà không làm hỏng iteration.
+
+### Phase 3 — Components, collision, rendering, input
+- [ ] `FCollisionSystem`: port swept AABB từ `CCollision` (giữ sweep X rồi Y), tile collision `Solid` / `OneWay`, channel/response/preset, hit/overlap events, `SweepBox`, `OverlapBox`, `IsSolidAt`, bỏ cấp phát `new` mỗi cặp.
+- [ ] Va chạm giữa legacy object và actor mới: actor mới đăng ký một proxy `CGameObject` mỏng vào coObjects, và ngược lại. Lớp cầu nối này chỉ sống đến hết Phase 5.
+- [ ] `UAssetManager` + `UTexture` / `USprite` / `UFlipbook` (bọc `CTextures` / `CSprites` / `CAnimations`).
+- [ ] `USpriteComponent`, `UFlipbookComponent`:
+  - Giữ quy ước hiện tại: sprite neo ở **tâm** và vị trí được `floor` (`Sprite.cpp:39-47`); tile vẽ tại `j*16` như tâm, nên cả world lệch nửa tile.
+  - Hợp nhất 2 đường vẽ: `CSprite::Draw(x,y)` trừ camera còn `Draw(x,y,alpha)` → `CGame::Draw` thì không.
+  - **Spike:** flip bằng scale X âm trong D3DX10 sprite (kiểm tra culling). Nếu không được thì flip bằng texcoord.
+- [ ] Render queue sort theo `ERenderLayer`.
+- [ ] `UMovementComponent`, `UPlatformerMovementComponent` (`EMovementMode::Walking / Falling / Flying`, ground probe), thông số đọc từ `Content/Config/Movement.ini`, giá trị mặc định = hằng số hiện tại.
+- [ ] `FInputMap`, `UInputComponent`, `APawn`, `ACharacter`, `AController`, `APlayerController`.
+
+**Xong khi:** replay golden khớp; một `ACharacter` test đi, nhảy và đứng trên platform một chiều bằng hệ thống mới.
+
+### Phase 4 — Player
+- [ ] `APlayerCharacter` + `APlatformerPlayerController`.
+- [ ] State gameplay `EPlayerAction` (Idle, Walk, Run, Skid, Jump, Fall, Crouch, Kick, Hold, Attack, Fly, Transform, Dead, AutoWalk, Pipe), chuyển state ở một hàm duy nhất; xoá các cờ `isSitting / isAttack / isKick / isFly / allowFly / aniFly / inTransform / transformSmallToBig / autoMoving`.
+- [ ] `UPowerForm` (strategy): `USmallForm`, `UBigForm`, `UTailForm`. Mỗi form cung cấp kích thước box, bộ flipbook, `CanAttack()`, `CanFly()`, `GetFormOnDamaged()`. Đổi form thì giữ nguyên vị trí chân.
+- [ ] P-meter và bay trong movement component; tail attack = `UBoxComponent` attach; cầm mai = attach + `FActorHandle`.
+- [ ] Chết → `APlatformerGameMode::HandlePlayerDeath`.
+- [ ] Xoá `CMario`, `CSampleKeyHandler`.
+- [ ] Ghi lại replay golden: có thể hơi lệch vì vật lý mới → so sánh có tolerance cho vị trí (±1px) và giống hệt cho sự kiện (chết, ăn item, qua màn).
+
+**Xong khi:** mọi replay golden đạt; `PlayerCharacter.cpp` < 400 dòng; `grep dynamic_cast Source/Game/Player` = 0.
+
+### Phase 5 — Actors gameplay
+- [ ] `FDamageEvent`, `TakeDamage`, `UGameplayStatics::ApplyDamage`, các interface `IStompable`, `IBumpable`, `IHoldable`, `IInteractable`.
 - [ ] Enemy: `AEnemyBase`, `AWalkerEnemy` (+ `UWingComponent`), `AShellEnemy`, `APlantEnemy`, `AFireball`.
 - [ ] Block: `ABlockBase`, `AItemBlock`, `ABreakableBlock`, `ASwitchBlock`.
 - [ ] Pickup: `APickupBase`, `ACoin`, `APowerUpPickup`.
 - [ ] World: `ALevelGoal`, `ALevelExit`, `AWarpVolume`, `AKillVolume`, `ACameraBoundsVolume`.
-- [ ] Effects: `AEffectActor` + `UEffectSubsystem`.
-- [ ] Xoá class `C*` tương ứng sau khi thay thế.
+- [ ] `AEffectActor`.
+- [ ] Xoá class `C*` tương ứng, xoá proxy legacy và `LegacyObjects` list.
 
-**Xong khi:** `grep dynamic_cast Source/Game` ≈ 0; thêm enemy mới không cần sửa player.
+**Xong khi:** mọi replay golden đạt; `grep dynamic_cast Source/Game` = 0; thư mục `Legacy/` chỉ còn loader map và `CPlayScene`.
 
-### Phase 5 — World theo dữ liệu
-- [ ] Map → Tiled (`.tmj`): tool Python convert từ `scene_1_map.txt` + `scene_1_objects.txt`.
-  - Layer `Background` / `Foreground`: tile vẽ.
-  - Layer `Collision`: tile `Solid` / `OneWay` (thay `switch` sprite ID).
-  - Layer `Actors`: object có `class` = tên actor đã đăng ký + custom properties.
-  - Layer `Volumes`: `ACameraBoundsVolume`, `AKillVolume`, `AWarpVolume`, `ALevelExit`.
-  - Map property `GameMode` = tên class GameMode.
-- [ ] `ULevel` + level loader (nlohmann/json, vendored).
-- [ ] `FActorClassRegistry` + macro `REGISTER_ACTOR_CLASS(AWalkerEnemy)`.
-- [ ] `UCameraComponent` + logic follow, clamp theo `ACameraBoundsVolume` (thay `2495/255/2048/416`).
-- [ ] `FSpatialHash` cho broadphase; tick/render theo vùng camera + margin.
-- [ ] Các GameMode: `APlatformerGameMode`, `AWorldMapGameMode`, `ATitleGameMode`; `UGameInstance::OpenLevel(Name)`.
-- [ ] Xoá `CPlayScene`, `CScene`, `Define.h` scene IDs, `AssetIDs.h` object types.
+### Phase 6 — World theo dữ liệu
+Bước 1: giữ loader txt hiện tại, chỉ thêm dữ liệu còn thiếu.
+- [ ] Bảng `TileId → Solid/OneWay` ra file `Content/Maps/tileset_1.collision` (thay `switch` trong `LoadObjectsFromMap`).
+- [ ] Object line dùng **tên class** (`WalkerEnemy 320 384`) thay `OBJECT_TYPE_*`, spawn qua `FActorClassRegistry`.
+- [ ] Section `[VOLUMES]`: camera bounds, kill zone, warp, exit (thay `2495/255/2048/416/624` và toạ độ teleport).
+- [ ] Section `[GAMEMODE]`.
+- [ ] Các GameMode: `APlatformerGameMode`, `AWorldMapGameMode` (chuyển `[PATHOVERWORLD]` thành `AWorldMapNode`), `ATitleGameMode`; `UGameInstance::OpenLevel(name)`.
+- [ ] Xoá `CPlayScene`, `CScene`, scene ID trong `Define.h`, `OBJECT_TYPE_*` trong `AssetIDs.h`.
 
-**Xong khi:** thêm màn mới = 1 file `.tmj`, không sửa C++.
+Bước 2 (tuỳ chọn): Tiled.
+- [ ] Converter Python: `scene_1_map.txt` + bảng collision + object/volume → `.tmj`. Phải giữ offset nửa tile, map sprite ID global `ID_SPRITE_TILE + index`, và bao gồm cả `sceneintro.txt` và `scenetitle.txt`.
+- [ ] Loader `.tmj` (nlohmann/json vendored) song song với loader txt; chọn theo đuôi file.
 
-### Phase 6 — Hoàn thiện
+**Xong khi:** thêm một màn mới chỉ cần file map + một dòng trong danh sách map, không sửa C++; replay golden đạt trên map đã convert.
+
+### Phase 7 — Hoàn thiện
 - [ ] `UPlatformerGameInstance`: mạng, màn đã qua, save/load (`Saved/SaveGame.json`).
-- [ ] `APlatformerPlayerState`, `APlatformerGameState`, `APlatformerHUD` (delegate thay polling).
-- [ ] Pause / game over dạng widget overlay.
-- [ ] Âm thanh: `UAudioSubsystem` (XAudio2), phát theo event.
-- [ ] Options: rebinding qua `UInputMappingContext`, tay cầm XInput.
-- [ ] Transition (fade) thành phần của `UGameInstance::OpenLevel`.
+- [ ] `APlatformerGameState` + `APlatformerHUD` dùng delegate thay cho polling.
+- [ ] Pause / game over overlay trong HUD.
+- [ ] Âm thanh (XAudio2), phát theo event của gameplay.
+- [ ] Rebinding phím qua `FInputMap`, tay cầm XInput.
+- [ ] Fade transition nằm trong `OpenLevel`.
 
 ---
 
-## 5. Cách làm việc
+## 5. Không làm / hoãn (tránh cargo cult)
 
-1. Phase 0 → 6 theo thứ tự; mỗi phase branch `refactor/phase-N-<tên>`.
-2. Commit nhỏ, build CLI + chơi thử màn 1 trước khi merge.
-3. Class cũ chỉ xoá khi class mới đã thay thế hoàn toàn.
-4. Unit test (Microsoft Native Unit Test) cho phần engine thuần: `FBox2D`, sweep AABB, `FTimerManager`, delegates.
+| Khái niệm UE | Quyết định | Lý do |
+|---|---|---|
+| `AAIController` | Không làm | AI enemy đơn giản, viết trong `Tick` của enemy là đủ |
+| `APlayerState` riêng | Gộp vào `APlatformerGameState` | Chỉ có 1 người chơi, không multiplayer |
+| `TSubclassOf<T>` | Thay bằng registry theo tên | Không có reflection; data cũng tham chiếu theo tên |
+| `TWeakObjectPtr` | Thay bằng `FActorHandle` (index + serial) | Không có GC |
+| Subsystems (`UWorldSubsystem`, `UGameInstanceSubsystem`) | Hoãn | Chưa có dịch vụ nào cần; thêm khi có (vd. audio) |
+| Enhanced Input (mapping context, trigger, modifier) | Thay bằng `FInputMap` + Pressed/Released/Held | Đủ cho bàn phím và tay cầm |
+| `UUserWidget` / UMG | Không làm | HUD vẽ trực tiếp trong `AHUD::DrawHUD` |
+| Spatial hash / object pool | Hoãn đến khi đo thấy chậm | Màn hiện tại có vài trăm object |
 
-## 6. Rủi ro
+---
 
-- **Fixed timestep đổi cảm giác điều khiển** — hằng số hiện tính theo `dt` biến thiên; cần chỉnh lại sau Phase 1.
-- **Lớp cầu nối legacy** làm Phase 1–3 có hai hệ thống song song; giữ nó mỏng và xoá ngay khi xong Phase 4.
-- **Bám Unreal quá mức** dễ over-engineering: chỉ thêm khái niệm khi có chỗ dùng thật (vd. `AAIController` là tuỳ chọn).
-- **Convert map sang Tiled** tốn công nhất; làm bằng tool, không vẽ lại tay.
+## 6. Cách làm việc
+
+1. Làm lần lượt Phase 0a → 0b → 1 → … → 7; mỗi phase dùng branch `refactor/phase-N-<tên>`.
+2. Mỗi commit: build CLI x64 + chạy replay golden. Mỗi PR: thêm chơi thử màn 1.
+3. Class cũ chỉ xoá khi class mới đã thay thế hoàn toàn và replay đạt.
+4. Unit test cho phần engine thuần (Phase 2 trở đi).
+
+## 7. Rủi ro
+
+- **Fixed timestep** đổi cảm giác điều khiển ở các object đang gán `v = a*dt`. Chọn step 16 ms để gần dt hiện tại nhất, sửa các chỗ gán đó, rồi ghi lại golden.
+- **Replay trước Phase 1 không deterministic** (timer và animation dùng giờ thật) → chỉ dùng làm tham khảo cho tới khi Phase 1 xong.
+- **Cầu nối legacy ↔ actor mới** (Phase 2–5) có hai hệ thống chạy song song: giữ nó mỏng (một list + proxy collision) và xoá ngay cuối Phase 5.
+- **Thay đổi tọa độ khi render**: hệ toạ độ neo ở tâm, lệch nửa tile, có 2 đường vẽ → spike và test trước khi chuyển hàng loạt.
+- **Map converter** là phần tốn công nhất → làm bước 1 (giữ loader txt) trước, Tiled là tuỳ chọn.
+
+## 8. Review log
+
+- **7b9fc19:** bản plan đầu tiên theo kiến trúc Unreal.
+- **Adversarial review (sm-reviewer):** đã đối chiếu với code và cập nhật:
+  - Thêm vào Phase 0a: destructor không virtual; coObjects bỏ `objects[0]` (là viên brick chứ không phải Mario); `Scan` không lọc target disable / chính nó; bounding box chưa khởi tạo; các leak và ownership (`listPaths`, `listStaticObjects` + PIPE, `hud` update 2 lần, `CObjectPool`); `nuget restore` và chỉ giữ x64; xoá `Grid`.
+  - Sửa lý do của `heldKoopas` và `RenderMap` (hiện chưa phải bug); bỏ ý "sprite/animation bị leak" vì `SwitchScene` đã giải phóng chúng.
+  - Thêm Phase 0b (replay + state hash) và chia lại Phase 1 (fixed step 16 ms + world time, kể cả animation).
+  - Bỏ lớp `ALegacyActor` bọc từng object; thay bằng `LegacyObjects` list + proxy collision.
+  - Thêm: deferred spawn, thứ tự tick, attach, thứ tự đăng ký component → `BeginPlay`, `ERenderLayer`, tách tile/actor collision, quy tắc one-way, overlap, ground check.
+  - Thêm chi tiết rendering (neo tâm, lệch nửa tile, 2 đường vẽ, spike flip) và chi tiết build (`.vcxproj`, NuGet path, working dir).
+  - Bỏ hoặc hoãn `AAIController`, `APlayerState`, `TSubclassOf`, subsystems, Enhanced Input, `UUserWidget` (§5).
+  - Đổi "done when" thành tiêu chí kiểm tra được (replay, grep = 0, số dòng).
