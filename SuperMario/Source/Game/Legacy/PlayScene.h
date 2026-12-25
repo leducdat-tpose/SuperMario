@@ -50,6 +50,9 @@ class CPlayScene : public CScene
 	// whole world tick; gameplay code must not keep ICollider pointers beyond it.
 	std::vector<std::unique_ptr<FLegacyCollider>> legacyColliders;
 	void RebuildLegacyColliders();
+	// Actors as collision targets for the legacy objects (CActorProxy), rebuilt every step.
+	std::vector<std::unique_ptr<class CActorProxy>> actorProxies;
+	void RebuildActorProxies();
 	void GatherLegacyColliders(std::vector<ICollider*>& Out);
 
 protected:

@@ -43,6 +43,18 @@ void CGameObject::RenderBoundingBox()
 	CGame::GetInstance()->Draw(x - cx, y - cy, bbox, &rect, BBOX_ALPHA);
 }
 
+CGameObject::CGameObject(ENoDebugId)
+{
+	x = y = 0;
+	vx = vy = 0;
+	nx = 1;
+	state = -1;
+	dynamicObject = 0;
+	enable = true;
+	isDeleted = false;
+	debugId = 0;
+}
+
 CGameObject::~CGameObject()
 {
 

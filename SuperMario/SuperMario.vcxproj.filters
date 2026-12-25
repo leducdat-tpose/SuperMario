@@ -117,6 +117,9 @@
     <ClInclude Include="Source\Game\Automation\TestRunner.h">
       <Filter>Source\Game\Automation</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Bridge\ActorProxy.h">
+      <Filter>Source\Game\Bridge</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Bridge\LegacyCollision.h">
       <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
@@ -307,6 +310,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\TestRunner.cpp">
       <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Bridge\ActorProxy.cpp">
+      <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp">
       <Filter>Source\Game\Bridge</Filter>

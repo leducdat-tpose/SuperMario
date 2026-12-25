@@ -27,6 +27,8 @@
 #include "SampleKeyEventHandler.h"
 #include "World.h"
 #include "LegacyCollision.h"
+#include "ActorProxy.h"
+#include "BoxComponent.h"
 
 using namespace std;
 
@@ -515,6 +517,9 @@ void CPlayScene::Update(DWORD dt)
 {
 	// Every object is a potential collision target; CCollision::Scan skips the source itself.
 	vector<LPGAMEOBJECT> coObjects(objects.begin(), objects.end());
+	// Actors are targets for the legacy objects too, through inert proxies (not in objects).
+	RebuildActorProxies();
+	for (const auto& proxy : actorProxies) coObjects.push_back(proxy.get());
 
 	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
 	// only the HUD and the camera are updated.
@@ -625,6 +630,21 @@ void CPlayScene::RebuildLegacyColliders()
 	for (LPGAMEOBJECT obj : objects) legacyColliders.emplace_back(new FLegacyCollider(obj));
 }
 
+void CPlayScene::RebuildActorProxies()
+{
+	actorProxies.clear();
+	if (!world) return;
+	world->ForEachActor([this](AActor* actor)
+	{
+		if (!actor->HasBegunPlay()) return;
+		for (const auto& component : actor->GetComponents())
+		{
+			if (UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get()))
+				actorProxies.emplace_back(new CActorProxy(actor, box));
+		}
+	});
+}
+
 void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
 {
 	for (const auto& collider : legacyColliders) Out.push_back(collider.get());
@@ -667,6 +687,7 @@ void CPlayScene::Unload()
 		world.reset();
 	}
 	legacyColliders.clear();
+	actorProxies.clear();
 	for (int i = 0; i < objects.size(); i++)
 		delete objects[i];
 	objects.clear();

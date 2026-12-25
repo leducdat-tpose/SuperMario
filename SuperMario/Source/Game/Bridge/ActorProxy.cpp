@@ -1,0 +1,33 @@
+#include "ActorProxy.h"
+
+#include "Actor.h"
+#include "BoxComponent.h"
+
+CActorProxy::CActorProxy(AActor* InActor, UBoxComponent* InBox)
+	: CGameObject(ENoDebugId::Tag), Actor(InActor), Box(InBox)
+{
+	// Snapshot for this step: legacy sweeps read x/y and vx/vy directly.
+	FVector2D Location = Box->GetWorldLocation();
+	x = Location.X;
+	y = Location.Y;
+	vx = Box->Velocity.X;
+	vy = Box->Velocity.Y;
+	isDeleted = Actor->IsPendingKill();
+}
+
+void CActorProxy::GetBoundingBox(float& l, float& t, float& r, float& b)
+{
+	FBox2D Bounds = Box->GetCollisionBox();
+	l = Bounds.Min.X; t = Bounds.Min.Y; r = Bounds.Max.X; b = Bounds.Max.Y;
+}
+
+int CActorProxy::IsBlocking() { return Box->IsBlockingCollider() ? 1 : 0; }
+bool CActorProxy::IsCollisionEnabled() { return Box->IsColliderActive(); }
+
+IStompable* CActorProxy::AsStompable() { return dynamic_cast<IStompable*>(Actor); }
+IPressable* CActorProxy::AsPressable() { return dynamic_cast<IPressable*>(Actor); }
+IPickup* CActorProxy::AsPickup() { return dynamic_cast<IPickup*>(Actor); }
+IBumpable* CActorProxy::AsBumpable() { return dynamic_cast<IBumpable*>(Actor); }
+IHarmful* CActorProxy::AsHarmful() { return dynamic_cast<IHarmful*>(Actor); }
+ITrigger* CActorProxy::AsTrigger() { return dynamic_cast<ITrigger*>(Actor); }
+IDamageable* CActorProxy::AsDamageable() { return dynamic_cast<IDamageable*>(Actor); }

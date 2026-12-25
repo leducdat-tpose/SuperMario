@@ -69,6 +69,9 @@ public:
 
 	CGameObject();
 	CGameObject(float x, float y) :CGameObject() { this->x = x; this->y = y; }
+	// For bridge objects that must not take a creation id (it would shift the ids in state logs).
+	enum class ENoDebugId { Tag };
+	explicit CGameObject(ENoDebugId);
 
 
 	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom) = 0;
