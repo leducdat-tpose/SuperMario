@@ -4,9 +4,13 @@
 #include "BoxComponent.h"
 
 CActorProxy::CActorProxy(AActor* InActor, UBoxComponent* InBox)
-	: CGameObject(ENoDebugId::Tag), Actor(InActor), Box(InBox)
+	: CGameObject(ENoDebugId::Tag), Actor(InActor), Box(InBox), Handle(InActor->GetHandle())
 {
-	// Snapshot for this step: legacy sweeps read x/y and vx/vy directly.
+	Refresh();
+}
+
+void CActorProxy::Refresh()
+{
 	FVector2D Location = Box->GetWorldLocation();
 	x = Location.X;
 	y = Location.Y;
@@ -15,8 +19,19 @@ CActorProxy::CActorProxy(AActor* InActor, UBoxComponent* InBox)
 	isDeleted = Actor->IsPendingKill();
 }
 
+bool CActorProxy::IsDeleted() const { return Actor->IsPendingKill(); }
+
+void CActorProxy::GetSpeed(float& Vx, float& Vy) const
+{
+	Vx = Box->Velocity.X;
+	Vy = Box->Velocity.Y;
+}
+
+int CActorProxy::GetDebugIdOfActor() const { return Actor->GetDebugId(); }
+
 void CActorProxy::GetBoundingBox(float& l, float& t, float& r, float& b)
 {
+	Refresh();
 	FBox2D Bounds = Box->GetCollisionBox();
 	l = Bounds.Min.X; t = Bounds.Min.Y; r = Bounds.Max.X; b = Bounds.Max.Y;
 }

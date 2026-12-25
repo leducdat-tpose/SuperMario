@@ -59,12 +59,13 @@ public:
 	void GetPosition(float& x, float& y) const { x = this->x; y = this->y; }
 	float GetPositionX() const { return this->x; }
 	float GetPositionY() const { return this->y; }
-	void GetSpeed(float& vx, float& vy) const { vx = this->vx; vy = this->vy; }
+	// Virtual so bridge objects (CActorProxy) can report a live value.
+	virtual void GetSpeed(float& vx, float& vy) const { vx = this->vx; vy = this->vy; }
 	bool IsEnable() const { return enable; }
 	int GetState() const { return this->state; }
 	virtual void Delete() { isDeleted = true; }
 	//IsDeleted is for object need to be delete
-	bool IsDeleted() const { return isDeleted; }
+	virtual bool IsDeleted() const { return isDeleted; }
 	void RenderBoundingBox();
 
 	CGameObject();
@@ -115,7 +116,7 @@ public:
 
 	virtual ~CGameObject();
 
-	static bool IsDeleted(const LPGAMEOBJECT& o) { return o->isDeleted; }
+	static bool IsDeleted(const LPGAMEOBJECT& o) { return o->IsDeleted(); }
 	int GetDebugId() const { return debugId; }
 	int GetDirection() const { return nx; }
 };

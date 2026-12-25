@@ -516,10 +516,10 @@ void CPlayScene::LoadObjectsFromMap()
 void CPlayScene::Update(DWORD dt)
 {
 	// Every object is a potential collision target; CCollision::Scan skips the source itself.
-	vector<LPGAMEOBJECT> coObjects(objects.begin(), objects.end());
 	// Actors are targets for the legacy objects too, through inert proxies (not in objects).
-	RebuildActorProxies();
-	for (const auto& proxy : actorProxies) coObjects.push_back(proxy.get());
+	UpdateActorProxies();
+	vector<LPGAMEOBJECT> coObjects;
+	BuildCollisionTargets(coObjects);
 
 	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
 	// only the HUD and the camera are updated.
@@ -630,19 +630,45 @@ void CPlayScene::RebuildLegacyColliders()
 	for (LPGAMEOBJECT obj : objects) legacyColliders.emplace_back(new FLegacyCollider(obj));
 }
 
-void CPlayScene::RebuildActorProxies()
+void CPlayScene::UpdateActorProxies()
 {
-	actorProxies.clear();
-	if (!world) return;
+	if (!world) { actorProxies.clear(); return; }
+	// Drop proxies of actors that are gone (freed: their handle no longer resolves).
+	std::vector<std::unique_ptr<CActorProxy>> kept;
+	for (auto& proxy : actorProxies)
+	{
+		if (world->Resolve(proxy->GetActorHandle()) != nullptr) kept.push_back(std::move(proxy));
+	}
+	actorProxies.swap(kept);
+	// Add proxies for new boxes.
 	world->ForEachActor([this](AActor* actor)
 	{
 		if (!actor->HasBegunPlay()) return;
 		for (const auto& component : actor->GetComponents())
 		{
-			if (UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get()))
-				actorProxies.emplace_back(new CActorProxy(actor, box));
+			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
+			if (box == nullptr) continue;
+			bool found = false;
+			for (const auto& proxy : actorProxies) found = found || proxy->GetBox() == box;
+			if (!found) actorProxies.emplace_back(new CActorProxy(actor, box));
 		}
 	});
+	std::stable_sort(actorProxies.begin(), actorProxies.end(),
+		[](const std::unique_ptr<CActorProxy>& a, const std::unique_ptr<CActorProxy>& b) { return a->GetDebugIdOfActor() < b->GetDebugIdOfActor(); });
+}
+
+void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
+{
+	out.reserve(objects.size() + actorProxies.size());
+	size_t next = 0;
+	for (LPGAMEOBJECT obj : objects)
+	{
+		// Proxies go before the first legacy object created after their actor.
+		while (next < actorProxies.size() && actorProxies[next]->GetDebugIdOfActor() < obj->GetDebugId())
+			out.push_back(actorProxies[next++].get());
+		out.push_back(obj);
+	}
+	while (next < actorProxies.size()) out.push_back(actorProxies[next++].get());
 }
 
 void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
