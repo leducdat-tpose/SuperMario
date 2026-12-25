@@ -44,8 +44,9 @@ void CRandomGadget::CollectGadget()
 {
 	if (isCollected != 0) return;
 	/////////////////Random 1 to 3
-	random_device rd;
-	mt19937 generator(rd());
+	// Seeded from game time: varies between plays, but a scripted run (virtual clock) always gets
+	// the same card. std::random_device made every run different.
+	mt19937 generator((unsigned int)FGameClock::NowMs());
 	uniform_int_distribution<int> distribution(1, 3);
 	isCollected = distribution(generator) * 10;
 	////////////////

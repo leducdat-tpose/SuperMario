@@ -40,5 +40,8 @@ public:
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects = NULL);
 	void UpdateIndex();
 	void Render();
-	void GetBoundingBox(float& left, float& top, float& right, float& bottom){}
+	// The HUD has no collision. Its empty box used to leave garbage values that, in Release builds,
+	// made the player stand on the HUD at the end of level 1.
+	void GetBoundingBox(float& left, float& top, float& right, float& bottom) { left = right = x; top = bottom = y; }
+	bool IsCollisionEnabled() override { return false; }
 };
