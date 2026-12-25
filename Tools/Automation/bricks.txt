@@ -1,0 +1,38 @@
+# Gold bricks: the tail breaks the brick under the hidden button, the button appears, stomping it
+# turns the gold bricks into coins; one is collected; after 10 s the others turn back into bricks.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+setlevel 3
+wait 30
+teleport 2096 350   # on the gold brick at 2096,384 (top row is at y 368 further left)
+wait 30
+hold LEFT 2         # face left
+wait 10
+objects 120
+state on_brick
+hold A 3            # tail swing to the left
+wait 50
+objects 120
+state after_swing
+shot ../Saved/Automation/bricks/01_swing.png
+teleport 2032 320   # above the hidden button: fall onto it
+wait 40
+objects 120
+state after_button
+shot ../Saved/Automation/bricks/02_coins.png
+teleport 2000 340 0 0.2   # fall through the coin that was the brick at 2000,368
+wait 40
+state after_coin
+wait 650            # the other bricks turn back after 10 s
+objects 150
+state bricks_back
+shot ../Saved/Automation/bricks/03_back.png
+expect_coverage HitBox.Brick Mario.HiddenButton Brick.ChangeToCoin Mario.Coin Brick.ChangeBackToBrick
+quit
