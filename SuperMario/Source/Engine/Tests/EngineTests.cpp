@@ -369,6 +369,19 @@ namespace
 		CHECK(Held->GetActorLocation() == FVector2D(113, 96));
 	}
 
+	void TestTickFilter()
+	{
+		UWorld World;
+		ATestActor* Near = World.SpawnActor<ATestActor>(FVector2D(100, 0));
+		ATestActor* Far = World.SpawnActor<ATestActor>(FVector2D(900, 0));
+		ATestActor* Always = World.SpawnActor<ATestActor>(FVector2D(900, 0));
+		Always->bAlwaysTick = true;
+		World.SetTickFilter([](const AActor* Actor) { return Actor->GetActorLocation().X < 500; });
+		World.Tick(16.0f);
+		World.Tick(16.0f);
+		CHECK(Near->Ticks == 2 && Far->Ticks == 0 && Always->Ticks == 2);
+	}
+
 	void TestDestroyBeforeEntering()
 	{
 		GEvents.clear();
@@ -422,6 +435,7 @@ int RunEngineTests(FILE* Out)
 	TestTimers();
 	TestWorldLifecycle();
 	TestDestroyBeforeEntering();
+	TestTickFilter();
 	TestDeferredDestroyCases();
 	TestComponentLifecycle();
 	TestTimerOwners();

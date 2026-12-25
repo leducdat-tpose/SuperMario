@@ -8,6 +8,7 @@
 
 AAutomationProbe::AAutomationProbe()
 {
+	bAlwaysTick = true;	// test actor: not bound to the legacy update range
 	TickGroup = ETickGroup::DuringPhysics;
 	RenderLayer = ERenderLayer::Effects;
 	Marker = CreateComponent<USceneComponent>("Marker");

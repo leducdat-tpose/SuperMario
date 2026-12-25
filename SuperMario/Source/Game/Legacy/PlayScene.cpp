@@ -337,6 +337,11 @@ void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
 	world->SetExternalColliderSource([this](std::vector<ICollider*>& Out) { GatherLegacyColliders(Out); });
+	// Same update range as the legacy objects (see Update): actors far from the player wait.
+	world->SetTickFilter([this](const AActor* Actor)
+	{
+		return player == nullptr || abs(Actor->GetActorLocation().X - player->GetPositionX()) <= 300;
+	});
 	DebugOut(L"[INFO] Start loading scene from : %s \n", sceneFilePath);
 
 	ifstream f;

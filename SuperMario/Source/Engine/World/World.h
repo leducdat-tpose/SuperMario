@@ -78,6 +78,12 @@ public:
 	using FColliderSource = std::function<void(std::vector<ICollider*>&)>;
 	void SetExternalColliderSource(FColliderSource Source) { ExternalColliders = std::move(Source); }
 
+	// Optional rule deciding whether an actor ticks this step (its components too). The play scene
+	// sets the legacy rule "only within 300 px of the player" so a class moved to an actor keeps the
+	// timing it had. Actors with bAlwaysTick ignore it.
+	using FTickFilter = std::function<bool(const AActor*)>;
+	void SetTickFilter(FTickFilter Filter) { TickFilter = std::move(Filter); }
+
 	FTimerManager& GetTimerManager() { return TimerManager; }
 	double GetTimeMs() const { return TimerManager.GetTimeMs(); }
 
@@ -115,5 +121,6 @@ private:
 	std::vector<AActor*> PendingDestroys;
 	FTimerManager TimerManager;
 	FColliderSource ExternalColliders;
+	FTickFilter TickFilter;
 	bool bTornDown = false;
 };

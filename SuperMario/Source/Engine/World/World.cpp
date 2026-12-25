@@ -114,6 +114,7 @@ void UWorld::TickGroup(ETickGroup Group, float DeltaMs)
 	{
 		AActor* Actor = Slots[Index].Actor.get();
 		if (Actor == nullptr || Actor->IsPendingKill() || !Actor->HasBegunPlay()) continue;
+		if (!Actor->bAlwaysTick && TickFilter && !TickFilter(Actor)) continue;
 		if (Actor->bCanEverTick && Actor->TickGroup == Group) Actor->Tick(DeltaMs);
 		if (!Actor->IsPendingKill()) Actor->TickComponents(Group, DeltaMs);
 	}

@@ -14,6 +14,7 @@ static constexpr float RunnerWalkAccel = 0.0002f;	// MARIO_ACCEL_WALK_X
 
 ATestRunner::ATestRunner()
 {
+	bAlwaysTick = true;	// test actor: not bound to the legacy update range
 	TickGroup = ETickGroup::PrePhysics;	// decide input before the movement component moves (DuringPhysics)
 	RenderLayer = ERenderLayer::Player;
 	Box = CreateComponent<UBoxComponent>("Box");

@@ -81,6 +81,8 @@ public:
 	const std::vector<std::unique_ptr<UActorComponent>>& GetComponents() const { return Components; }
 
 	bool bCanEverTick = true;
+	// Tick even when the world's tick filter (the legacy 300 px update range) would skip the actor.
+	bool bAlwaysTick = false;
 	ETickGroup TickGroup = ETickGroup::PrePhysics;
 	ERenderLayer RenderLayer = ERenderLayer::Items;
 
