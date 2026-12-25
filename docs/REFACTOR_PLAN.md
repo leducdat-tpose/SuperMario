@@ -232,7 +232,7 @@ GameMode được chọn theo map (property trong file map), thay cho `if (id ==
 
 ## 4. Các phase
 
-> **Tiến độ (2026-12-25):** Phase 0a, 0b và 1 đã xong (branch `refactor/phase-0a` → `refactor/phase-0b` → `refactor/phase-1`). Chi tiết thay đổi so với kế hoạch ban đầu nằm ở mục 9.
+> **Tiến độ (2026-12-25):** Phase 0a, 0b, 1 xong; Phase 2 xong phần engine core và UWorld trong scene (branch `refactor/phase-0a` → `0b` → `1` → `2`). Chi tiết ở mục 9.
 
 ### Phase 0a — Build và dọn bug
 - [ ] Build CLI: `nuget restore SuperMario.sln` (`msbuild -restore` không xử lý `packages.config`), sau đó `msbuild SuperMario.sln /p:Configuration=Debug /p:Platform=x64`. Ghi lệnh vào README.
@@ -407,3 +407,5 @@ Bước 2 (tuỳ chọn): Tiled.
 - **Phase 0b:** `--record` / `--replay` (dt, phím, event theo thứ tự, action, frame không có input `D:!`), `--statelog` với hash của mọi object, `Tools/Automation/run_tests.py` + golden cho 6 script (smoke, tail attack, camera, reload, pause, game over). Bản Release chạy hai lần khớp golden của Debug.
 - **Phase 1:** bước mô phỏng cố định 16 ms qua accumulator (1–4 bước/frame, input ở bước đầu); pause = world và đồng hồ đứng yên; `UGameEngine` giữ cửa sổ và vòng lặp. `FTimerManager` chuyển sang Phase 2 cùng `UWorld`.
 - **Còn mở:** một bản ghi chơi tay thật trong bộ test; `v = a*dt` ở Coin/FireBall/Effects/PiranhaPlant/SuperLeaf (không còn phụ thuộc dt vì dt luôn 16).
+- **Phase 1 (sau review):** `Render` không còn ghi trạng thái gameplay (kick); phím giữ xử lý mỗi bước, sự kiện phím ở bước đầu; nhả phím trong lúc pause được giao khi resume; đo thời gian bằng QueryPerformanceCounter.
+- **Phase 2 (đang làm):** source chuyển vào `SuperMario/Source/{Engine,Game}` (code cũ ở `Source/Game/Legacy`), chỉ còn x64, `Tools/Project/sync_project.py` đồng bộ `.vcxproj`. Engine core: `FVector2D`, `FBox2D`, `TDelegate`, `TMulticastDelegate`, `LOG`, `UObject`, `AActor`, `UActorComponent`, `USceneComponent` (attach), `UWorld` (spawn/destroy hoãn tới ranh giới bước, tick group, `FActorHandle`, render theo layer), `FTimerManager`; `--selftest` (44 check). `CPlayScene` sở hữu một `UWorld` và tick nó sau object cũ; `AAutomationProbe` + script `world_probe` kiểm tra trong game thật. Thay cho cầu nối `ALegacyActor`/proxy: object cũ vẫn ở danh sách của `CPlayScene`, actor mới ở `UWorld`; va chạm giữa hai bên làm ở Phase 3.
