@@ -1,0 +1,22 @@
+# Scene round trip: enter level 1, die, back on the world map, enter level 1 again.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+state level_first
+shot ../Saved/Automation/reload/01_level_first.png
+hold 0 2            # debug: die
+wait 260            # death animation, then back to the world map
+state worldmap_after_death
+shot ../Saved/Automation/reload/02_worldmap_after_death.png
+hold S 2            # the player is still on the level node
+wait 150
+state level_second
+objects 400
+shot ../Saved/Automation/reload/03_level_second.png
+quit

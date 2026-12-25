@@ -37,6 +37,7 @@ class CPlayScene : public CScene
 
 	bool isDoneScene = false;
 	bool isGameOver = false;
+	bool bStaticObjectsAdded = false;
 
 protected:
 	// A play scene has to have player, right? 
@@ -57,6 +58,8 @@ protected:
 
 	void LoadAssets(LPCWSTR assetFile);
 	void LoadObjectsFromMap();
+	// Adds listStaticObjects to objects exactly once (they are then owned by objects).
+	void AddStaticObjects();
 	void LoadMap(LPCWSTR filePath);
 	void RenderMap();
 public:

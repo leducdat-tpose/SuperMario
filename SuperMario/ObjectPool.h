@@ -18,9 +18,7 @@ private:
 	}
 	~CObjectPool()
 	{
-		for (auto it = effects.begin(); it != effects.end(); ++it) {
-			delete* it;
-		}
+		// The effects are owned (and deleted) by the scene they were added to.
 		Unload();
 	}
 public:
@@ -63,6 +61,7 @@ public:
 		//	return effect;
 		//}
 		//Simply to queue
+		if (effects.empty()) startInit();
 		CEffects* effect = effects.front();
 		effects.pop_front();
 		effects.push_back(effect);
@@ -71,6 +70,7 @@ public:
 
 	void getEffectBreakBrick(float objX, float objY)
 	{
+		if (effects.empty()) startInit();
 		for (int i = 0; i < 4; i++)
 		{
 			CEffects* effect = effects.front();

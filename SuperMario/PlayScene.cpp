@@ -227,10 +227,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_GOLDBRICK: obj = new CBrick(x, y, TYPE_GOLD_BRICK); break;
 	case OBJECT_TYPE_PIPE:
 	{
-		for (int i = 0; i < listStaticObjects.size(); i++)
-		{
-			objects.push_back(listStaticObjects[i]);
-		}
+		// Marks where the static map objects go in the draw order. They are added once; if the scene
+		// has no such line, Load() appends them at the end.
+		AddStaticObjects();
 		return;
 	}
 	case OBJECT_TYPE_RANDOMGADGET: obj = new CRandomGadget(x, y); break;
@@ -364,6 +363,7 @@ void CPlayScene::Load()
 	}
 
 	f.close();
+	AddStaticObjects();
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
 }
 
@@ -604,21 +604,32 @@ void CPlayScene::Clear()
 	objects.clear();
 }
 
+void CPlayScene::AddStaticObjects()
+{
+	if (bStaticObjectsAdded) return;
+	objects.insert(objects.end(), listStaticObjects.begin(), listStaticObjects.end());
+	bStaticObjectsAdded = true;
+}
+
 /*
-	Unload scene
-
-	TODO: Beside objects, we need to clean up sprites, animations and textures as well
-
+	Unload scene. Sprites and animations are freed by CGame::SwitchScene; textures are global.
 */
 void CPlayScene::Unload()
 {
 	for (int i = 0; i < objects.size(); i++)
 		delete objects[i];
 	objects.clear();
+	// Static map objects were deleted with the objects above (they are always added to them).
 	listStaticObjects.clear();
+	bStaticObjectsAdded = false;
 	map.clear();
+	for (CPath* path : listPaths) delete path;
 	listPaths.clear();
+	// These pointed into the deleted objects.
 	player = NULL;
+	hiddenbutton = NULL;
+	hud = NULL;
+	gameOverMenu = NULL;
 	DebugOut(L"[INFO] Scene %d unloaded! \n", id);
 }
 
