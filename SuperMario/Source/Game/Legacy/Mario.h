@@ -224,12 +224,6 @@ class CMario : public CGameObject
 	int coin;
 	bool isInIntroScene;
 
-	void OnCollisionWithPortal(LPCOLLISIONEVENT e);
-	void OnCollisionWithLuckybox(LPCOLLISIONEVENT e);
-	void OnCollisionWithFireBall(LPCOLLISIONEVENT e);
-	void OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e);
-	void OnCollisionWithTeleport(LPCOLLISIONEVENT e);
-	void OnCollisionWithHiddenButton(LPCOLLISIONEVENT e);
 
 	int GetAniIdBig();
 	int GetAniIdSmall();
@@ -317,6 +311,9 @@ public:
 	int GetFacing() const { return nx; }
 	bool IsRunKeyHeld() const { return keyRunDown; }
 	void HoldShell(LPGAMEOBJECT Shell) { heldKoopas = Shell; }
+	bool IsSitting() const { return isSitting; }
+	void SetInSecretRoom(bool bInSecret) { isInSecret = bInSecret; }
+	bool HasFinishedLevel() const { return isFinishScene; }
 	void HoldKoopas();
 	void ReleaseKoopas();
 	void StartAllowFly();

@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 #include "GameObject.h"
 
@@ -11,7 +12,7 @@
 
 #define ID_ANI_FIREBALL 17000
 
-class CFireBall: public CGameObject
+class CFireBall: public CGameObject, public IHarmful
 {
 protected:
 	float ax;
@@ -24,5 +25,7 @@ protected:
 	virtual int IsBlocking() { return 0; }
 	virtual void OnNoCollision(DWORD dt);
 public:
+	IHarmful* AsHarmful() override { return this; }
+	void OnTouchedPlayer(CMario* Player, CCollisionEvent* Event) override;
 	CFireBall(float x, float y, float disX, float disY);
 };

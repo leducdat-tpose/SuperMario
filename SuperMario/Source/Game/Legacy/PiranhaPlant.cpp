@@ -1,3 +1,4 @@
+#include "Mario.h"
 #include "ObjectPool.h"
 #include "Koopas.h"
 #include "Coverage.h"
@@ -175,4 +176,11 @@ void CPiranhaPlant::TakeDamage(const FDamageEvent& Damage)
 	Delete();
 	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
 	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_POINT, 100);
+}
+
+// Moved from CMario::OnCollisionWithPiranhaPlant.
+void CPiranhaPlant::OnTouchedPlayer(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.PiranhaPlant");
+	Player->DamagedMario();
 }

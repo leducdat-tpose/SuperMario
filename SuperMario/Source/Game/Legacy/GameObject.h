@@ -16,6 +16,9 @@ using namespace std;
 class IPickup;
 class IStompable;
 class IDamageable;
+class IBumpable;
+class IHarmful;
+class ITrigger;
 
 #define ID_TEX_BBOX -100		// special texture to draw object bounding box
 #define BBOX_ALPHA 0.25f		// Bounding box transparency
@@ -101,6 +104,9 @@ public:
 	virtual IPickup* AsPickup() { return nullptr; }
 	virtual IStompable* AsStompable() { return nullptr; }
 	virtual IDamageable* AsDamageable() { return nullptr; }
+	virtual IBumpable* AsBumpable() { return nullptr; }
+	virtual IHarmful* AsHarmful() { return nullptr; }
+	virtual ITrigger* AsTrigger() { return nullptr; }
 
 	virtual ~CGameObject();
 

@@ -1,3 +1,5 @@
+#include "Coverage.h"
+#include "Mario.h"
 #include "Portal.h"
 #include "Game.h"
 #include "Textures.h"
@@ -43,4 +45,12 @@ void CPortal::GetBoundingBox(float& l, float& t, float& r, float& b)
 	t = y - height / 2;
 	r = x + width / 2;
 	b = y + height / 2;
+}
+
+// Moved from CMario::OnCollisionWithPortal.
+void CPortal::OnPlayerTouch(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.Portal");
+	if (!Player->HasFinishedLevel()) return;
+	SwitchScene(SCENE_INTRO);
 }

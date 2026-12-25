@@ -26,7 +26,7 @@
 #define PIRANHAPLANT_TYPE_SHOOT 1
 #define PIRANHAPLANT_TYPE_NOT_SHOOT 2
 
-class CPiranhaPlant : public CGameObject, public IDamageable
+class CPiranhaPlant : public CGameObject, public IDamageable, public IHarmful
 {
 protected:
 	float ax;
@@ -47,6 +47,8 @@ protected:
 	virtual void OnNoCollision(DWORD dt);
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
 public:
+	IHarmful* AsHarmful() override { return this; }
+	void OnTouchedPlayer(CMario* Player, CCollisionEvent* Event) override;
 	IDamageable* AsDamageable() override { return this; }
 	void TakeDamage(const FDamageEvent& Damage) override;
 	CPiranhaPlant(float x, float y, int type = PIRANHAPLANT_TYPE_SHOOT);

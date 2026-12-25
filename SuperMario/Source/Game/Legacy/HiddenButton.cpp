@@ -1,3 +1,5 @@
+#include "Coverage.h"
+#include "Mario.h"
 #include "HiddenButton.h"
 
 void CHiddenButton::Render()
@@ -68,4 +70,16 @@ void CHiddenButton::UpdateCheckFall()
 		this->SetEnable(true);
 	}
 	
+}
+
+// Moved from CMario::OnCollisionWithHiddenButton: pressed when the player lands on it.
+void CHiddenButton::OnStomped(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.HiddenButton");
+	SetIsClicked(true);
+}
+
+void CHiddenButton::OnTouchedFromSide(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.HiddenButton");
 }

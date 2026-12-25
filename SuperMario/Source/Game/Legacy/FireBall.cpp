@@ -1,3 +1,5 @@
+#include "Coverage.h"
+#include "Mario.h"
 #include "FireBall.h"
 
 CFireBall::CFireBall(float x, float y, float disX, float disY) :CGameObject(x, y)
@@ -63,4 +65,11 @@ void CFireBall::Render()
 	int aniId = ID_ANI_FIREBALL;
 	CAnimations::GetInstance()->Get(aniId)->Render(x, y);
 	RenderBoundingBox();
+}
+
+// Moved from CMario::OnCollisionWithFireBall.
+void CFireBall::OnTouchedPlayer(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.FireBall");
+	Player->DamagedMario();
 }

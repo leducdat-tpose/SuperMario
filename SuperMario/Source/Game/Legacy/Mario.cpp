@@ -115,8 +115,8 @@ void CMario::OnNoCollision(DWORD dt)
 
 void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 {
-	if (dynamic_cast<CTeleport*>(e->obj))
-		OnCollisionWithTeleport(e);
+	if (ITrigger* trigger = e->obj->AsTrigger())
+		trigger->OnPlayerTouch(this, e);
 
 	if (e->ny != 0 && e->obj->IsBlocking())
 	{
@@ -146,65 +146,11 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 	}
 	else if (IPickup* pickup = e->obj->AsPickup())
 		pickup->OnPickedUp(this, e);
-	else if (dynamic_cast<CPortal*>(e->obj))
-		OnCollisionWithPortal(e);
-	else if (dynamic_cast<CLuckyBox*>(e->obj))
-		OnCollisionWithLuckybox(e);
-	else if (dynamic_cast<CFireBall*>(e->obj))
-		OnCollisionWithFireBall(e);
-	else if (dynamic_cast<CPiranhaPlant*>(e->obj))
-		OnCollisionWithPiranhaPlant(e);
-	else if (dynamic_cast<CHiddenButton*>(e->obj))
-		OnCollisionWithHiddenButton(e);
+	else if (IBumpable* bumpable = e->obj->AsBumpable())
+		bumpable->OnBumpedByPlayer(this, e);
+	else if (IHarmful* harmful = e->obj->AsHarmful())
+		harmful->OnTouchedPlayer(this, e);
 }
-
-void CMario::OnCollisionWithTeleport(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.Teleport");
-	CTeleport* teleport = dynamic_cast<CTeleport*>(e->obj);
-	if (isSitting)
-	{
-		teleport->Teleport(this->x, this->y);
-		isInSecret = true;
-	}
-	else if(isInSecret)
-	{
-		teleport->Teleport(this->x, this->y);
-		isInSecret = false;
-	}
-}
-
-void CMario::OnCollisionWithLuckybox(LPCOLLISIONEVENT e) {
-	CLuckyBox* luckybox = dynamic_cast<CLuckyBox*>(e->obj);
-	if (e->ny <= 0) return;
-	luckybox->Bump();
-	if (!luckybox->GetIsCollected())
-	{
-		COVERAGE("Mario.Luckybox.Open");
-		switch (luckybox->GetTypeObjectSpawned())
-		{
-		case OBJECT_TYPE_COIN:
-			CollectCoin();
-			break;
-		default:
-			if (GetLevel() == MARIO_LEVEL_SMALL)
-				luckybox->SetTypeObjectSpawned(OBJECT_TYPE_MUSHROOM);
-			else if(GetLevel() == MARIO_LEVEL_BIG)
-			{
-				luckybox->SetTypeObjectSpawned(OBJECT_TYPE_SUPERLEAF);
-			}
-			else if (GetLevel() == MARIO_LEVEL_RACCOON)
-			{
-				luckybox->SetTypeObjectSpawned(OBJECT_TYPE_MUSHROOM_GREEN);
-			}
-			break;
-		}
-		luckybox->SetIsCollected(true);
-		luckybox->SpawnObject();
-	}
-}
-
-
 
 void CMario::CollectCoin()
 {
@@ -212,40 +158,6 @@ void CMario::CollectCoin()
 	CDataManager::getInstance()->AddCoin(1);
 }
 
-
-
-void CMario::OnCollisionWithPortal(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.Portal");
-	if (!isFinishScene) return;
-	CPortal* p = (CPortal*)e->obj;
-	p->SwitchScene(SCENE_INTRO);
-}
-
-
-
-
-void CMario::OnCollisionWithFireBall(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.FireBall");
-	DamagedMario();
-}
-
-void CMario::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.PiranhaPlant");
-	DamagedMario();
-}
-
-void CMario::OnCollisionWithHiddenButton(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.HiddenButton");
-	CHiddenButton* hiddenbutton = dynamic_cast<CHiddenButton*>(e->obj);
-	if (e->ny < 0)
-	{
-		hiddenbutton->SetIsClicked(true);
-	}
-}
 
 
 //

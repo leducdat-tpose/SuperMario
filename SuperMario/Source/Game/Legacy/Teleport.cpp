@@ -1,3 +1,5 @@
+#include "Coverage.h"
+#include "Mario.h"
 #include "Teleport.h"
 
 void CTeleport::GetBoundingBox(float& l, float& t, float& r, float& b)
@@ -32,5 +34,21 @@ void CTeleport::Teleport(float marioPosX, float marioPosY)
 		else if(2312 < marioPosX && marioPosX < 2344 && 448 < marioPosY && marioPosY < 472)
 			mario->SetPosition(2328.0f, 352.0f);
 		break;
+	}
+}
+
+// Moved from CMario::OnCollisionWithTeleport.
+void CTeleport::OnPlayerTouch(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.Teleport");
+	if (Player->IsSitting())
+	{
+		Teleport(Player->GetPositionX(), Player->GetPositionY());
+		Player->SetInSecretRoom(true);
+	}
+	else if (Player->GetIsInSecretRoom())
+	{
+		Teleport(Player->GetPositionX(), Player->GetPositionY());
+		Player->SetInSecretRoom(false);
 	}
 }

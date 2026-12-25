@@ -28,7 +28,7 @@
 
 
 
-class CLuckyBox : public CGameObject , public IDamageable {
+class CLuckyBox : public CGameObject , public IDamageable , public IBumpable {
 private:
 	float ay;
 	float initY;
@@ -36,6 +36,8 @@ private:
 	bool isCollected;
 	int objectSpawned;
 public:
+	IBumpable* AsBumpable() override { return this; }
+	void OnBumpedByPlayer(CMario* Player, CCollisionEvent* Event) override;
 	IDamageable* AsDamageable() override { return this; }
 	void TakeDamage(const FDamageEvent& Damage) override;
 	CLuckyBox(float x, float y, int objectSpawned = OBJECT_TYPE_COIN) : CGameObject(x, y) {

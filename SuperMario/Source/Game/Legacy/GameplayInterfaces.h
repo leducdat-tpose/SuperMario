@@ -47,6 +47,31 @@ public:
 	virtual void TakeDamage(const FDamageEvent& Damage) = 0;
 };
 
+// A block the player bumps from below (head first).
+class IBumpable
+{
+public:
+	virtual ~IBumpable() = default;
+	virtual void OnBumpedByPlayer(CMario* Player, CCollisionEvent* Event) = 0;
+};
+
+// Something that hurts the player on contact: fireball, piranha plant.
+class IHarmful
+{
+public:
+	virtual ~IHarmful() = default;
+	virtual void OnTouchedPlayer(CMario* Player, CCollisionEvent* Event) = 0;
+};
+
+// An area that does something when the player touches it: pipe teleport, level exit portal.
+// Checked before the player's own blocking response, like the legacy teleport check.
+class ITrigger
+{
+public:
+	virtual ~ITrigger() = default;
+	virtual void OnPlayerTouch(CMario* Player, CCollisionEvent* Event) = 0;
+};
+
 // Something the player collects by touching it: coin, mushroom, leaf, goal card.
 class IPickup
 {

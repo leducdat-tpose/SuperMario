@@ -160,3 +160,34 @@ void CLuckyBox::TakeDamage(const FDamageEvent& Damage)
 		}
 	}
 }
+
+// Moved from CMario::OnCollisionWithLuckybox: the player hits the box from below.
+void CLuckyBox::OnBumpedByPlayer(CMario* Player, CCollisionEvent* Event)
+{
+	if (Event->ny <= 0) return;
+	Bump();
+	if (!GetIsCollected())
+	{
+		COVERAGE("Mario.Luckybox.Open");
+		switch (GetTypeObjectSpawned())
+		{
+		case OBJECT_TYPE_COIN:
+			Player->CollectCoin();
+			break;
+		default:
+			if (Player->GetLevel() == MARIO_LEVEL_SMALL)
+				SetTypeObjectSpawned(OBJECT_TYPE_MUSHROOM);
+			else if (Player->GetLevel() == MARIO_LEVEL_BIG)
+			{
+				SetTypeObjectSpawned(OBJECT_TYPE_SUPERLEAF);
+			}
+			else if (Player->GetLevel() == MARIO_LEVEL_RACCOON)
+			{
+				SetTypeObjectSpawned(OBJECT_TYPE_MUSHROOM_GREEN);
+			}
+			break;
+		}
+		SetIsCollected(true);
+		SpawnObject();
+	}
+}

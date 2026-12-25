@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 
 #include "GameObject.h"
@@ -13,12 +14,15 @@
 #define HIDDENBUTTON_BBOX_WIDTH 16
 #define HIDDENBUTTON_BBOX_HEIGHT 16
 
-class CHiddenButton : public CGameObject {
+class CHiddenButton : public CGameObject , public IStompable {
 private:
 	bool isClicked;
 	ULONGLONG unenable_start;
 	LPGAMEOBJECT checkfall;
 public:
+	IStompable* AsStompable() override { return this; }
+	void OnStomped(CMario* Player, CCollisionEvent* Event) override;
+	void OnTouchedFromSide(CMario* Player, CCollisionEvent* Event) override;
 	CHiddenButton(float x, float y) : CGameObject(x, y) {
 		this->enable = false;
 		this->isClicked = false;
