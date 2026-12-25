@@ -244,9 +244,13 @@ void CCollision::Process(LPGAMEOBJECT objSrc, DWORD dt, vector<LPGAMEOBJECT>* co
 	LPCOLLISIONEVENT colY = NULL;
 
 	coEvents.clear();
+
+	// A disabled or deleted object neither moves nor collides (e.g. the tail hit box between swings).
+	if (!objSrc->IsEnable() || objSrc->IsDeleted()) return;
+
 	//Need modify at here
 	//Have to Scan other object not base on IsCollidable or make them can collider
-	if (objSrc->IsCollidable() && objSrc->IsCollisionEnabled())
+	if (objSrc->CanCollideAsSource())
 	{
 		Scan(objSrc, dt, coObjects, coEvents);
 	}

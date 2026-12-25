@@ -74,6 +74,9 @@ public:
 	// collision target and does not scan as a source. GetBoundingBox must still write all four values.
 	virtual bool IsCollisionEnabled() { return true; }
 
+	// Should CCollision::Process scan for this object as the moving source?
+	bool CanCollideAsSource() { return IsCollidable() && IsCollisionEnabled(); }
+
 	virtual int IsCollidableInside() { return 0; };
 
 	// When no collision has been detected (triggered by CCollision::Process)

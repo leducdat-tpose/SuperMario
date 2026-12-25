@@ -1,0 +1,32 @@
+# Tail attack: a swing far from the enemy must not kill it; a swing next to it must.
+wait 60
+hold W 2            # title -> world map
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2            # enter level 1
+wait 2
+hold 3 2            # debug: tail form as soon as the level is loaded
+wait 46             # transform finished and standing on the ground
+state tail_form
+objects
+shot ../Saved/Automation/tail/01_tail_form.png
+hold A 3            # swing while the enemy is far away
+wait 90
+state after_far_swing
+objects
+shot ../Saved/Automation/tail/02_after_far_swing.png
+press RIGHT         # walk towards the enemy
+wait 40
+release RIGHT
+wait 10
+objects
+shot ../Saved/Automation/tail/03_enemy_close.png
+hold A 3            # swing next to the enemy
+wait 30
+state after_close_swing
+objects
+shot ../Saved/Automation/tail/04_after_close_swing.png
+quit

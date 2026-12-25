@@ -1,6 +1,8 @@
 #include "AutomationDriver.h"
 
 #include <cstdarg>
+#include <cmath>
+#include <typeinfo>
 #include <fstream>
 #include <sstream>
 #include <shellapi.h>
@@ -203,6 +205,10 @@ void FAutomationDriver::Execute(const FCommand& Command)
 	{
 		LogState(Arg(0));
 	}
+	else if (Command.Name == "objects")
+	{
+		LogObjects(Arg(0).empty() ? 200.0f : (float)atof(Arg(0).c_str()));
+	}
 	else if (Command.Name == "quit")
 	{
 		NextCommand = Commands.size();
@@ -306,6 +312,27 @@ void FAutomationDriver::LogState(const std::string& Label)
 		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), CamX, CamY);
 }
 
+void FAutomationDriver::LogObjects(float Radius)
+{
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	if (Scene == nullptr || Scene->GetPlayer() == nullptr) return;
+
+	float Px, Py;
+	Scene->GetPlayer()->GetPosition(Px, Py);
+	for (LPGAMEOBJECT Obj : Scene->GetObjects())
+	{
+		if (Obj == Scene->GetPlayer()) continue;
+		float X, Y;
+		Obj->GetPosition(X, Y);
+		if (fabsf(X - Px) > Radius || fabsf(Y - Py) > Radius) continue;
+		const char* Name = typeid(*Obj).name();
+		if (strncmp(Name, "class ", 6) == 0) Name += 6;
+		// Static level geometry is noise here.
+		if (strcmp(Name, "CGround") == 0 || strcmp(Name, "CPlatform") == 0 || strcmp(Name, "CBrick") == 0) continue;
+		Log("[OBJ] frame %d %s pos=(%.1f,%.1f) state=%d enable=%d", Frame, Name, X, Y, Obj->GetState(), (int)Obj->IsEnable());
+	}
+}
+
 void FAutomationDriver::Log(const char* Fmt, ...)
 {
 	char Buffer[1024];
@@ -329,7 +356,7 @@ int FAutomationDriver::ParseKey(const std::string& Name)
 	static const FKeyName Keys[] = {
 		{ "LEFT", DIK_LEFT }, { "RIGHT", DIK_RIGHT }, { "UP", DIK_UP }, { "DOWN", DIK_DOWN },
 		{ "A", DIK_A }, { "S", DIK_S }, { "W", DIK_W }, { "R", DIK_R }, { "P", DIK_P },
-		{ "U", DIK_U }, { "T", DIK_T }, { "I", DIK_I },
+		{ "U", DIK_U }, { "T", DIK_T }, { "I", DIK_I }, { "O", DIK_O },
 		{ "0", DIK_0 }, { "1", DIK_1 }, { "2", DIK_2 }, { "3", DIK_3 }, { "4", DIK_4 },
 		{ "5", DIK_5 }, { "6", DIK_6 }, { "7", DIK_7 }, { "8", DIK_8 }, { "9", DIK_9 },
 	};

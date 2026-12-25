@@ -20,15 +20,18 @@
 		release <KEY>            key goes up
 		hold <KEY> <frames>      key goes down now and up N frames later; does NOT block, the
 		                         following commands run immediately
-		shot <path.png>          save the frame rendered this frame as PNG (backbuffer resolution)
+		shot <path.png>          save this frame as PNG (backbuffer resolution); the frame is rendered
+		                         after ALL commands of the frame ran, so put "wait 1" before a key
+		                         change that must not show in the shot
 		state [label]            write scene / player state to the log
+		objects [radius]         log non-static objects within radius (default 200) of the player
 		quit                     exit the game (also happens after the last command)
 
 	Key events are derived from state changes: a key pressed and released in the same frame produces
 	no event, and OnKeyDown/OnKeyUp fire in DIK-code order, not script order. A key held across a
 	scene switch gives the new scene no OnKeyDown (same as DirectInput).
 
-	KEY: LEFT RIGHT UP DOWN A S W R P U T I 0-9, or a raw DIK code written as dik:<number>.
+	KEY: LEFT RIGHT UP DOWN A S W R P U T I O 0-9, or a raw DIK code written as dik:<number>.
 */
 
 enum class EAutomationInit
@@ -71,6 +74,7 @@ private:
 	bool LoadScript(const std::wstring& Path);
 	void Execute(const FCommand& Command);
 	void LogState(const std::string& Label);
+	void LogObjects(float Radius);
 	void SaveBackBuffer(const std::string& Path);
 	void CancelPendingRelease(int Key);
 	void Finish(const char* Reason);

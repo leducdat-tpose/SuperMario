@@ -86,6 +86,8 @@ public:
 	void PurgeDeletedObjects();
 	void UpdateCameraPosition();
 	void AddObject(LPGAMEOBJECT obj);
+	size_t GetObjectCount() const { return objects.size(); }
+	const vector<LPGAMEOBJECT>& GetObjects() const { return objects; }
 	void ResetCurrentIdPath() {
 		currentIdPath = 0;
 		UpdateCurrentIdPath(0);

@@ -19,6 +19,7 @@ void CHitBox::Render()
 void CHitBox::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	//Code to make the Hit box move, then collide with others object(e.g: goomba, koopas, etc.)
+	if (!enable) return;
 	CGameObject::Update(dt, coObjects);
 	CCollision::GetInstance()->Process(this, dt, coObjects);
 }
