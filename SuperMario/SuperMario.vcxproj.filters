@@ -4,313 +4,367 @@
     <Filter Include="Source">
       <UniqueIdentifier>{e25fdf9a-e54e-5571-a8f0-d1ecf6236d1e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Engine">
-      <UniqueIdentifier>{82abbcff-85e1-5583-b5cf-1c7329122c26}</UniqueIdentifier>
+    <Filter Include="Source\Engine">
+      <UniqueIdentifier>{f408f05b-5977-5bd4-8456-81cdef9cd6cd}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Engine\\Core">
-      <UniqueIdentifier>{f22de4ea-24f5-5ce5-a6ba-63869981a3f2}</UniqueIdentifier>
+    <Filter Include="Source\Engine\Core">
+      <UniqueIdentifier>{b195cc99-121b-5540-8863-caec3b0dbac0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Engine\\Engine">
-      <UniqueIdentifier>{1f8e786f-72c4-5a00-bab8-d27aeb3a0553}</UniqueIdentifier>
+    <Filter Include="Source\Engine\Engine">
+      <UniqueIdentifier>{5cf9cd14-1319-5df8-82f4-a60db741f937}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Engine\\Launch">
-      <UniqueIdentifier>{704d6962-52ec-5c3b-b7d4-c3bad1ba9ca4}</UniqueIdentifier>
+    <Filter Include="Source\Engine\GameFramework">
+      <UniqueIdentifier>{248162d8-1b9e-52e2-8f42-bc8028270074}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Game">
-      <UniqueIdentifier>{0d0091cf-428d-55aa-a69c-c2a51d5a3252}</UniqueIdentifier>
+    <Filter Include="Source\Engine\Launch">
+      <UniqueIdentifier>{04293aa2-45a8-5756-afe3-c85cc962a928}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Game\\Automation">
-      <UniqueIdentifier>{fa878c5c-6453-5152-b992-a8ed490edf05}</UniqueIdentifier>
+    <Filter Include="Source\Engine\Tests">
+      <UniqueIdentifier>{e0700e80-2726-51cc-a327-c39b345af4e8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\\Game\\Legacy">
-      <UniqueIdentifier>{b3516c5d-a508-5ed6-bae2-547c34b697ba}</UniqueIdentifier>
+    <Filter Include="Source\Engine\World">
+      <UniqueIdentifier>{2ce0c184-6652-5c3a-8180-2395119e07d9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Game">
+      <UniqueIdentifier>{5f855e46-11f0-5284-82b7-f57dd1ed2910}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Game\Automation">
+      <UniqueIdentifier>{e3238975-0a49-52ef-bb12-91787e7b51d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Game\Legacy">
+      <UniqueIdentifier>{646484b9-aab1-5ab9-bd33-8dbb0d9cb227}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\\Game\\Legacy\\Animation.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Animations.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Brick.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\CheckFall.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Coin.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Collision.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\debug.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Effects.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\FireBall.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Game.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\GameObject.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Goomba.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Ground.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\HiddenButton.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\HitBox.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\IntroScene.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Koopas.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\LuckyBox.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Engine\\Launch\\main.cpp">
-      <Filter>Source\\Engine\\Launch</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Mario.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Mushroom.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\ObjectPool.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\OverGameMenu.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\PiranhaPlant.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Platform.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Player.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\DataManager.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\PlayScene.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Portal.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\RandomGadget.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\SampleKeyEventHandler.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Sprite.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Sprites.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\SuperLeaf.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Teleport.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Textures.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\TileMap.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\TileMaps.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Legacy\\Utils.cpp">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Automation\\AutomationDriver.cpp">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Automation\\InputRecorder.cpp">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Automation\\StateLog.cpp">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Engine\\Engine\\GameEngine.cpp">
-      <Filter>Source\\Engine\\Engine</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\\Game\\Automation\\DebugOverlay.cpp">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClCompile>
+    <ClInclude Include="Source\Engine\Core\Delegate.h">
+      <Filter>Source\Engine\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Core\GameClock.h">
+      <Filter>Source\Engine\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Core\Log.h">
+      <Filter>Source\Engine\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Core\MathTypes.h">
+      <Filter>Source\Engine\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Engine\GameEngine.h">
+      <Filter>Source\Engine\Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\Actor.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\ActorComponent.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\EngineTypes.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\Object.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Tests\EngineTests.h">
+      <Filter>Source\Engine\Tests</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\World\TimerManager.h">
+      <Filter>Source\Engine\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\World\World.h">
+      <Filter>Source\Engine\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Automation\AutomationDriver.h">
+      <Filter>Source\Game\Automation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Automation\DebugOverlay.h">
+      <Filter>Source\Game\Automation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Automation\InputRecorder.h">
+      <Filter>Source\Game\Automation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Automation\StateLog.h">
+      <Filter>Source\Game\Automation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Animation.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\AnimationFrame.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Animations.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\AssetIDs.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Brick.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\CheckFall.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Coin.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Collision.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\DataManager.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\debug.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Define.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Effects.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\FireBall.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Game.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\GameObject.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Goomba.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Ground.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\HiddenButton.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\HitBox.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\IntroScene.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Koopas.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\LuckyBox.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Mario.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Mushroom.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\ObjectPool.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\OverGameMenu.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\PiranhaPlant.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Platform.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Player.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\PlayScene.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Portal.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\RandomGadget.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\SampleKeyEventHandler.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Scene.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Sprite.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Sprites.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\SuperLeaf.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Teleport.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Texture.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Textures.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\TileMap.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\TileMaps.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\Utils.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\\Game\\Legacy\\Animation.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\AnimationFrame.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Animations.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\AssetIDs.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Brick.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\CheckFall.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Coin.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Collision.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\debug.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Define.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Effects.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\FireBall.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Game.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\GameObject.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Goomba.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Ground.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\HiddenButton.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\HitBox.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\IntroScene.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\KeyEventHandler.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Koopas.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\LuckyBox.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Mario.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Mushroom.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\ObjectPool.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\OverGameMenu.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\PiranhaPlant.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Platform.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Player.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\DataManager.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\PlayScene.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Portal.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\RandomGadget.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\SampleKeyEventHandler.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Scene.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Sprite.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Sprites.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\SuperLeaf.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Teleport.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Texture.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Textures.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\TileMap.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\TileMaps.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Legacy\\Utils.h">
-      <Filter>Source\\Game\\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Automation\\AutomationDriver.h">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Engine\\Core\\GameClock.h">
-      <Filter>Source\\Engine\\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Automation\\InputRecorder.h">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Automation\\StateLog.h">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Engine\\Engine\\GameEngine.h">
-      <Filter>Source\\Engine\\Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\\Game\\Automation\\DebugOverlay.h">
-      <Filter>Source\\Game\\Automation</Filter>
-    </ClInclude>
+    <ClCompile Include="Source\Engine\Core\Log.cpp">
+      <Filter>Source\Engine\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Engine\GameEngine.cpp">
+      <Filter>Source\Engine\Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GameFramework\Actor.cpp">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Launch\main.cpp">
+      <Filter>Source\Engine\Launch</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Tests\EngineTests.cpp">
+      <Filter>Source\Engine\Tests</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\World\TimerManager.cpp">
+      <Filter>Source\Engine\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\World\World.cpp">
+      <Filter>Source\Engine\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp">
+      <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Automation\DebugOverlay.cpp">
+      <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Automation\InputRecorder.cpp">
+      <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Automation\StateLog.cpp">
+      <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Animation.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Animations.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Brick.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\CheckFall.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Coin.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Collision.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\DataManager.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\debug.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Effects.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\FireBall.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Game.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\GameObject.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Goomba.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Ground.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\HitBox.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\IntroScene.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Koopas.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Mario.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Mushroom.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\PiranhaPlant.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Platform.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Player.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Portal.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\RandomGadget.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\SampleKeyEventHandler.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Sprite.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Sprites.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\SuperLeaf.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Teleport.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Textures.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\TileMap.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\TileMaps.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\Utils.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

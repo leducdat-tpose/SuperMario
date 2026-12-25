@@ -23,7 +23,37 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 
 #include <windows.h>
 
+#include <cstdio>
+#include <cwchar>
+#include <shellapi.h>
+
 #include "GameEngine.h"
+#include "EngineTests.h"
+
+// --selftest [--log <file>]: run the engine self-tests without a window; exit code 0 when they pass.
+static bool RunSelfTestIfRequested(int& OutExitCode)
+{
+	int argc = 0;
+	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+	bool bSelfTest = false;
+	const wchar_t* logPath = L"../Saved/Automation/selftest.log";
+	for (int i = 1; argv != nullptr && i < argc; i++)
+	{
+		if (wcscmp(argv[i], L"--selftest") == 0) bSelfTest = true;
+		else if (wcscmp(argv[i], L"--log") == 0 && i + 1 < argc) logPath = argv[++i];
+	}
+	if (bSelfTest)
+	{
+		CreateDirectoryW(L"../Saved", nullptr);
+		CreateDirectoryW(L"../Saved/Automation", nullptr);
+		FILE* out = nullptr;
+		if (_wfopen_s(&out, logPath, L"w") != 0) out = nullptr;
+		OutExitCode = RunEngineTests(out != nullptr ? out : stderr);
+		if (out != nullptr) fclose(out);
+	}
+	if (argv != nullptr) LocalFree(argv);
+	return bSelfTest;
+}
 
 int WINAPI WinMain(
 	_In_ HINSTANCE hInstance,
@@ -31,6 +61,9 @@ int WINAPI WinMain(
 	_In_ LPSTR lpCmdLine,
 	_In_ int nCmdShow
 ) {
+	int selfTestResult = 0;
+	if (RunSelfTestIfRequested(selfTestResult)) return selfTestResult;
+
 	UGameEngine engine;
 	int initResult = engine.Init(hInstance, nCmdShow);
 	if (initResult == 0) engine.Run();

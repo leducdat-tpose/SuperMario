@@ -6,6 +6,8 @@ For every script in Tools/Automation/*.txt:
   3. compare the state log with Tools/Automation/golden/<name>.state and report the first frame
      that differs.
 
+It also runs the engine self-tests (SuperMario.exe --selftest).
+
 Usage (from the repository root):
   python Tools/Automation/run_tests.py                 # run all tests (Debug build)
   python Tools/Automation/run_tests.py tail_attack     # only some scripts
@@ -79,6 +81,17 @@ def main():
     GOLDEN.mkdir(parents=True, exist_ok=True)
 
     failures = 0
+    if not options.names or "selftest" in options.names:
+        log = OUT / "selftest.log"
+        code = run_game(exe, ["--selftest", "--log", str(log)], options.timeout)
+        summary = log.read_text().strip().splitlines()[-1] if log.exists() else "no log"
+        print(f"{'PASS' if code == 0 else 'FAIL':7} selftest ({summary})")
+        if code != 0:
+            failures += 1
+            for line in log.read_text().splitlines() if log.exists() else []:
+                if line.startswith("FAIL ") or line.startswith("  "):
+                    print("    " + line)
+
     for script in scripts:
         name = script.stem
         state = OUT / f"{name}.state"
@@ -137,7 +150,8 @@ def main():
             print("    " + problem)
         failures += bool(problems)
 
-    print(f"\n{len(scripts) - failures}/{len(scripts)} passed")
+    total = len(scripts) + (0 if options.names and "selftest" not in options.names else 1)
+    print(f"\n{total - failures}/{total} passed")
     return 1 if failures else 0
 
 
