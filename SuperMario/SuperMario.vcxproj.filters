@@ -165,6 +165,9 @@
     <ClInclude Include="Source\Game\Legacy\GameObject.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Goomba.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>

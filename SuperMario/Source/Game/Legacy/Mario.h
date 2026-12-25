@@ -225,17 +225,13 @@ class CMario : public CGameObject
 	bool isInIntroScene;
 
 	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
-	void OnCollisionWithCoin(LPCOLLISIONEVENT e);
 	void OnCollisionWithPortal(LPCOLLISIONEVENT e);
 	void OnCollisionWithKoopas(LPCOLLISIONEVENT e);
-	void OnCollisionWithMushroom(LPCOLLISIONEVENT e);
 	void OnCollisionWithLuckybox(LPCOLLISIONEVENT e);
-	void OnCollisionWithSuperLeaf(LPCOLLISIONEVENT e);
 	void OnCollisionWithFireBall(LPCOLLISIONEVENT e);
 	void OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e);
 	void OnCollisionWithTeleport(LPCOLLISIONEVENT e);
 	void OnCollisionWithHiddenButton(LPCOLLISIONEVENT e);
-	void OnCollisionWithRandomGadget(LPCOLLISIONEVENT e);
 
 	int GetAniIdBig();
 	int GetAniIdSmall();
@@ -317,6 +313,9 @@ public:
 	void StopKick();
 	void CancelKickWhenBraking();
 	void CollectCoin();
+	// Used by the objects that react to the player (GameplayInterfaces.h).
+	void Deflect(float Vy) { vy = Vy; }
+	void FinishLevel() { isFinishScene = true; autoMoving = 1; }
 	void HoldKoopas();
 	void ReleaseKoopas();
 	void StartAllowFly();

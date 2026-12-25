@@ -1,3 +1,5 @@
+#include "ObjectPool.h"
+#include "Mario.h"
 #include "Coverage.h"
 #include "SuperLeaf.h"
 
@@ -80,4 +82,13 @@ void CSuperLeaf:: SetState(int state)
 		break;
 	}
 	}
+}
+
+// Moved from CMario::OnCollisionWithSuperLeaf.
+void CSuperLeaf::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.SuperLeaf");
+	Delete();
+	if (Player->GetLevel() == MARIO_LEVEL_BIG) Player->SetLevel(MARIO_LEVEL_RACCOON);
+	CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPositionX(), Player->GetPositionY(), EFFECT_TYPE_POINT, 1000);
 }

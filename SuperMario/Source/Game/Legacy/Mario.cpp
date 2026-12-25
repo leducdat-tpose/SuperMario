@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #include <cmath>
 #include "Coverage.h"
 #include <algorithm>
@@ -140,26 +141,20 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 
 	if (dynamic_cast<CGoomba*>(e->obj))
 		OnCollisionWithGoomba(e);
-	else if (dynamic_cast<CCoin*>(e->obj))
-		OnCollisionWithCoin(e);
+	else if (IPickup* pickup = e->obj->AsPickup())
+		pickup->OnPickedUp(this, e);
 	else if (dynamic_cast<CPortal*>(e->obj))
 		OnCollisionWithPortal(e);
 	else if (dynamic_cast<CKoopas*>(e->obj))
 		OnCollisionWithKoopas(e);
-	else if (dynamic_cast<CMushroom*>(e->obj))
-		OnCollisionWithMushroom(e);
 	else if (dynamic_cast<CLuckyBox*>(e->obj))
 		OnCollisionWithLuckybox(e);
 	else if (dynamic_cast<CFireBall*>(e->obj))
 		OnCollisionWithFireBall(e);
 	else if (dynamic_cast<CPiranhaPlant*>(e->obj))
 		OnCollisionWithPiranhaPlant(e);
-	else if (dynamic_cast<CSuperLeaf*>(e->obj))
-		OnCollisionWithSuperLeaf(e);
 	else if (dynamic_cast<CHiddenButton*>(e->obj))
 		OnCollisionWithHiddenButton(e);
-	else if (dynamic_cast<CRandomGadget*>(e->obj))
-		OnCollisionWithRandomGadget(e);
 }
 
 void CMario::OnCollisionWithTeleport(LPCOLLISIONEVENT e)
@@ -249,30 +244,7 @@ void CMario::CollectCoin()
 	CDataManager::getInstance()->AddCoin(1);
 }
 
-void CMario::OnCollisionWithCoin(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.Coin");
-	e->obj->Delete();
-	CollectCoin();
-}
 
-void CMario::OnCollisionWithMushroom(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.Mushroom");
-	e->obj->Delete();
-
-	if (level == MARIO_LEVEL_SMALL)
-	{
-		SetLevel(MARIO_LEVEL_BIG);
-		CObjectPool::getInstance()->getEffect()->SetValue(this->x, this->y, EFFECT_TYPE_POINT, 1000);
-	}
-	else if (level == MARIO_LEVEL_RACCOON)
-	{
-		CObjectPool::getInstance()->getEffect()->SetValue(this->x, this->y, EFFECT_TYPE_1UP, 0);
-	}
-	vy = -MARIO_JUMP_DEFLECT_SPEED;
-	
-}
 
 void CMario::OnCollisionWithPortal(LPCOLLISIONEVENT e)
 {
@@ -342,13 +314,6 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 	}
 }
 
-void CMario::OnCollisionWithSuperLeaf(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.SuperLeaf");
-	e->obj->Delete();
-	if (level == MARIO_LEVEL_BIG) SetLevel(MARIO_LEVEL_RACCOON);
-	CObjectPool::getInstance()->getEffect()->SetValue(this->x, this->y, EFFECT_TYPE_POINT, 1000);
-}
 
 void CMario::OnCollisionWithFireBall(LPCOLLISIONEVENT e)
 {
@@ -372,14 +337,7 @@ void CMario::OnCollisionWithHiddenButton(LPCOLLISIONEVENT e)
 	}
 }
 
-void CMario::OnCollisionWithRandomGadget(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.RandomGadget");
-	CRandomGadget* randomGadget = dynamic_cast<CRandomGadget*>(e->obj);
-	randomGadget->CollectGadget();
-	this->isFinishScene = true;
-	this->autoMoving = 1;
-}
+
 //
 // Get animation ID for small Mario
 //

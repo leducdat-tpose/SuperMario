@@ -1,3 +1,6 @@
+#include "ObjectPool.h"
+#include "Mario.h"
+#include "Coverage.h"
 #include "RandomGadget.h"
 #include "DataManager.h"
 #include "Sprites.h"
@@ -54,4 +57,12 @@ void CRandomGadget::CollectGadget()
 	delete_start = FGameClock::NowMs();
 	CDataManager::getInstance()->SetIsFinishStage(CGame::GetInstance()->GetCurrentScene()->GetId(), true);
 	CDataManager::getInstance()->UpdateGadget(isCollected);
+}
+
+// Moved from CMario::OnCollisionWithRandomGadget.
+void CRandomGadget::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.RandomGadget");
+	CollectGadget();
+	Player->FinishLevel();
 }

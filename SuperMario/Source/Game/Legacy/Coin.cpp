@@ -1,3 +1,4 @@
+#include "Mario.h"
 #include "Coverage.h"
 #include "Coin.h"
 #include "ObjectPool.h"
@@ -70,4 +71,12 @@ void CCoin::OnCollisionWithLuckybox(LPCOLLISIONEVENT e)
 		CObjectPool::getInstance()->getEffect()->SetValue(this->x, this->y, EFFECT_TYPE_POINT, 100);
 		this->Delete();
 	}
+}
+
+// Moved from CMario::OnCollisionWithCoin.
+void CCoin::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.Coin");
+	Delete();
+	Player->CollectCoin();
 }

@@ -1,3 +1,5 @@
+#include "ObjectPool.h"
+#include "Mario.h"
 #include "Coverage.h"
 #include "Mushroom.h"
 
@@ -85,4 +87,22 @@ void CMushroom::SetState(int state)
 		break;
 	}
 	
+}
+
+// Moved from CMario::OnCollisionWithMushroom.
+void CMushroom::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.Mushroom");
+	Delete();
+
+	if (Player->GetLevel() == MARIO_LEVEL_SMALL)
+	{
+		Player->SetLevel(MARIO_LEVEL_BIG);
+		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPositionX(), Player->GetPositionY(), EFFECT_TYPE_POINT, 1000);
+	}
+	else if (Player->GetLevel() == MARIO_LEVEL_RACCOON)
+	{
+		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPositionX(), Player->GetPositionY(), EFFECT_TYPE_1UP, 0);
+	}
+	Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 }

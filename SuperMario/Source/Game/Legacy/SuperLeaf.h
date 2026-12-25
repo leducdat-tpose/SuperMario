@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 #include "GameObject.h"
 
@@ -14,7 +15,7 @@
 #define SUPERLEAF_STATE_FALL_RIGHT 200
 
 
-class CSuperLeaf : public CGameObject
+class CSuperLeaf : public CGameObject, public IPickup
 {
 protected:
 	float ax;
@@ -29,6 +30,8 @@ protected:
 	virtual void OnNoCollision(DWORD dt);
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
 public:
+	IPickup* AsPickup() override { return this; }
+	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;
 	CSuperLeaf(float x, float y);
 	void SetState(int state);
 };

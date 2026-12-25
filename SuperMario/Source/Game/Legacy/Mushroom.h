@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 #include "GameObject.h"
 
@@ -15,7 +16,7 @@
 #define ID_ANI_MUSHROOM 15000
 #define ID_ANI_MUSHROOM_GREEN 15100
 
-class CMushroom : public CGameObject
+class CMushroom : public CGameObject, public IPickup
 {
 protected:
 	float ax;
@@ -33,6 +34,8 @@ protected:
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
 
 public:
+	IPickup* AsPickup() override { return this; }
+	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;
 	CMushroom(float x, float y, bool isGreen = false);
 	virtual void SetState(int state);
 };

@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 
 #include "GameObject.h"
@@ -15,7 +16,7 @@
 #define COIN_BBOX_WIDTH 10
 #define COIN_BBOX_HEIGHT 16
 
-class CCoin : public CGameObject {
+class CCoin : public CGameObject, public IPickup {
 private:
 	void OnCollisionWithLuckybox(LPCOLLISIONEVENT e);
 protected:
@@ -36,6 +37,8 @@ public:
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	void GetBoundingBox(float& l, float& t, float& r, float& b);
 	int IsBlocking() { return 0; };
+	IPickup* AsPickup() override { return this; }
+	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;
 
 	void SetOwnedByBrick() { bOwnedByBrick = true; }
 	bool IsCollected() const { return bCollected; }

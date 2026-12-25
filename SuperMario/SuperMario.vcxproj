@@ -118,6 +118,7 @@
     <ClInclude Include="Source\Game\Legacy\FireBall.h" />
     <ClInclude Include="Source\Game\Legacy\Game.h" />
     <ClInclude Include="Source\Game\Legacy\GameObject.h" />
+    <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Legacy\Goomba.h" />
     <ClInclude Include="Source\Game\Legacy\Ground.h" />
     <ClInclude Include="Source\Game\Legacy\HiddenButton.h" />

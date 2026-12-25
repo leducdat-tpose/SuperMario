@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 
 #include "GameObject.h"
@@ -15,7 +16,7 @@
 #define ID_ANI_FLOWER_GADGET 21020
 #define ID_ANI_STAR_GADGET 21030
 
-class CRandomGadget : public CGameObject
+class CRandomGadget : public CGameObject, public IPickup
 {
 private:
 	int isCollected;
@@ -30,4 +31,6 @@ public:
 	void OnCollisionWith(LPCOLLISIONEVENT e);
 	int IsBlocking() { return 0; }
 	void CollectGadget();
+	IPickup* AsPickup() override { return this; }
+	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;
 };
