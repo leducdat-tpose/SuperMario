@@ -505,7 +505,11 @@ void CPlayScene::Update(DWORD dt)
 	// Every object is a potential collision target; CCollision::Scan skips the source itself.
 	vector<LPGAMEOBJECT> coObjects(objects.begin(), objects.end());
 
-	for (size_t i = 0; i < objects.size(); i++)
+	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
+	// only the HUD and the camera are updated.
+	bool bWorldPaused = game->GetIsPauseGame() == 1;
+
+	for (size_t i = 0; i < objects.size() && !bWorldPaused; i++)
 	{
 		// The HUD is updated exactly once below; updating it here as well made the level timer run
 		// twice as fast whenever the player was within 300 px of the HUD object.

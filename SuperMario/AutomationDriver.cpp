@@ -72,6 +72,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--statelog" && i + 1 < Argc) StateLogPath = Argv[++i];
 		else if (Arg == L"--statelog-full" && i + 1 < Argc) { StateLogPath = Argv[++i]; bFullStateLog = true; }
 		else if (Arg == L"--log" && i + 1 < Argc) LogPath = Argv[++i];
+		else if (Arg == L"--frame-ms" && i + 1 < Argc) SimulatedFrameMs = (DWORD)_wtoi(Argv[++i]);
 	}
 	LocalFree(Argv);
 

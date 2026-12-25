@@ -18,6 +18,8 @@
 		--statelog <file>  write the game state of every frame (FStateLog)
 		--statelog-full <file>  same, plus one line per object (to find what differs)
 		--log <file>       automation log (default ../Saved/Automation/automation.log)
+		--frame-ms <n>     scripts only: run through the real-time step loop (accumulator) as if each
+		                   rendered frame took n ms; commands count simulation steps
 	For the whole run the physical keyboard is ignored: key states come from the script and go
 	through the same KeyState / OnKeyDown / OnKeyUp path as real input. Every frame uses a fixed
 	dt of FixedFrameMs and the virtual FGameClock, so a script gives the same result on every run.
@@ -73,6 +75,8 @@ public:
 	const std::vector<std::pair<int, bool>>& GetFrameEvents() const { return FrameEvents; }
 	// True for the whole scripted run, also after the last command (input stays injected).
 	bool IsActive() const { return bActive; }
+	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
+	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
 
 	// Called once per frame before input is processed: runs commands until the next wait.
@@ -110,6 +114,7 @@ private:
 
 	bool bActive = false;
 	bool bFinished = false;
+	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;
 	size_t NextCommand = 0;
 	int WaitFrames = 0;

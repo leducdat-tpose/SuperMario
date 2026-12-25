@@ -59,6 +59,8 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		}
 		return;
 	}
+	// While paused only the pause key works.
+	if (CGame::GetInstance()->GetIsPauseGame() == 1 && KeyCode != DIK_W) return;
 	switch (KeyCode)
 	{
 	case DIK_DOWN:
@@ -78,8 +80,8 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		mario->keyRunDown = true;
 		break;
 	case DIK_W:
+		// Pausing stops the world in CPlayScene::Update and the game clock in main.cpp.
 		CGame::GetInstance()->PauseGame();
-		playScene->PauseGame(CGame::GetInstance()->GetIsPauseGame());
 		break;
 	default:
 		HandleDebugKey(KeyCode, mario);
@@ -143,6 +145,8 @@ void CSampleKeyHandler::KeyState(BYTE* states)
 	if (playScene->GetId() == SCENE_INTRO) return;
 	LPGAME game = CGame::GetInstance();
 	CMario* mario = (CMario*)playScene->GetPlayer();
+	// No movement input while paused (key releases are still handled by OnKeyUp).
+	if (game->GetIsPauseGame() == 1) return;
 
 	if (game->IsKeyDown(DIK_RIGHT))
 	{

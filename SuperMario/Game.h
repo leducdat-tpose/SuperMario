@@ -143,6 +143,7 @@ public:
 	void Load(LPCWSTR gameFile);
 	void SwitchScene();
 	void InitiateSwitchScene(int scene_id);
+	bool IsSceneSwitchPending() const { return next_scene >= 0 && next_scene != current_scene; }
 
 	void _ParseSection_TEXTURES(string line);
 

@@ -159,33 +159,38 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	return hWnd;
 }
 
-#define MAX_FRAME_DT 32	// ms; longer frames are clamped
+// Fixed simulation step. Gameplay constants were tuned for ~16 ms frames (GetTickCount64 ticks in
+// ~15.6 ms steps), so 16 ms keeps the feel.
+#define FIXED_STEP_MS 16
+// At most this many steps per rendered frame; time beyond that is dropped (after a stall, the game
+// slows down instead of jumping or tunnelling through walls).
+#define MAX_STEPS_PER_FRAME 4
 
-// One frame: input, update, render, then apply any scene switch requested during the frame.
-// Game time (FGameClock) advances by the same dt that Update gets, so timers and motion stay in step
-// even when a stall is clamped.
-static void RunFrame(DWORD dt, DWORD rawDt)
+// One simulation step. Input is processed only on the first step of a rendered frame; the other
+// steps are recorded as "no input" frames so a replay runs them the same way.
+// Game time (FGameClock) advances with the world and stops while the game is paused.
+static void RunStep(DWORD dt, bool bProcessInput, DWORD frameMs)
 {
-	FGameClock::Advance(dt);
+	if (CGame::GetInstance()->GetIsPauseGame() != 1) FGameClock::Advance(dt);
 	FInputRecorder::Get()->BeginFrame(dt);
 	FAutomationDriver::Get()->BeginFrame();
-	FDebugOverlay::Get()->OnFrame(dt, rawDt);
-	CGame::GetInstance()->ProcessKeyboard();
+	FDebugOverlay::Get()->OnFrame(dt, frameMs);
+	if (bProcessInput) CGame::GetInstance()->ProcessKeyboard();
+	else FInputRecorder::Get()->MarkNoInput();
 	FInputRecorder::Get()->EndFrame();
 	Update(dt);
 	FStateLog::Get()->WriteFrame();
-	Render();
-
-	CGame::GetInstance()->SwitchScene();
 }
 
 int Run()
 {
 	MSG msg;
 	int done = 0;
-	ULONGLONG frameStart = GetTickCount64();
-	DWORD tickPerFrame = 1000 / MAX_FRAME_RATE;
-	bool bScripted = FAutomationDriver::Get()->IsActive();
+	ULONGLONG lastTime = GetTickCount64();
+	ULONGLONG accumulator = 0;
+	FAutomationDriver* automation = FAutomationDriver::Get();
+	bool bScripted = automation->IsActive();
+	CGame* game = CGame::GetInstance();
 
 	while (!done)
 	{
@@ -199,30 +204,40 @@ int Run()
 		}
 		if (done) break;
 
-		if (bScripted)
+		if (bScripted && automation->GetSimulatedFrameMs() == 0)
 		{
-			// Scripted and replayed runs are reproducible: dt comes from the driver, no sleeping.
+			// Scripted and replayed runs: one step per frame, dt from the driver, no sleeping.
 			DWORD scriptedDt = FAutomationDriver::Get()->GetNextFrameDt();
-			RunFrame(scriptedDt, scriptedDt);
+			RunStep(scriptedDt, true, scriptedDt);
+			Render();
+			game->SwitchScene();
 			continue;
 		}
 
-		ULONGLONG now = GetTickCount64();
+		// Real time, or simulated frame lengths when a script tests this loop (--frame-ms).
+		ULONGLONG now = bScripted ? lastTime + automation->GetSimulatedFrameMs() : GetTickCount64();
+		DWORD frameMs = (DWORD)(now - lastTime);
+		accumulator += now - lastTime;
+		lastTime = now;
+		if (accumulator > FIXED_STEP_MS * MAX_STEPS_PER_FRAME) accumulator = FIXED_STEP_MS * MAX_STEPS_PER_FRAME;
 
-		// dt: the time between (beginning of last frame) and now
-		// this frame: the frame we are about to render
-		DWORD dt = (DWORD)(now - frameStart);
-
-		if (dt >= tickPerFrame)
+		if (accumulator < FIXED_STEP_MS)
 		{
-			frameStart = now;
-			// After a stall (window drag, breakpoint) do not let objects jump through walls.
-			DWORD rawDt = dt;
-			if (dt > MAX_FRAME_DT) dt = MAX_FRAME_DT;
-			RunFrame(dt, rawDt);
+			Sleep(1);
+			continue;
 		}
-		else
-			Sleep(tickPerFrame - dt);
+
+		bool bFirstStep = true;
+		while (accumulator >= FIXED_STEP_MS)
+		{
+			RunStep(FIXED_STEP_MS, bFirstStep, frameMs);
+			bFirstStep = false;
+			accumulator -= FIXED_STEP_MS;
+			// A scene switch takes effect after the frame; do not keep simulating the old scene.
+			if (game->IsSceneSwitchPending()) { accumulator = 0; break; }
+		}
+		Render();
+		game->SwitchScene();
 	}
 
 	return 1;
