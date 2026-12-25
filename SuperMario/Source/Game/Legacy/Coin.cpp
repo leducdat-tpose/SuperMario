@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "Coin.h"
 #include "ObjectPool.h"
 #include "DataManager.h"
@@ -57,11 +58,13 @@ void CCoin::OnNoCollision(DWORD dt)
 
 void CCoin::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Coin.Hit");
 	if (dynamic_cast<CLuckyBox*>(e->obj))
 		OnCollisionWithLuckybox(e);
 }
 void CCoin::OnCollisionWithLuckybox(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Coin.Luckybox");
 	if (e->ny < 0)
 	{
 		CObjectPool::getInstance()->getEffect()->SetValue(this->x, this->y, EFFECT_TYPE_POINT, 100);

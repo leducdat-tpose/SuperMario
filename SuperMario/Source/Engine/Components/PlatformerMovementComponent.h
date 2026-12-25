@@ -64,6 +64,8 @@ public:
 	void OnCollisionHit(const FHitResult& Hit) override;
 
 private:
+	// False (and logs an error) if the updated box is attached under another actor.
+	bool CheckBoxAttachment();
 	bool bOnGround = false;
 	bool bTouchingWall = false;
 	bool bHasInput = false;

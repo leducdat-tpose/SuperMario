@@ -18,8 +18,9 @@ public:
 	bool bBlocking = true;
 	bool bCollisionEnabled = true;
 	// Velocity of the box this step (px/ms), used by other movers' relative sweeps like the legacy vx/vy
-	// fields. Set by the movement component that moves the box; a box moved by code (held, carried,
-	// scripted) must report its movement with SetKinematicVelocity, otherwise it counts as still.
+	// fields, which keep their value from step to step. Set by the movement component that moves the
+	// box. A box moved by code (held, carried, scripted) must call SetKinematicVelocity every step it
+	// moves and set it back to zero when it stops, otherwise others see a stale or zero velocity.
 	FVector2D Velocity;
 	void SetKinematicVelocity(const FVector2D& InVelocity) { Velocity = InVelocity; }
 

@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "SuperLeaf.h"
 
 CSuperLeaf::CSuperLeaf(float x, float y) :CGameObject(x, y)
@@ -24,6 +25,7 @@ void CSuperLeaf::OnNoCollision(DWORD dt)
 
 void CSuperLeaf::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	COVERAGE("SuperLeaf.Hit");
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CSuperLeaf*>(e->obj)) return;
 	if (e->ny != 0)

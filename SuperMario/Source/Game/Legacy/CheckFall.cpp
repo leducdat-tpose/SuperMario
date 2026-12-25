@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "CheckFall.h"
 void CCheckFall::GetBoundingBox(float& l, float& t, float& r, float& b)
 {
@@ -25,6 +26,7 @@ void CCheckFall::OnNoCollision(DWORD dt)
 }
 void CCheckFall::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	COVERAGE("CheckFall.Hit");
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CCheckFall*>(e->obj)) return;
 }

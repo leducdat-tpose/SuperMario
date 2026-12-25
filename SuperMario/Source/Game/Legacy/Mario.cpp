@@ -293,6 +293,7 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 			koopas->GetState() == PARAKOOPAS_STATE_FLY_LEFT ||
 			koopas->GetState() == PARAKOOPAS_STATE_FLY_RIGHT)
 		{
+			COVERAGE("Mario.Koopas.StompWings");
 			koopas->SetIsFly(false);
 			koopas->SetSpecialAbility(false);
 			koopas->SetState(KOOPAS_STATE_WALKING_LEFT);
@@ -300,12 +301,14 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 		}
 		else if ((koopas->GetState() != KOOPAS_STATE_HIDE && koopas->GetState() != KOOPAS_STATE_HIDE_FLIP) || koopas->GetState() == KOOPAS_STATE_HIDE_MOVING)
 		{
+			COVERAGE("Mario.Koopas.StompToShell");
 			koopas->SetState(KOOPAS_STATE_HIDE);
 			CObjectPool::getInstance()->getEffect()->SetValue(koopas->GetPositionX(), koopas->GetPositionY(), EFFECT_TYPE_POINT, 100);
 			vy = -MARIO_JUMP_DEFLECT_SPEED;
 		}
 		else if (koopas->GetState() == KOOPAS_STATE_HIDE || koopas->GetState() == KOOPAS_STATE_HIDE_FLIP)
 		{
+			COVERAGE("Mario.Koopas.StompKick");
 			this->SetState(MARIO_STATE_KICK);
 			if (this->nx > 0)koopas->SetDirKicked(1);
 			else koopas->SetDirKicked(-1);
@@ -324,6 +327,7 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 		//Mario interact with koopas when his hide
 		if (koopas->GetState() == KOOPAS_STATE_HIDE || koopas->GetState() == KOOPAS_STATE_HIDE_FLIP)
 		{
+			COVERAGE("Mario.Koopas.SideKick");
 			this->SetState(MARIO_STATE_KICK);
 			if (this->nx > 0)koopas->SetDirKicked(1);
 			else koopas->SetDirKicked(-1);
@@ -332,6 +336,7 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 		//Damage mario
 		else if (koopas->GetState() != KOOPAS_STATE_HIDE && koopas->GetState() != KOOPAS_STATE_HIDE_FLIP)
 		{
+			COVERAGE("Mario.Koopas.Damage");
 			DamagedMario();
 		}
 	}
@@ -835,16 +840,19 @@ void CMario::DamagedMario()
 	COVERAGE("Mario.Damage");
 	if (level == MARIO_LEVEL_RACCOON)
 	{
+		COVERAGE("Mario.Damage.TailToBig");
 		SetLevel(MARIO_LEVEL_BIG);
 		StartUntouchable();
 	}
 	else if (level == MARIO_LEVEL_BIG)
 	{
+		COVERAGE("Mario.Damage.BigToSmall");
 		SetLevel(MARIO_LEVEL_SMALL);
 		StartUntouchable();
 	}
 	else if (level == MARIO_LEVEL_SMALL)
 	{
+		COVERAGE("Mario.Damage.SmallDies");
 		DebugOut(L">>> Mario DIE >>> \n");
 		SetState(MARIO_STATE_DIE);
 	}

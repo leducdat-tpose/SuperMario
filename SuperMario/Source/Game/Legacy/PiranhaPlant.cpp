@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "PiranhaPlant.h"
 
 CPiranhaPlant::CPiranhaPlant(float x, float y,int type) :CGameObject(x, y)
@@ -33,6 +34,7 @@ void CPiranhaPlant::OnNoCollision(DWORD dt)
 
 void CPiranhaPlant::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	COVERAGE("PiranhaPlant.Hit");
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CPiranhaPlant*>(e->obj)) return;
 }

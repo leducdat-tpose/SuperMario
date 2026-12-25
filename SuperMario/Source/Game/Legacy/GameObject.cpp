@@ -6,12 +6,12 @@
 #include "Textures.h"
 #include "Game.h"
 #include "GameObject.h"
+#include "DebugIds.h"
 #include "Sprites.h"
 
 CGameObject::CGameObject()
 {
-	static int nextDebugId = 1;
-	debugId = nextDebugId++;
+	debugId = FDebugIds::Next();
 	x = y = 0;
 	vx = vy = 0;
 	nx = 1;

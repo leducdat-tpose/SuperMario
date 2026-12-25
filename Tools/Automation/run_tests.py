@@ -151,6 +151,21 @@ def main():
             print("    " + problem)
         failures += bool(problems)
 
+    # Coverage points declared in the code but expected by no script: candidates for new scripts.
+    import re
+    declared = set()
+    for source in (ROOT / "SuperMario" / "Source").rglob("*.cpp"):
+        declared.update(re.findall(r'COVERAGE\("([^"]+)"\)', source.read_text(errors="ignore")))
+    expected = set()
+    for script in SCRIPTS.glob("*.txt"):
+        for line in script.read_text().splitlines():
+            parts = line.split("#")[0].split()
+            if parts[:1] == ["expect_coverage"]:
+                expected.update(parts[1:])
+    unexpected = sorted(declared - expected)
+    if unexpected:
+        print(f"\ncoverage points no script expects ({len(unexpected)}/{len(declared)}): " + ", ".join(unexpected))
+
     total = len(scripts) + (0 if options.names and "selftest" not in options.names else 1)
     print(f"\n{total - failures}/{total} passed")
     return 1 if failures else 0

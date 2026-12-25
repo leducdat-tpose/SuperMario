@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "Mushroom.h"
 
 CMushroom::CMushroom(float x, float y, bool isGreen) :CGameObject(x, y)
@@ -26,6 +27,7 @@ void CMushroom::OnNoCollision(DWORD dt)
 
 void CMushroom::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mushroom.Hit");
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CMushroom*>(e->obj)) return;
 

@@ -1,0 +1,19 @@
+# Damage: big Mario touched by the goomba shrinks and becomes untouchable; touching it again during
+# that time does nothing; later the small Mario dies from the next touch.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+setlevel 2
+wait 90             # the goomba walks into the standing player
+state after_first_touch
+shot ../Saved/Automation/damage/01_shrunk.png
+wait 200
+state later
+expect_coverage Mario.Goomba.Damage Mario.Damage Mario.Damage.Untouchable Mario.Damage.BigToSmall
+quit

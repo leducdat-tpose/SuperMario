@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "Goomba.h"
 #include "Brick.h"
 
@@ -63,6 +64,7 @@ void CGoomba::OnNoCollision(DWORD dt)
 
 void CGoomba::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Goomba.Hit");
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CGoomba*>(e->obj)) return;
 	if (e->ny < 0 && state == PARAGOOMBA_STATE_FLY)

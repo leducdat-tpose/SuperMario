@@ -1,0 +1,27 @@
+# Koopa shell: stomp the koopa into its shell, land on it again (stomp kick); the shell slides,
+# opens a lucky box, kills a goomba, comes back and kills the small player.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 578 320    # above the first koopa (on the platform near x=576): fall onto it
+wait 30
+objects 80
+state after_stomp
+shot ../Saved/Automation/shell/01_shell.png
+press RIGHT         # walk into the shell: kick
+wait 20
+release RIGHT
+objects 200
+state kicked
+wait 60
+objects 300
+state later
+shot ../Saved/Automation/shell/02_sliding.png
+expect_coverage Mario.Koopas.StompToShell Mario.Koopas.StompKick Koopas.LuckyBox Koopas.Goomba LuckyBox.Spawn Mario.Koopas.Damage Mario.Damage.SmallDies
+quit

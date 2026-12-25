@@ -16,8 +16,12 @@ UPlatformerMovementComponent::UPlatformerMovementComponent()
 void UPlatformerMovementComponent::BeginPlay()
 {
 	if (UpdatedBox == nullptr && GetOwner() != nullptr) UpdatedBox = GetOwner()->FindComponent<UBoxComponent>();
-	if (UpdatedBox == nullptr) return;
+	CheckBoxAttachment();
+}
 
+bool UPlatformerMovementComponent::CheckBoxAttachment()
+{
+	if (UpdatedBox == nullptr) return false;
 	// Moving the owner's root by the box's displacement is only right while the box is attached
 	// (directly or through other components) to the owner's own root.
 	const USceneComponent* Node = UpdatedBox;
@@ -27,10 +31,11 @@ void UPlatformerMovementComponent::BeginPlay()
 		{
 			LOG(LogMovement, Error, "%s: the updated box is attached to another actor; movement disabled", GetOwner()->GetName().c_str());
 			UpdatedBox = nullptr;
-			return;
+			return false;
 		}
 		Node = Node->GetAttachParent();
 	}
+	return true;
 }
 
 void UPlatformerMovementComponent::EndPlay(EEndPlayReason Reason)
@@ -62,6 +67,7 @@ bool UPlatformerMovementComponent::Jump()
 void UPlatformerMovementComponent::TickComponent(float DeltaMs)
 {
 	if (UpdatedBox == nullptr || GetOwner() == nullptr) return;
+	if (!CheckBoxAttachment()) return;	// AttachTo may have changed it since BeginPlay
 	UWorld* World = GetOwner()->GetWorld();
 	if (World == nullptr) return;
 
