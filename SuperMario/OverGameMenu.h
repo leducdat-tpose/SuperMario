@@ -11,6 +11,8 @@ class COverGameMenu : public CGameObject
 private:
 	int option;
 	CIntroSceneEntity* selectOption;
+	// selectOption is owned by the scene once added; add it exactly once (it hides itself while disabled).
+	bool bSelectOptionAdded = false;
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
 public:
 	COverGameMenu(float x, float y):CGameObject(x,y)

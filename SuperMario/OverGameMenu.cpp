@@ -2,10 +2,15 @@
 
 void COverGameMenu::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
+	if (!bSelectOptionAdded)
+	{
+		// Before, it was added each time game over started (leaked if never, deleted twice if twice).
+		playScene->AddObject(selectOption);
+		bSelectOptionAdded = true;
+	}
 	if (!enable && CGame::GetInstance()->GetIsGameOver() == 1)
 	{
 		selectOption->SetEnable(true);
-		playScene->AddObject(selectOption);
 		enable = true;
 	}
 	CGameObject::Update(dt, coObjects);

@@ -54,6 +54,8 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		MarioDecelerate();
 		if (abs(vx) > abs(maxVx)) vx = maxVx;
 		CheckingNextToWall();
+		// Drop a held shell that was deleted or disabled (paused) instead of using a stale pointer.
+		if (heldKoopas != nullptr && (heldKoopas->IsDeleted() || !heldKoopas->IsEnable())) heldKoopas = nullptr;
 		if (heldKoopas != nullptr) HoldKoopas();
 		// reset untouchable timer if untouchable time has passed
 		if (FGameClock::NowMs() - untouchable_start > MARIO_UNTOUCHABLE_TIME)
