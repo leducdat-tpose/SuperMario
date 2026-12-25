@@ -1,3 +1,4 @@
+#include "ItemFactory.h"
 #include "ObjectPool.h"
 #include "Koopas.h"
 #include "Coverage.h"
@@ -24,16 +25,7 @@ void CBrick::ChangeToCoin()
 	COVERAGE("Brick.ChangeToCoin");
 	change_to_coin_start = FGameClock::NowMs();
 	isChangeToCoin = true;
-	this->coin = new CCoin(this->x, this->y);
-	this->coin->SetOwnedByBrick();
-	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	if (playScene != nullptr)
-	{
-		playScene->AddObject(this->coin);
-	}
-	else {
-		DebugOut(L"[ERROR] Can't spawn coin in GoldBrick!\n");
-	}
+	this->coin = FItemFactory::SpawnBrickCoin(this->x, this->y);
 }
 
 void CBrick::ChangeBackToBrick()

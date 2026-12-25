@@ -125,6 +125,7 @@
     <ClInclude Include="Source\Game\Legacy\HiddenButton.h" />
     <ClInclude Include="Source\Game\Legacy\HitBox.h" />
     <ClInclude Include="Source\Game\Legacy\IntroScene.h" />
+    <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
     <ClInclude Include="Source\Game\Legacy\Koopas.h" />
     <ClInclude Include="Source\Game\Legacy\LuckyBox.h" />
@@ -187,6 +188,7 @@
     <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp" />
     <ClCompile Include="Source\Game\Legacy\HitBox.cpp" />
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp" />
+    <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
     <ClCompile Include="Source\Game\Legacy\Koopas.cpp" />
     <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Legacy\Mario.cpp" />

@@ -186,6 +186,9 @@
     <ClInclude Include="Source\Game\Legacy\IntroScene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Legacy\ItemFactory.h">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -366,6 +369,9 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp">
+      <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Koopas.cpp">

@@ -1,3 +1,4 @@
+#include "ItemFactory.h"
 #include "Mario.h"
 #include "Koopas.h"
 #include "Coverage.h"
@@ -69,58 +70,10 @@ void CLuckyBox::SpawnObject()
 	COVERAGE("LuckyBox.Spawn");
 	switch (objectSpawned)
 	{
-	case OBJECT_TYPE_COIN:
-	{
-		LPGAMEOBJECT coin = new CCoin(x, y - 16, true);
-		CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-		if (playScene != nullptr)
-		{
-			playScene->AddObject(coin);
-		}
-		else {
-			DebugOut(L"[ERROR] Can't spawn coin in LuckyBox\n");
-		}
-		break;
-	}
-	case OBJECT_TYPE_MUSHROOM:
-	{
-		LPGAMEOBJECT mushroom = new CMushroom(x, y - 24);
-		CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-		if (playScene != nullptr)
-		{
-			playScene->AddObject(mushroom);
-		}
-		else {
-			DebugOut(L"[ERROR] Can't spawn mushroom in LuckyBox\n");
-		}
-		break;
-	}
-	case OBJECT_TYPE_MUSHROOM_GREEN:
-	{
-		LPGAMEOBJECT mushroom = new CMushroom(x, y - 16, true);
-		CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-		if (playScene != nullptr)
-		{
-			playScene->AddObject(mushroom);
-		}
-		else {
-			DebugOut(L"[ERROR] Can't spawn mushroom in LuckyBox\n");
-		}
-		break;
-	}
-	case OBJECT_TYPE_SUPERLEAF:
-	{
-		LPGAMEOBJECT superleaf = new CSuperLeaf(x, y - 16);
-		CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-		if (playScene != nullptr)
-		{
-			playScene->AddObject(superleaf);
-		}
-		else {
-			DebugOut(L"[ERROR] Can't spawn superleaf in LuckyBox\n");
-		}
-		break;
-	}
+	case OBJECT_TYPE_COIN: FItemFactory::SpawnBoxCoin(x, y - 16); break;
+	case OBJECT_TYPE_MUSHROOM: FItemFactory::SpawnMushroom(x, y - 24, false); break;
+	case OBJECT_TYPE_MUSHROOM_GREEN: FItemFactory::SpawnMushroom(x, y - 16, true); break;
+	case OBJECT_TYPE_SUPERLEAF: FItemFactory::SpawnSuperLeaf(x, y - 16); break;
 	}
 }
 

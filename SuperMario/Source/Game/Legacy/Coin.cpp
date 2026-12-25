@@ -60,7 +60,8 @@ void CCoin::OnNoCollision(DWORD dt)
 void CCoin::OnCollisionWith(LPCOLLISIONEVENT e)
 {
 	COVERAGE("Coin.Hit");
-	if (dynamic_cast<CLuckyBox*>(e->obj))
+	// The lucky box is the only IBumpable: a coin from a box vanishes when it falls back onto one.
+	if (e->obj->AsBumpable() != nullptr)
 		OnCollisionWithLuckybox(e);
 }
 void CCoin::OnCollisionWithLuckybox(LPCOLLISIONEVENT e)
