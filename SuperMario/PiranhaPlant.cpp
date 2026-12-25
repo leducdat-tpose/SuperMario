@@ -54,8 +54,8 @@ void CPiranhaPlant::GoUpAndDown()
 	if (hibernate == false && (initY - y > PIRANHAPLANT_BBOX_HEIGHT - 4))
 	{
 		ay = 0;
-		if (shoot_start == -1) shoot_start = GetTickCount64();
-		if (GetTickCount64() - shoot_start > PIRANHAPLANT_SHOOT_DELAY_TIME)
+		if (shoot_start == -1) shoot_start = FGameClock::NowMs();
+		if (FGameClock::NowMs() - shoot_start > PIRANHAPLANT_SHOOT_DELAY_TIME)
 		{
 			shoot_start = -1;
 			if (type == PIRANHAPLANT_TYPE_SHOOT) Shoot();
@@ -65,8 +65,8 @@ void CPiranhaPlant::GoUpAndDown()
 	if (hibernate == true && (y - initY > PIRANHAPLANT_BBOX_HEIGHT / 2 - 2))
 	{
 		ay = 0;
-		if (shoot_start == -1) shoot_start = GetTickCount64();
-		if (GetTickCount64() - shoot_start > PIRANHAPLANT_SHOOT_DELAY_TIME)
+		if (shoot_start == -1) shoot_start = FGameClock::NowMs();
+		if (FGameClock::NowMs() - shoot_start > PIRANHAPLANT_SHOOT_DELAY_TIME)
 		{
 			shoot_start = -1;
 			SetState(PIRANHAPLANT_STATE_UP);

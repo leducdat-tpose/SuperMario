@@ -295,7 +295,7 @@ public:
 	void OnNoCollision(DWORD dt);
 	void OnCollisionWith(LPCOLLISIONEVENT e);
 	void SetLevel(int l);
-	void StartUntouchable() { untouchable = 1; untouchable_start = GetTickCount64(); }
+	void StartUntouchable() { untouchable = 1; untouchable_start = FGameClock::NowMs(); }
 
 	void DamagedMario();
 	void SetAttack(BOOLEAN isAttack) { this->isAttack = isAttack; }

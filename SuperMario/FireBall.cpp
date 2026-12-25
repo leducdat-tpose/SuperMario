@@ -25,7 +25,7 @@ CFireBall::CFireBall(float x, float y, float disX, float disY) :CGameObject(x, y
 		ax = FIREBALL_SPEED;
 		ay = -FIREBALL_GRAVITY;
 	}
-	disable_start = GetTickCount64();
+	disable_start = FGameClock::NowMs();
 }
 
 void CFireBall::GetBoundingBox(float& left, float& top, float& right, float& bottom)
@@ -48,7 +48,7 @@ void CFireBall::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	if (!enable) return;
 	vy = ay * dt;
 	vx = ax * dt;
-	if (GetTickCount64() - disable_start > FIREBALL_TIME_ENABLE)
+	if (FGameClock::NowMs() - disable_start > FIREBALL_TIME_ENABLE)
 	{
 		Delete();
 	}

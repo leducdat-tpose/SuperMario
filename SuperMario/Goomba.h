@@ -59,6 +59,6 @@ public:
 	CGoomba(float x, float y, bool specialAbility);
 	virtual void SetState(int state);
 	virtual void SetSpecialAbility(bool specialAbility);
-	void StartFly() { isFly = true; fly_start = GetTickCount64(); }
+	void StartFly() { isFly = true; fly_start = FGameClock::NowMs(); }
 	void SetDieFlip(bool isDieFlip) { this->isDieFlip = isDieFlip; }
 };

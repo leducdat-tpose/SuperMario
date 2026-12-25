@@ -86,7 +86,7 @@ void CEffects::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		if (alphaSwitchScene <= 0) this->Delete();
 	}
 	vy = ay * dt;
-	if (GetTickCount64() - existStart > EFFECT_EXIST_TIME && type != EFFECT_TYPE_SWITCH_SCENE)
+	if (FGameClock::NowMs() - existStart > EFFECT_EXIST_TIME && type != EFFECT_TYPE_SWITCH_SCENE)
 	{
 		existStart = -1;
 		this->reset();
@@ -123,7 +123,7 @@ void CEffects::SetValue(float x, float y, int type, int point, float ax, float a
 	this->point = point;
 	this->ax = ax;
 	this->ay = ay;
-	existStart = GetTickCount64();
+	existStart = FGameClock::NowMs();
 	if (this->type == EFFECT_TYPE_BREAK_BRICK)
 	{
 		this->vx = (float)(-100 + rand() % 200) / 700;

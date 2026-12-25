@@ -19,7 +19,7 @@ void CLuckyBox::OnNoCollision(DWORD dt)
 void CLuckyBox::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	vy += ay * dt;
-	if ((state == LUCKYBOX_STATE_DEFLECT) && (GetTickCount64() - fall_start > 100) && (y - initY >= 0))
+	if ((state == LUCKYBOX_STATE_DEFLECT) && (FGameClock::NowMs() - fall_start > 100) && (y - initY >= 0))
 	{
 		SetState(LUCKYBOX_STATE_NORMAL);
 	}
@@ -40,7 +40,7 @@ void CLuckyBox::SetState(int state)
 	case LUCKYBOX_STATE_DEFLECT:
 		ay = LUCKYBOX_DEFLECT_GRAVITY;
 		vy = -LUCKYBOX_DEFLECT_SPEED;
-		fall_start = GetTickCount64();
+		fall_start = FGameClock::NowMs();
 		break;
 	}
 }

@@ -17,7 +17,7 @@ void CRandomGadget::Render()
 void CRandomGadget::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	vy += ay * dt;
-	if (isCollected != 0 && GetTickCount64() - delete_start > RANDOMGADGET_EXIST_TIME)
+	if (isCollected != 0 && FGameClock::NowMs() - delete_start > RANDOMGADGET_EXIST_TIME)
 	{
 		this->Delete();
 	}
@@ -50,7 +50,7 @@ void CRandomGadget::CollectGadget()
 	isCollected = distribution(generator) * 10;
 	////////////////
 	ay = RANDOMGADGET_GRAVITY;
-	delete_start = GetTickCount64();
+	delete_start = FGameClock::NowMs();
 	CDataManager::getInstance()->SetIsFinishStage(CGame::GetInstance()->GetCurrentScene()->GetId(), true);
 	CDataManager::getInstance()->UpdateGadget(isCollected);
 }

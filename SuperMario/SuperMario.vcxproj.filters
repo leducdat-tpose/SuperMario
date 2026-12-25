@@ -93,6 +93,9 @@
     <ClInclude Include="AutomationDriver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="GameClock.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Koopas.h">
       <Filter>Header Files</Filter>
     </ClInclude>

@@ -49,11 +49,11 @@ static void EnsureParentDirectory(const std::wstring& FilePath)
 	}
 }
 
-bool FAutomationDriver::InitFromCommandLine()
+EAutomationInit FAutomationDriver::InitFromCommandLine()
 {
 	int Argc = 0;
 	LPWSTR* Argv = CommandLineToArgvW(GetCommandLineW(), &Argc);
-	if (Argv == nullptr) return false;
+	if (Argv == nullptr) return EAutomationInit::NotRequested;
 
 	std::wstring ScriptPath;
 	std::wstring LogPath = L"../Saved/Automation/automation.log";
@@ -65,20 +65,53 @@ bool FAutomationDriver::InitFromCommandLine()
 	}
 	LocalFree(Argv);
 
-	if (ScriptPath.empty()) return false;
+	if (ScriptPath.empty()) return EAutomationInit::NotRequested;
 
 	EnsureParentDirectory(LogPath);
-	_wfopen_s(&LogFile, LogPath.c_str(), L"w");
+	if (_wfopen_s(&LogFile, LogPath.c_str(), L"w") != 0)
+	{
+		LogFile = nullptr;
+		OutputDebugStringW((L"[ERROR] cannot open automation log " + LogPath + L"\n").c_str());
+	}
 
 	if (!LoadScript(ScriptPath))
 	{
 		Log("[ERROR] cannot open script %s", ToNarrow(ScriptPath).c_str());
-		return false;
+		return EAutomationInit::Failed;
 	}
 
 	bActive = true;
-	Log("[INFO] script %s loaded, %d commands", ToNarrow(ScriptPath).c_str(), (int)Commands.size());
-	return true;
+	Log("[INFO] script %s loaded, %d commands, fixed frame %u ms, frames numbered from 1",
+		ToNarrow(ScriptPath).c_str(), (int)Commands.size(), (unsigned)FixedFrameMs);
+	return EAutomationInit::Scripted;
+}
+
+void FAutomationDriver::Shutdown()
+{
+	if (LogFile != nullptr)
+	{
+		fclose(LogFile);
+		LogFile = nullptr;
+	}
+	delete Instance;
+	Instance = nullptr;
+}
+
+void FAutomationDriver::Finish(const char* Reason)
+{
+	if (bFinished) return;
+	bFinished = true;
+	Log("[INFO] %s at frame %d", Reason, Frame);
+	PostQuitMessage(0);
+}
+
+void FAutomationDriver::CancelPendingRelease(int Key)
+{
+	for (size_t i = 0; i < PendingReleases.size();)
+	{
+		if (PendingReleases[i].first == Key) PendingReleases.erase(PendingReleases.begin() + i);
+		else i++;
+	}
 }
 
 bool FAutomationDriver::LoadScript(const std::wstring& Path)
@@ -107,7 +140,7 @@ bool FAutomationDriver::LoadScript(const std::wstring& Path)
 
 void FAutomationDriver::BeginFrame()
 {
-	if (!bActive) return;
+	if (!bActive || bFinished) return;
 	Frame++;
 
 	// Releases scheduled by "hold"
@@ -132,11 +165,10 @@ void FAutomationDriver::BeginFrame()
 		Execute(Commands[NextCommand++]);
 	}
 
+	// Input stays injected (bActive) until the process exits; the physical keyboard never takes over.
 	if (NextCommand >= Commands.size() && WaitFrames == 0 && PendingReleases.empty())
 	{
-		Log("[INFO] end of script at frame %d", Frame);
-		PostQuitMessage(0);
-		bActive = false;
+		Finish("end of script");
 	}
 }
 
@@ -157,6 +189,8 @@ void FAutomationDriver::Execute(const FCommand& Command)
 			Log("[ERROR] line %d: unknown key '%s'", Command.Line, Arg(0).c_str());
 			return;
 		}
+		// A later command on the same key overrides an earlier hold.
+		CancelPendingRelease(Key);
 		if (Command.Name == "release") KeyStates[Key] = 0;
 		else KeyStates[Key] = 0x80;
 		if (Command.Name == "hold") PendingReleases.push_back({ Key, max(1, atoi(Arg(1).c_str())) });
@@ -171,9 +205,8 @@ void FAutomationDriver::Execute(const FCommand& Command)
 	}
 	else if (Command.Name == "quit")
 	{
-		Log("[INFO] quit at frame %d", Frame);
 		NextCommand = Commands.size();
-		PostQuitMessage(0);
+		Finish("quit");
 	}
 	else
 	{
@@ -203,6 +236,12 @@ void FAutomationDriver::SaveBackBuffer(const std::string& Path)
 	// force alpha to opaque; otherwise the PNG comes out fully transparent.
 	D3D10_TEXTURE2D_DESC Desc;
 	BackBuffer->GetDesc(&Desc);
+	if (Desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM || Desc.SampleDesc.Count != 1)
+	{
+		BackBuffer->Release();
+		Log("[ERROR] frame %d: unsupported back buffer (format %d, samples %u)", Frame, (int)Desc.Format, Desc.SampleDesc.Count);
+		return;
+	}
 	Desc.Usage = D3D10_USAGE_STAGING;
 	Desc.BindFlags = 0;
 	Desc.CPUAccessFlags = D3D10_CPU_ACCESS_READ | D3D10_CPU_ACCESS_WRITE;
@@ -298,9 +337,9 @@ int FAutomationDriver::ParseKey(const std::string& Name)
 	{
 		if (_stricmp(Key.Name, Name.c_str()) == 0) return Key.Code;
 	}
-	if (!Name.empty() && isdigit((unsigned char)Name[0]))
+	if (_strnicmp(Name.c_str(), "dik:", 4) == 0)
 	{
-		int Code = atoi(Name.c_str());
+		int Code = atoi(Name.c_str() + 4);
 		if (Code > 0 && Code < 256) return Code;
 	}
 	return -1;

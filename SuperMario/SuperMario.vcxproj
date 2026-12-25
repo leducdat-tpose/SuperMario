@@ -178,6 +178,7 @@
     <ClInclude Include="TileMaps.h" />
     <ClInclude Include="Utils.h" />
     <ClInclude Include="AutomationDriver.h" />
+    <ClInclude Include="GameClock.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />

@@ -18,7 +18,7 @@ void CHiddenButton::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	//if (isClicked == false) return;
 	if (enable && isClicked)
 	{
-		if (GetTickCount64() - unenable_start > HIDDENBUTTON_UNENABLE_TIME)
+		if (FGameClock::NowMs() - unenable_start > HIDDENBUTTON_UNENABLE_TIME)
 		{
 			enable = false;
 			unenable_start = -1;
@@ -40,7 +40,7 @@ void CHiddenButton::SetIsClicked(bool isClicked)
 {
 	if (this->isClicked) return;
 	this->isClicked = isClicked;
-	if (this->isClicked) unenable_start = GetTickCount64();
+	if (this->isClicked) unenable_start = FGameClock::NowMs();
 }
 bool CHiddenButton::GetIsClicked()
 {

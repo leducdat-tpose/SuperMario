@@ -39,11 +39,11 @@ void CSuperLeaf::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	if (!enable) return;
 	vy = ay * dt;
 	vx += ax * dt;
-	if ((GetTickCount64() - fall_start > SUPERLEAF_TIME_TURN_STATE) && (state == SUPERLEAF_STATE_FALL_LEFT))
+	if ((FGameClock::NowMs() - fall_start > SUPERLEAF_TIME_TURN_STATE) && (state == SUPERLEAF_STATE_FALL_LEFT))
 	{
 		SetState(SUPERLEAF_STATE_FALL_RIGHT);
 	}
-	else if ((GetTickCount64() - fall_start > SUPERLEAF_TIME_TURN_STATE) && (state == SUPERLEAF_STATE_FALL_RIGHT))
+	else if ((FGameClock::NowMs() - fall_start > SUPERLEAF_TIME_TURN_STATE) && (state == SUPERLEAF_STATE_FALL_RIGHT))
 	{
 		SetState(SUPERLEAF_STATE_FALL_LEFT);
 	}
@@ -66,13 +66,13 @@ void CSuperLeaf:: SetState(int state)
 	{
 	case SUPERLEAF_STATE_FALL_LEFT:
 	{
-		fall_start = GetTickCount64();
+		fall_start = FGameClock::NowMs();
 		vx = -SUPERLEAF_SPEED;
 		break;
 	}
 	case SUPERLEAF_STATE_FALL_RIGHT:
 	{
-		fall_start = GetTickCount64();
+		fall_start = FGameClock::NowMs();
 		vx = SUPERLEAF_SPEED;
 		break;
 	}

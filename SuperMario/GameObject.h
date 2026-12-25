@@ -9,6 +9,7 @@
 #include "Sprites.h"
 #include "Collision.h"
 #include "Define.h"
+#include "GameClock.h"
 
 using namespace std;
 

@@ -29,6 +29,7 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 #include "debug.h"
 #include "Game.h"
 #include "AutomationDriver.h"
+#include "GameClock.h"
 #include "ObjectPool.h"
 #include "PlayScene.h"
 #include "GameObject.h"
@@ -150,21 +151,43 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	return hWnd;
 }
 
+// One frame: input, update, render, then apply any scene switch requested during the frame.
+static void RunFrame(DWORD dt)
+{
+	FAutomationDriver::Get()->BeginFrame();
+	CGame::GetInstance()->ProcessKeyboard();
+	Update(dt);
+	Render();
+
+	CGame::GetInstance()->SwitchScene();
+}
+
 int Run()
 {
 	MSG msg;
 	int done = 0;
 	ULONGLONG frameStart = GetTickCount64();
 	DWORD tickPerFrame = 1000 / MAX_FRAME_RATE;
+	bool bScripted = FAutomationDriver::Get()->IsActive();
 
 	while (!done)
 	{
-		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+		// Drain the whole message queue so WM_QUIT is seen on the frame it is posted.
+		while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
 		{
 			if (msg.message == WM_QUIT) done = 1;
 
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
+		}
+		if (done) break;
+
+		if (bScripted)
+		{
+			// Scripted runs are reproducible: fixed frame time, virtual clock, no sleeping.
+			FGameClock::Advance(FAutomationDriver::FixedFrameMs);
+			RunFrame(FAutomationDriver::FixedFrameMs);
+			continue;
 		}
 
 		ULONGLONG now = GetTickCount64();
@@ -176,13 +199,7 @@ int Run()
 		if (dt >= tickPerFrame)
 		{
 			frameStart = now;
-
-			FAutomationDriver::Get()->BeginFrame();
-			CGame::GetInstance()->ProcessKeyboard();
-			Update(dt);
-			Render();
-
-			CGame::GetInstance()->SwitchScene();
+			RunFrame(dt);
 		}
 		else
 			Sleep(tickPerFrame - dt);
@@ -197,9 +214,21 @@ int WINAPI WinMain(
 	_In_ LPSTR lpCmdLine,
 	_In_ int nCmdShow
 ) {
-	// A scripted run must not steal focus from the user.
-	bool bScripted = FAutomationDriver::Get()->InitFromCommandLine();
-	if (bScripted) nCmdShow = SW_SHOWNOACTIVATE;
+	FAutomationDriver* automation = FAutomationDriver::Get();
+	EAutomationInit automationInit = automation->InitFromCommandLine();
+	if (automationInit == EAutomationInit::Failed)
+	{
+		// --script was given but cannot run: never fall back to an interactive, focused game.
+		automation->Shutdown();
+		return 2;
+	}
+	bool bScripted = automationInit == EAutomationInit::Scripted;
+	if (bScripted)
+	{
+		// A scripted run must not steal focus from the user.
+		nCmdShow = SW_SHOWNOACTIVATE;
+		FGameClock::EnableVirtualTime();
+	}
 
 	HWND hWnd = CreateGameWindow(hInstance, nCmdShow, SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -208,10 +237,6 @@ int WINAPI WinMain(
 	game->Init(hWnd, hInstance);
 
 	game->InitKeyboard();
-	//game->LoadResources();
-
-	/*scene = new CPlayScene();
-	scene->Init(SCENE_1);*/
 
 	game->Load(L"mario-sample.txt");
 
@@ -219,5 +244,6 @@ int WINAPI WinMain(
 
 	Run();
 
+	automation->Shutdown();
 	return 0;
 }

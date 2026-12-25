@@ -9,7 +9,7 @@ CCoin::CCoin(float x, float y, bool fromLuckyBox) : CGameObject(x, y)
 	if (fromLuckyBox)
 	{
 		this->ay = -COIN_GRAVITY;
-		fly_start = GetTickCount64();
+		fly_start = FGameClock::NowMs();
 	}
 	else {
 		this->ay = 0;
@@ -37,7 +37,7 @@ void CCoin::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	vy = ay * dt;
 	vx = ax * dt;
-	if (GetTickCount64() - fly_start > TIME_FLY_UP && fromLuckyBox)
+	if (FGameClock::NowMs() - fly_start > TIME_FLY_UP && fromLuckyBox)
 	{
 		ay = COIN_GRAVITY;
 		fly_start = -1;

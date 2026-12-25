@@ -88,12 +88,12 @@ void CGoomba::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	vy += ay * dt;
 	vx += ax * dt;
 
-	if ((state == GOOMBA_STATE_DIE) && (GetTickCount64() - die_start > GOOMBA_DIE_TIMEOUT))
+	if ((state == GOOMBA_STATE_DIE) && (FGameClock::NowMs() - die_start > GOOMBA_DIE_TIMEOUT))
 	{
 		isDeleted = true;
 		return;
 	}
-	if ((state == PARAGOOMBA_STATE_WALKING) && (GetTickCount64() - fly_start > PARAGOOMBA_FLY_DELAY_TIME))
+	if ((state == PARAGOOMBA_STATE_WALKING) && (FGameClock::NowMs() - fly_start > PARAGOOMBA_FLY_DELAY_TIME))
 	{
 		fly_start = -1;
 		isFly = true;
@@ -135,7 +135,7 @@ void CGoomba::SetState(int state)
 	switch (state)
 	{
 	case GOOMBA_STATE_DIE:
-		die_start = GetTickCount64();
+		die_start = FGameClock::NowMs();
 		if (!isDieFlip)
 		{
 			y += (GOOMBA_BBOX_HEIGHT - GOOMBA_BBOX_HEIGHT_DIE) / 2;
@@ -152,7 +152,7 @@ void CGoomba::SetState(int state)
 		vx = -GOOMBA_WALKING_SPEED;
 		break;
 	case PARAGOOMBA_STATE_WALKING:
-		fly_start = GetTickCount64();
+		fly_start = FGameClock::NowMs();
 		if (vx == -1 || nx <= 0)
 		{
 			vx = -GOOMBA_WALKING_SPEED;

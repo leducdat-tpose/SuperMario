@@ -208,14 +208,14 @@ void CKoopas::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	if (!enable) return;
 	vy += ay * dt;
 	vx += ax * dt;
-	if ((state == PARAKOOPAS_STATE_WALKING_RIGHT || state == PARAKOOPAS_STATE_WALKING_LEFT) && (GetTickCount64() - fly_start > PARAKOOPAS_FLY_DELAY_TIME))
+	if ((state == PARAKOOPAS_STATE_WALKING_RIGHT || state == PARAKOOPAS_STATE_WALKING_LEFT) && (FGameClock::NowMs() - fly_start > PARAKOOPAS_FLY_DELAY_TIME))
 	{
 		fly_start = 0;
 		isFly = true;
 		if (state == PARAKOOPAS_STATE_WALKING_LEFT)	SetState(PARAKOOPAS_STATE_FLY_LEFT);
 		else SetState(PARAKOOPAS_STATE_FLY_RIGHT);
 	}
-	if ((state == KOOPAS_STATE_HIDE || state == KOOPAS_STATE_HIDE_FLIP || state == KOOPAS_STATE_HELD) && (GetTickCount64() - comeback_start > KOOPAS_COMEBACK_TIME))
+	if ((state == KOOPAS_STATE_HIDE || state == KOOPAS_STATE_HIDE_FLIP || state == KOOPAS_STATE_HELD) && (FGameClock::NowMs() - comeback_start > KOOPAS_COMEBACK_TIME))
 	{
 		comeback_start = -1;
 		SetState(KOOPAS_STATE_WALKING_LEFT);
@@ -304,7 +304,7 @@ void CKoopas::SetState(int state)
 	case KOOPAS_STATE_HIDE:
 	{
 		y += (KOOPAS_BBOX_HEIGHT - KOOPAS_HIDE_BBOX_HEIGHT - 6)/2;
-		comeback_start = GetTickCount64();
+		comeback_start = FGameClock::NowMs();
 		y -= 4.0f;
 		vx = 0;
 		vy = 0;
@@ -313,7 +313,7 @@ void CKoopas::SetState(int state)
 	case KOOPAS_STATE_HIDE_FLIP:
 	{
 		y += (KOOPAS_BBOX_HEIGHT - KOOPAS_HIDE_BBOX_HEIGHT - 6) / 2;
-		comeback_start = GetTickCount64();
+		comeback_start = FGameClock::NowMs();
 		y -= 4.0f;
 		vx = 0;
 		vy = 0;
@@ -326,11 +326,11 @@ void CKoopas::SetState(int state)
 		vx = KOOPAS_WALKING_SPEED;
 		break;
 	case PARAKOOPAS_STATE_WALKING_LEFT:
-		fly_start = GetTickCount64();
+		fly_start = FGameClock::NowMs();
 		vx = -KOOPAS_WALKING_SPEED;
 		break;
 	case PARAKOOPAS_STATE_WALKING_RIGHT:
-		fly_start = GetTickCount64();
+		fly_start = FGameClock::NowMs();
 		vx = KOOPAS_WALKING_SPEED;
 		break;
 	case PARAKOOPAS_STATE_FLY_LEFT:

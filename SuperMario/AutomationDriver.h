@@ -8,29 +8,46 @@
 /*
 	FAutomationDriver - drives the game from a script instead of the physical keyboard.
 
-	Enabled with the command line:  SuperMario.exe --script <file> [--log <file>]
-	While a script runs, the physical keyboard is ignored: key states come from the script and go
-	through the same KeyState / OnKeyDown / OnKeyUp path as real input.
+	Enabled with the command line:  SuperMario.exe --script <file> [--log <file>]   (CWD = SuperMario/)
+	For the whole run the physical keyboard is ignored: key states come from the script and go
+	through the same KeyState / OnKeyDown / OnKeyUp path as real input. Every frame uses a fixed
+	dt of FixedFrameMs and the virtual FGameClock, so a script gives the same result on every run.
 
-	Script commands (one per line, '#' starts a comment, a frame = one Update + Render):
-		wait <frames>            advance N frames
-		press <KEY>              hold a key down until released
-		release <KEY>            release a key
-		hold <KEY> <frames>      press, wait N frames, release
-		shot <path.png>          save the frame rendered at this point as PNG (backbuffer resolution)
+	Script commands (one per line, '#' starts a comment). Frames are numbered from 1; a frame is
+	one input + Update + Render. Commands run at the start of a frame until a "wait".
+		wait <frames>            the next command runs N frames later
+		press <KEY>              key goes down and stays down until released
+		release <KEY>            key goes up
+		hold <KEY> <frames>      key goes down now and up N frames later; does NOT block, the
+		                         following commands run immediately
+		shot <path.png>          save the frame rendered this frame as PNG (backbuffer resolution)
 		state [label]            write scene / player state to the log
-		quit                     exit the game
+		quit                     exit the game (also happens after the last command)
 
-	KEY: LEFT RIGHT UP DOWN A S W R P U T I 0-9, or a raw DIK code as a number.
+	Key events are derived from state changes: a key pressed and released in the same frame produces
+	no event, and OnKeyDown/OnKeyUp fire in DIK-code order, not script order. A key held across a
+	scene switch gives the new scene no OnKeyDown (same as DirectInput).
+
+	KEY: LEFT RIGHT UP DOWN A S W R P U T I 0-9, or a raw DIK code written as dik:<number>.
 */
+
+enum class EAutomationInit
+{
+	NotRequested,	// no --script on the command line
+	Scripted,		// script loaded, run is scripted
+	Failed			// --script given but it cannot be used
+};
 class FAutomationDriver
 {
 public:
 	static FAutomationDriver* Get();
 
-	// Parses the command line; returns true when a script was loaded.
-	bool InitFromCommandLine();
+	static constexpr DWORD FixedFrameMs = 16;
+
+	EAutomationInit InitFromCommandLine();
+	// True for the whole scripted run, also after the last command (input stays injected).
 	bool IsActive() const { return bActive; }
+	void Shutdown();
 
 	// Called once per frame before input is processed: runs commands until the next wait.
 	void BeginFrame();
@@ -55,11 +72,14 @@ private:
 	void Execute(const FCommand& Command);
 	void LogState(const std::string& Label);
 	void SaveBackBuffer(const std::string& Path);
+	void CancelPendingRelease(int Key);
+	void Finish(const char* Reason);
 	static int ParseKey(const std::string& Name);
 
 	static FAutomationDriver* Instance;
 
 	bool bActive = false;
+	bool bFinished = false;
 	std::vector<FCommand> Commands;
 	size_t NextCommand = 0;
 	int WaitFrames = 0;

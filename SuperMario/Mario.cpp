@@ -31,7 +31,7 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		int transform_time = 0;
 		if (transformSmallToBig != 0) transform_time = MARIO_TRANSFORM_TIME;
 		else transform_time = MARIO_TRANSFORM_RACCOON_TIME;
-		if (GetTickCount64() - transform_start > transform_time)
+		if (FGameClock::NowMs() - transform_start > transform_time)
 		{
 			inTransform = false;
 			//This line code is for mario changes from big to small
@@ -48,14 +48,14 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		CheckingNextToWall();
 		if (heldKoopas != nullptr) HoldKoopas();
 		// reset untouchable timer if untouchable time has passed
-		if (GetTickCount64() - untouchable_start > MARIO_UNTOUCHABLE_TIME)
+		if (FGameClock::NowMs() - untouchable_start > MARIO_UNTOUCHABLE_TIME)
 		{
 			untouchable_start = 0;
 			untouchable = 0;
 		}
 		if (isAttack)
 		{
-			if (GetTickCount64() - attack_start > MARIO_ATTACK_TIME) {
+			if (FGameClock::NowMs() - attack_start > MARIO_ATTACK_TIME) {
 				SetAttack(false);
 				hitbox->SetEnable(false);
 				attack_start = -1;
@@ -65,7 +65,7 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		}
 		if (isKick)
 		{
-			if (GetTickCount64() - kick_start > MARIO_KICK_ANIMATION_TIME) {
+			if (FGameClock::NowMs() - kick_start > MARIO_KICK_ANIMATION_TIME) {
 				StopKick();
 			}
 		}
@@ -633,7 +633,7 @@ void CMario::SetState(int state)
 {
 	// DIE is the end state, cannot be changed! 
 	if (this->state == MARIO_STATE_DIE) {
-		if (GetTickCount64() - switchscene_start > MARIO_SWITCH_SCENE_OVERWORLD_TIME)
+		if (FGameClock::NowMs() - switchscene_start > MARIO_SWITCH_SCENE_OVERWORLD_TIME)
 		{
 			CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
 			switchscene_start = -1;
@@ -729,11 +729,11 @@ void CMario::SetState(int state)
 		vx = 0;
 		ax = 0;
 		CDataManager::getInstance()->AddLife(-1);
-		switchscene_start = GetTickCount64();
+		switchscene_start = FGameClock::NowMs();
 		break;
 	case MARIO_STATE_KICK:
 		isKick = true;
-		kick_start = GetTickCount64();
+		kick_start = FGameClock::NowMs();
 		break;
 	}
 
@@ -825,7 +825,7 @@ void CMario::StartAttack()
 	if (autoMoving != 0) return;
 	//This function is use to avoid attack many times as the same time(spam attack)
 	if (isAttack) return;
-	attack_start = GetTickCount64();
+	attack_start = FGameClock::NowMs();
 	SetAttack(true);
 	hitbox->SetPosition(this->x, this->y + 5.0f);
 	hitbox->SetDirection(this->nx);
@@ -884,19 +884,19 @@ void CMario:: StartFly()
 		&& state != MARIO_STATE_JUMP && state != MARIO_STATE_RELEASE_JUMP) return;
 	isFly = true;
 	aniFly = true;
-	fly_cooldown_start = GetTickCount64();
+	fly_cooldown_start = FGameClock::NowMs();
 }
 
 void CMario::Fly()
 {
 	if (level != MARIO_LEVEL_RACCOON || isFly == false) return;
-	if (GetTickCount64() - allow_fly_start > MARIO_ALLOW_FLY_TIME)
+	if (FGameClock::NowMs() - allow_fly_start > MARIO_ALLOW_FLY_TIME)
 	{
 		allowFly = true;
 		allow_fly_start = -1;
 	}
 	if (allowFly == false) return;
-	if (GetTickCount64() - fly_cooldown_start > MARIO_FLY_COOLDOWN_TIME)
+	if (FGameClock::NowMs() - fly_cooldown_start > MARIO_FLY_COOLDOWN_TIME)
 	{
 		isFly = false;
 		fly_cooldown_start = -1;
@@ -907,7 +907,7 @@ void CMario::Fly()
 void CMario::AllowToFly()
 {
 	if (GetLevel() != MARIO_LEVEL_RACCOON) return;
-	if (GetTickCount64() - allow_fly_start > MARIO_ALLOW_FLY_TIME)
+	if (FGameClock::NowMs() - allow_fly_start > MARIO_ALLOW_FLY_TIME)
 	{
 		allow_fly_start = -1;
 		allowFly = true;
@@ -916,7 +916,7 @@ void CMario::AllowToFly()
 
 void CMario::StartAllowFly()
 {
-	allow_fly_start = GetTickCount64();
+	allow_fly_start = FGameClock::NowMs();
 }
 
 void CMario::MarioDecelerate()
@@ -945,7 +945,7 @@ void CMario::MarioDecelerate()
 void CMario::StartTransform()
 {
 	inTransform = true;
-	transform_start = GetTickCount64();
+	transform_start = FGameClock::NowMs();
 }
 
 void CMario::CheckingNextToWall()

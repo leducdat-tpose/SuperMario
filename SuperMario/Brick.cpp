@@ -8,7 +8,7 @@ void CBrick::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	{
 		ChangeToCoin();
 	}
-	if ((GetTickCount64() - change_to_coin_start > BRICK_CHANGE_TO_COIN_TIME) && isChangeToCoin)
+	if ((FGameClock::NowMs() - change_to_coin_start > BRICK_CHANGE_TO_COIN_TIME) && isChangeToCoin)
 	{
 		ChangeBackToBrick();
 	}
@@ -18,7 +18,7 @@ void CBrick::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 
 void CBrick::ChangeToCoin()
 {
-	change_to_coin_start = GetTickCount64();
+	change_to_coin_start = FGameClock::NowMs();
 	isChangeToCoin = true;
 	this->coin = new CCoin(this->x, this->y);
 	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
