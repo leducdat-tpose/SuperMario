@@ -11,9 +11,10 @@ FDebugOverlay* FDebugOverlay::Get()
 	return &Instance;
 }
 
-void FDebugOverlay::OnFrame(DWORD Dt)
+void FDebugOverlay::OnFrame(DWORD Dt, DWORD RawDt)
 {
 	LastDt = Dt;
+	LastRawDt = RawDt;
 	// Exponential moving average so the FPS number is readable.
 	SmoothedDt = (SmoothedDt == 0.0f) ? (float)Dt : SmoothedDt * 0.9f + (float)Dt * 0.1f;
 }
@@ -32,7 +33,8 @@ void FDebugOverlay::Render()
 
 	char Text[128];
 	float Fps = SmoothedDt > 0.0f ? 1000.0f / SmoothedDt : 0.0f;
-	sprintf_s(Text, "DT %lu  FPS %.0f  OBJ %d", (unsigned long)LastDt, Fps, ObjectCount);
+	// RAW is the measured frame time before the clamp; it differs from DT only after a stall.
+	sprintf_s(Text, "DT %lu RAW %lu  FPS %.0f  OBJ %d", (unsigned long)LastDt, (unsigned long)LastRawDt, Fps, ObjectCount);
 
 	// Shadow first, then the text, so it stays readable on any background.
 	RECT Shadow = { 3, 3, VIEW_WIDTH, 20 };

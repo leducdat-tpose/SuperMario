@@ -14,8 +14,8 @@ public:
 	void Toggle() { bVisible = !bVisible; }
 	bool IsVisible() const { return bVisible; }
 
-	// Called once per frame with the dt given to Update.
-	void OnFrame(DWORD Dt);
+	// Called once per frame with the dt given to Update and the measured dt before clamping.
+	void OnFrame(DWORD Dt, DWORD RawDt);
 	void Render();
 
 private:
@@ -23,5 +23,6 @@ private:
 
 	bool bVisible = false;
 	DWORD LastDt = 0;
+	DWORD LastRawDt = 0;
 	float SmoothedDt = 0.0f;
 };

@@ -55,6 +55,10 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 
 #define BACKGROUND_COLOR D3DXCOLOR(0/255, 0/255, 0/255, 0.0f)
 
+// Fixed-size, non-maximisable window: the swap chain is never resized, so the client area must stay
+// exactly VIEW_* x scale.
+#define GAME_WINDOW_STYLE (WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX))
+
 LPGAME game;
 
 LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -130,7 +134,7 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 		CreateWindow(
 			WINDOW_CLASS_NAME,
 			MAIN_WINDOW_TITLE,
-			WS_OVERLAPPEDWINDOW, // WS_EX_TOPMOST | WS_VISIBLE | WS_POPUP,
+			GAME_WINDOW_STYLE,
 			CW_USEDEFAULT,
 			CW_USEDEFAULT,
 			ScreenWidth,
@@ -153,13 +157,16 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	return hWnd;
 }
 
-// One frame: input, update, render, then apply any scene switch requested during the frame.
 #define MAX_FRAME_DT 32	// ms; longer frames are clamped
 
-static void RunFrame(DWORD dt)
+// One frame: input, update, render, then apply any scene switch requested during the frame.
+// Game time (FGameClock) advances by the same dt that Update gets, so timers and motion stay in step
+// even when a stall is clamped.
+static void RunFrame(DWORD dt, DWORD rawDt)
 {
+	FGameClock::Advance(dt);
 	FAutomationDriver::Get()->BeginFrame();
-	FDebugOverlay::Get()->OnFrame(dt);
+	FDebugOverlay::Get()->OnFrame(dt, rawDt);
 	CGame::GetInstance()->ProcessKeyboard();
 	Update(dt);
 	Render();
@@ -189,9 +196,8 @@ int Run()
 
 		if (bScripted)
 		{
-			// Scripted runs are reproducible: fixed frame time, virtual clock, no sleeping.
-			FGameClock::Advance(FAutomationDriver::FixedFrameMs);
-			RunFrame(FAutomationDriver::FixedFrameMs);
+			// Scripted runs are reproducible: fixed frame time, no sleeping.
+			RunFrame(FAutomationDriver::FixedFrameMs, FAutomationDriver::FixedFrameMs);
 			continue;
 		}
 
@@ -205,8 +211,9 @@ int Run()
 		{
 			frameStart = now;
 			// After a stall (window drag, breakpoint) do not let objects jump through walls.
+			DWORD rawDt = dt;
 			if (dt > MAX_FRAME_DT) dt = MAX_FRAME_DT;
-			RunFrame(dt);
+			RunFrame(dt, rawDt);
 		}
 		else
 			Sleep(tickPerFrame - dt);
@@ -230,12 +237,15 @@ int WINAPI WinMain(
 		return 2;
 	}
 	bool bScripted = automationInit == EAutomationInit::Scripted;
-	if (bScripted)
-	{
-		// A scripted run must not steal focus from the user.
-		nCmdShow = SW_SHOWNOACTIVATE;
-		FGameClock::EnableVirtualTime();
-	}
+	// A scripted run must not steal focus from the user.
+	if (bScripted) nCmdShow = SW_SHOWNOACTIVATE;
+	// Game time is always the sum of the dt given to Update (see RunFrame).
+	FGameClock::EnableVirtualTime();
+
+	// Draw at real pixels on high-DPI screens, and pick the integer scale from the DPI.
+	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+	UINT dpi = GetDpiForSystem();
+	int viewScale = max(1, (int)(VIEW_SCALE * dpi / 96.0f + 0.5f));
 
 	HWND hWnd = CreateGameWindow(hInstance, nCmdShow, SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -248,8 +258,8 @@ int WINAPI WinMain(
 	game->Load(L"mario-sample.txt");
 
 	// Size the window so its client area is exactly the view at VIEW_SCALE (sharp integer scaling).
-	RECT windowRect = { 0, 0, VIEW_WIDTH * VIEW_SCALE, VIEW_HEIGHT * VIEW_SCALE };
-	AdjustWindowRect(&windowRect, WS_OVERLAPPEDWINDOW, FALSE);
+	RECT windowRect = { 0, 0, VIEW_WIDTH * viewScale, VIEW_HEIGHT * viewScale };
+	AdjustWindowRectExForDpi(&windowRect, GAME_WINDOW_STYLE, FALSE, 0, dpi);
 	SetWindowPos(hWnd, 0, 0, 0, windowRect.right - windowRect.left, windowRect.bottom - windowRect.top, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER | (bScripted ? SWP_NOACTIVATE : 0));
 
 	Run();

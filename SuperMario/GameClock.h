@@ -5,9 +5,10 @@
 /*
 	FGameClock - the single source of "now" for gameplay timers and animations.
 
-	Normally it returns the wall clock (GetTickCount64). In a scripted run it becomes a virtual clock
-	that only moves when the main loop advances it by the fixed frame time, which makes scripted runs
-	reproducible. Phase 1 of the refactor replaces this with world time.
+	The game enables virtual time at start-up: the clock only moves when the main loop advances it by
+	the (clamped) dt it gives to Update, so timers and motion stay in step, and scripted runs with a
+	fixed dt are reproducible. Before EnableVirtualTime it falls back to the wall clock.
+	Phase 1 of the refactor replaces this with world time.
 */
 class FGameClock
 {
