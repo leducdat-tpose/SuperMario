@@ -28,6 +28,7 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 
 #include "debug.h"
 #include "Game.h"
+#include "AutomationDriver.h"
 #include "ObjectPool.h"
 #include "PlayScene.h"
 #include "GameObject.h"
@@ -98,6 +99,7 @@ void Render()
 	CGame::GetInstance()->GetCurrentScene()->Render();
 	
 	spriteHandler->End();
+	FAutomationDriver::Get()->AfterRender();
 	pSwapChain->Present(0, 0);
 }
 
@@ -175,6 +177,7 @@ int Run()
 		{
 			frameStart = now;
 
+			FAutomationDriver::Get()->BeginFrame();
 			CGame::GetInstance()->ProcessKeyboard();
 			Update(dt);
 			Render();
@@ -194,6 +197,10 @@ int WINAPI WinMain(
 	_In_ LPSTR lpCmdLine,
 	_In_ int nCmdShow
 ) {
+	// A scripted run must not steal focus from the user.
+	bool bScripted = FAutomationDriver::Get()->InitFromCommandLine();
+	if (bScripted) nCmdShow = SW_SHOWNOACTIVATE;
+
 	HWND hWnd = CreateGameWindow(hInstance, nCmdShow, SCREEN_WIDTH, SCREEN_HEIGHT);
 
 	SetDebugWindow(hWnd);
@@ -208,7 +215,7 @@ int WINAPI WinMain(
 
 	game->Load(L"mario-sample.txt");
 
-	SetWindowPos(hWnd, 0, 0, 0, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER);
+	SetWindowPos(hWnd, 0, 0, 0, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER | (bScripted ? SWP_NOACTIVATE : 0));
 
 	Run();
 

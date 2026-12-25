@@ -10,6 +10,7 @@
 #include "PlayScene.h"
 #include "ObjectPool.h"
 #include "DataManager.h"
+#include "AutomationDriver.h"
 
 CGame* CGame::__instance = NULL;
 
@@ -403,6 +404,26 @@ void CGame::InitKeyboard()
 void CGame::ProcessKeyboard()
 {
 	HRESULT hr;
+
+	// Scripted input replaces the physical keyboard entirely.
+	FAutomationDriver* automation = FAutomationDriver::Get();
+	if (automation->IsActive())
+	{
+		BYTE previousStates[KEYBOARD_STATE_SIZE];
+		memcpy(previousStates, keyStates, sizeof(keyStates));
+		memcpy(keyStates, automation->GetKeyStates(), sizeof(keyStates));
+
+		keyHandler->KeyState((BYTE*)&keyStates);
+
+		for (int keyCode = 0; keyCode < KEYBOARD_STATE_SIZE; keyCode++)
+		{
+			bool wasDown = (previousStates[keyCode] & 0x80) != 0;
+			bool isDown = (keyStates[keyCode] & 0x80) != 0;
+			if (isDown && !wasDown) keyHandler->OnKeyDown(keyCode);
+			else if (!isDown && wasDown) keyHandler->OnKeyUp(keyCode);
+		}
+		return;
+	}
 
 	// Collect all key states first
 	hr = didv->GetDeviceState(sizeof(keyStates), keyStates);

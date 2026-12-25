@@ -1,0 +1,32 @@
+# Smoke test: title -> world map -> level 1, walk right, jump over the first enemy.
+wait 60
+state title
+shot ../Saved/Automation/smoke/01_title.png
+hold W 2            # start game
+wait 90
+state worldmap
+shot ../Saved/Automation/smoke/02_worldmap.png
+hold RIGHT 2        # node 0 -> node 1
+wait 20
+hold UP 2           # node 1 -> node 2 (level 1)
+wait 20
+hold S 2            # enter level
+wait 150
+state level_start
+shot ../Saved/Automation/smoke/03_level_start.png
+press RIGHT
+wait 46
+hold S 25           # jump over the walking enemy
+wait 12
+state jumping
+shot ../Saved/Automation/smoke/04_jumping.png
+wait 60
+state walking
+shot ../Saved/Automation/smoke/05_walking.png
+hold I 2            # toggle bounding boxes
+wait 4
+shot ../Saved/Automation/smoke/06_bbox.png
+release RIGHT
+wait 30
+state end
+quit

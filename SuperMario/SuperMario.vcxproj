@@ -177,6 +177,7 @@
     <ClInclude Include="TileMap.h" />
     <ClInclude Include="TileMaps.h" />
     <ClInclude Include="Utils.h" />
+    <ClInclude Include="AutomationDriver.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
@@ -219,6 +220,7 @@
     <ClCompile Include="TileMap.cpp" />
     <ClCompile Include="TileMaps.cpp" />
     <ClCompile Include="Utils.cpp" />
+    <ClCompile Include="AutomationDriver.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

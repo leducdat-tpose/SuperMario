@@ -1,0 +1,307 @@
+#include "AutomationDriver.h"
+
+#include <cstdarg>
+#include <fstream>
+#include <sstream>
+#include <shellapi.h>
+
+#include "Game.h"
+#include "PlayScene.h"
+#include "Mario.h"
+#include "DataManager.h"
+
+FAutomationDriver* FAutomationDriver::Instance = nullptr;
+
+FAutomationDriver* FAutomationDriver::Get()
+{
+	if (Instance == nullptr) Instance = new FAutomationDriver();
+	return Instance;
+}
+
+static std::string ToNarrow(const std::wstring& Wide)
+{
+	if (Wide.empty()) return std::string();
+	int Size = WideCharToMultiByte(CP_UTF8, 0, Wide.c_str(), (int)Wide.size(), nullptr, 0, nullptr, nullptr);
+	std::string Result(Size, '\0');
+	WideCharToMultiByte(CP_UTF8, 0, Wide.c_str(), (int)Wide.size(), &Result[0], Size, nullptr, nullptr);
+	return Result;
+}
+
+static std::wstring ToWide(const std::string& Narrow)
+{
+	if (Narrow.empty()) return std::wstring();
+	int Size = MultiByteToWideChar(CP_UTF8, 0, Narrow.c_str(), (int)Narrow.size(), nullptr, 0);
+	std::wstring Result(Size, L'\0');
+	MultiByteToWideChar(CP_UTF8, 0, Narrow.c_str(), (int)Narrow.size(), &Result[0], Size);
+	return Result;
+}
+
+// Creates every missing directory on the way to a file path.
+static void EnsureParentDirectory(const std::wstring& FilePath)
+{
+	for (size_t i = 0; i < FilePath.size(); i++)
+	{
+		if (FilePath[i] == L'/' || FilePath[i] == L'\\')
+		{
+			std::wstring Dir = FilePath.substr(0, i);
+			if (!Dir.empty() && Dir.back() != L':') CreateDirectoryW(Dir.c_str(), nullptr);
+		}
+	}
+}
+
+bool FAutomationDriver::InitFromCommandLine()
+{
+	int Argc = 0;
+	LPWSTR* Argv = CommandLineToArgvW(GetCommandLineW(), &Argc);
+	if (Argv == nullptr) return false;
+
+	std::wstring ScriptPath;
+	std::wstring LogPath = L"../Saved/Automation/automation.log";
+	for (int i = 1; i < Argc; i++)
+	{
+		std::wstring Arg = Argv[i];
+		if (Arg == L"--script" && i + 1 < Argc) ScriptPath = Argv[++i];
+		else if (Arg == L"--log" && i + 1 < Argc) LogPath = Argv[++i];
+	}
+	LocalFree(Argv);
+
+	if (ScriptPath.empty()) return false;
+
+	EnsureParentDirectory(LogPath);
+	_wfopen_s(&LogFile, LogPath.c_str(), L"w");
+
+	if (!LoadScript(ScriptPath))
+	{
+		Log("[ERROR] cannot open script %s", ToNarrow(ScriptPath).c_str());
+		return false;
+	}
+
+	bActive = true;
+	Log("[INFO] script %s loaded, %d commands", ToNarrow(ScriptPath).c_str(), (int)Commands.size());
+	return true;
+}
+
+bool FAutomationDriver::LoadScript(const std::wstring& Path)
+{
+	std::ifstream File(Path);
+	if (!File.is_open()) return false;
+
+	std::string Line;
+	int LineNumber = 0;
+	while (std::getline(File, Line))
+	{
+		LineNumber++;
+		size_t Comment = Line.find('#');
+		if (Comment != std::string::npos) Line = Line.substr(0, Comment);
+
+		std::istringstream Stream(Line);
+		FCommand Command;
+		if (!(Stream >> Command.Name)) continue;
+		std::string Arg;
+		while (Stream >> Arg) Command.Args.push_back(Arg);
+		Command.Line = LineNumber;
+		Commands.push_back(Command);
+	}
+	return true;
+}
+
+void FAutomationDriver::BeginFrame()
+{
+	if (!bActive) return;
+	Frame++;
+
+	// Releases scheduled by "hold"
+	for (size_t i = 0; i < PendingReleases.size();)
+	{
+		if (--PendingReleases[i].second <= 0)
+		{
+			KeyStates[PendingReleases[i].first] = 0;
+			PendingReleases.erase(PendingReleases.begin() + i);
+		}
+		else i++;
+	}
+
+	if (WaitFrames > 0)
+	{
+		WaitFrames--;
+		if (WaitFrames > 0) return;
+	}
+
+	while (NextCommand < Commands.size() && WaitFrames == 0)
+	{
+		Execute(Commands[NextCommand++]);
+	}
+
+	if (NextCommand >= Commands.size() && WaitFrames == 0 && PendingReleases.empty())
+	{
+		Log("[INFO] end of script at frame %d", Frame);
+		PostQuitMessage(0);
+		bActive = false;
+	}
+}
+
+void FAutomationDriver::Execute(const FCommand& Command)
+{
+	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
+
+	if (Command.Name == "wait")
+	{
+		// Commands after "wait N" run N frames later.
+		WaitFrames = max(0, atoi(Arg(0).c_str()));
+	}
+	else if (Command.Name == "press" || Command.Name == "release" || Command.Name == "hold")
+	{
+		int Key = ParseKey(Arg(0));
+		if (Key < 0)
+		{
+			Log("[ERROR] line %d: unknown key '%s'", Command.Line, Arg(0).c_str());
+			return;
+		}
+		if (Command.Name == "release") KeyStates[Key] = 0;
+		else KeyStates[Key] = 0x80;
+		if (Command.Name == "hold") PendingReleases.push_back({ Key, max(1, atoi(Arg(1).c_str())) });
+	}
+	else if (Command.Name == "shot")
+	{
+		PendingShots.push_back(Arg(0));
+	}
+	else if (Command.Name == "state")
+	{
+		LogState(Arg(0));
+	}
+	else if (Command.Name == "quit")
+	{
+		Log("[INFO] quit at frame %d", Frame);
+		NextCommand = Commands.size();
+		PostQuitMessage(0);
+	}
+	else
+	{
+		Log("[ERROR] line %d: unknown command '%s'", Command.Line, Command.Name.c_str());
+	}
+}
+
+void FAutomationDriver::AfterRender()
+{
+	if (PendingShots.empty()) return;
+	for (const std::string& Path : PendingShots) SaveBackBuffer(Path);
+	PendingShots.clear();
+}
+
+void FAutomationDriver::SaveBackBuffer(const std::string& Path)
+{
+	CGame* Game = CGame::GetInstance();
+	ID3D10Texture2D* BackBuffer = nullptr;
+	HRESULT Hr = Game->GetSwapChain()->GetBuffer(0, __uuidof(ID3D10Texture2D), (LPVOID*)&BackBuffer);
+	if (FAILED(Hr) || BackBuffer == nullptr)
+	{
+		Log("[ERROR] frame %d: cannot get back buffer", Frame);
+		return;
+	}
+
+	// The game clears with alpha 0 and blending keeps alpha low, so copy to a staging texture and
+	// force alpha to opaque; otherwise the PNG comes out fully transparent.
+	D3D10_TEXTURE2D_DESC Desc;
+	BackBuffer->GetDesc(&Desc);
+	Desc.Usage = D3D10_USAGE_STAGING;
+	Desc.BindFlags = 0;
+	Desc.CPUAccessFlags = D3D10_CPU_ACCESS_READ | D3D10_CPU_ACCESS_WRITE;
+	Desc.MiscFlags = 0;
+
+	ID3D10Device* Device = Game->GetDirect3DDevice();
+	ID3D10Texture2D* Staging = nullptr;
+	Hr = Device->CreateTexture2D(&Desc, nullptr, &Staging);
+	if (FAILED(Hr))
+	{
+		BackBuffer->Release();
+		Log("[ERROR] frame %d: cannot create staging texture (0x%08X)", Frame, (unsigned)Hr);
+		return;
+	}
+	Device->CopyResource(Staging, BackBuffer);
+	BackBuffer->Release();
+
+	D3D10_MAPPED_TEXTURE2D Mapped;
+	if (SUCCEEDED(Staging->Map(0, D3D10_MAP_READ_WRITE, 0, &Mapped)))
+	{
+		for (UINT Row = 0; Row < Desc.Height; Row++)
+		{
+			BYTE* Pixel = (BYTE*)Mapped.pData + Row * Mapped.RowPitch;
+			for (UINT Col = 0; Col < Desc.Width; Col++) Pixel[Col * 4 + 3] = 0xFF; // R8G8B8A8
+		}
+		Staging->Unmap(0);
+	}
+
+	std::wstring WidePath = ToWide(Path);
+	EnsureParentDirectory(WidePath);
+	Hr = D3DX10SaveTextureToFileW(Staging, D3DX10_IFF_PNG, WidePath.c_str());
+	Staging->Release();
+
+	if (FAILED(Hr)) Log("[ERROR] frame %d: saving %s failed (0x%08X)", Frame, Path.c_str(), (unsigned)Hr);
+	else Log("[SHOT] frame %d -> %s", Frame, Path.c_str());
+}
+
+void FAutomationDriver::LogState(const std::string& Label)
+{
+	CGame* Game = CGame::GetInstance();
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	if (Scene == nullptr)
+	{
+		Log("[STATE] frame %d %s scene=? (not a play scene)", Frame, Label.c_str());
+		return;
+	}
+
+	CMario* Mario = dynamic_cast<CMario*>(Scene->GetPlayer());
+	float CamX = 0, CamY = 0;
+	Game->GetCamPos(CamX, CamY);
+	if (Mario == nullptr)
+	{
+		Log("[STATE] frame %d %s scene=%d player=none cam=(%.1f,%.1f)", Frame, Label.c_str(), Scene->GetId(), CamX, CamY);
+		return;
+	}
+
+	float X, Y, Vx, Vy;
+	Mario->GetPosition(X, Y);
+	static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
+	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d cam=(%.1f,%.1f)",
+		Frame, Label.c_str(), Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(),
+		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), CamX, CamY);
+}
+
+void FAutomationDriver::Log(const char* Fmt, ...)
+{
+	char Buffer[1024];
+	va_list Args;
+	va_start(Args, Fmt);
+	vsnprintf(Buffer, sizeof(Buffer), Fmt, Args);
+	va_end(Args);
+
+	OutputDebugStringA(Buffer);
+	OutputDebugStringA("\n");
+	if (LogFile != nullptr)
+	{
+		fprintf(LogFile, "%s\n", Buffer);
+		fflush(LogFile);
+	}
+}
+
+int FAutomationDriver::ParseKey(const std::string& Name)
+{
+	struct FKeyName { const char* Name; int Code; };
+	static const FKeyName Keys[] = {
+		{ "LEFT", DIK_LEFT }, { "RIGHT", DIK_RIGHT }, { "UP", DIK_UP }, { "DOWN", DIK_DOWN },
+		{ "A", DIK_A }, { "S", DIK_S }, { "W", DIK_W }, { "R", DIK_R }, { "P", DIK_P },
+		{ "U", DIK_U }, { "T", DIK_T }, { "I", DIK_I },
+		{ "0", DIK_0 }, { "1", DIK_1 }, { "2", DIK_2 }, { "3", DIK_3 }, { "4", DIK_4 },
+		{ "5", DIK_5 }, { "6", DIK_6 }, { "7", DIK_7 }, { "8", DIK_8 }, { "9", DIK_9 },
+	};
+	for (const FKeyName& Key : Keys)
+	{
+		if (_stricmp(Key.Name, Name.c_str()) == 0) return Key.Code;
+	}
+	if (!Name.empty() && isdigit((unsigned char)Name[0]))
+	{
+		int Code = atoi(Name.c_str());
+		if (Code > 0 && Code < 256) return Code;
+	}
+	return -1;
+}
