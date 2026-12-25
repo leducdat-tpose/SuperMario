@@ -81,6 +81,7 @@
   <ItemGroup>
     <ClInclude Include="Source\Engine\Components\BoxComponent.h" />
     <ClInclude Include="Source\Engine\Components\PlatformerMovementComponent.h" />
+    <ClInclude Include="Source\Engine\Core\Coverage.h" />
     <ClInclude Include="Source\Engine\Core\Delegate.h" />
     <ClInclude Include="Source\Engine\Core\GameClock.h" />
     <ClInclude Include="Source\Engine\Core\Log.h" />

@@ -10,6 +10,8 @@
 
 CGameObject::CGameObject()
 {
+	static int nextDebugId = 1;
+	debugId = nextDebugId++;
 	x = y = 0;
 	vx = vy = 0;
 	nx = 1;

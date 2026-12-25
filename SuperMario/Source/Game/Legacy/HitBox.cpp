@@ -1,4 +1,5 @@
 #include "HitBox.h"
+#include "Coverage.h"
 #include "ObjectPool.h"
 #include "PiranhaPlant.h"
 
@@ -45,6 +46,7 @@ void CHitBox::OnCollisionWith(LPCOLLISIONEVENT e)
 
 void CHitBox::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 {
+	COVERAGE("HitBox.Goomba");
 	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
 	if (goomba->GetState() != GOOMBA_STATE_DIE)
 	{
@@ -58,6 +60,7 @@ void CHitBox::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 }
 void CHitBox::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 {
+	COVERAGE("HitBox.Koopas");
 	CKoopas* koopas = dynamic_cast<CKoopas*>(e->obj);
 	int koopasState = koopas->GetState();
 	if (koopasState == KOOPAS_STATE_HIDE || koopasState == KOOPAS_STATE_HIDE_FLIP)
@@ -74,12 +77,14 @@ void CHitBox::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 }
 void CHitBox::OnCollisionWithBrick(LPCOLLISIONEVENT e)
 {
+	COVERAGE("HitBox.Brick");
 	CBrick* brick = dynamic_cast<CBrick*>(e->obj);
 	if (brick->GetType() != TYPE_GOLD_BRICK) return;
 	brick->Delete();
 }
 void CHitBox::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
 {
+	COVERAGE("HitBox.PiranhaPlant");
 	CPiranhaPlant* piranha = dynamic_cast<CPiranhaPlant*>(e->obj);
 	float piranhaPosX, piranhaPosY;
 	piranha->GetPosition(piranhaPosX, piranhaPosY);

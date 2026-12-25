@@ -17,8 +17,11 @@ public:
 	FVector2D BoxSize = FVector2D(16.0f, 16.0f);
 	bool bBlocking = true;
 	bool bCollisionEnabled = true;
-	// Velocity of the box this step (px/ms), set by the movement component that moves it.
+	// Velocity of the box this step (px/ms), used by other movers' relative sweeps like the legacy vx/vy
+	// fields. Set by the movement component that moves the box; a box moved by code (held, carried,
+	// scripted) must report its movement with SetKinematicVelocity, otherwise it counts as still.
 	FVector2D Velocity;
+	void SetKinematicVelocity(const FVector2D& InVelocity) { Velocity = InVelocity; }
 
 	TMulticastDelegate<void(const FHitResult&)> OnComponentHit;
 

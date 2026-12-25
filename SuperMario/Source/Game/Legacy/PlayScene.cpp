@@ -524,7 +524,13 @@ void CPlayScene::Update(DWORD dt)
 			objects[i]->Update(dt, &coObjects);
 	}
 	// New-framework actors tick after the legacy objects, in the same step (and not while paused).
-	if (!bWorldPaused && world) world->Tick((float)dt);
+	if (!bWorldPaused && world)
+	{
+		RebuildLegacyColliders();
+		world->Tick((float)dt);
+		// Legacy objects may be purged below; never keep colliders that point at them.
+		legacyColliders.clear();
+	}
 
 	if(hud != nullptr)	hud->Update(dt);
 
@@ -606,15 +612,17 @@ void CPlayScene::Render()
 	if (hud != nullptr) hud->Render();
 }
 
-void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
+void CPlayScene::RebuildLegacyColliders()
 {
 	// Same targets a legacy object would see in its coObjects (CCollision::Scan filters the rest).
 	legacyColliders.clear();
-	for (LPGAMEOBJECT obj : objects)
-	{
-		legacyColliders.emplace_back(new FLegacyCollider(obj));
-		Out.push_back(legacyColliders.back().get());
-	}
+	legacyColliders.reserve(objects.size());
+	for (LPGAMEOBJECT obj : objects) legacyColliders.emplace_back(new FLegacyCollider(obj));
+}
+
+void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
+{
+	for (const auto& collider : legacyColliders) Out.push_back(collider.get());
 }
 
 void CPlayScene::AddObject(LPGAMEOBJECT obj)

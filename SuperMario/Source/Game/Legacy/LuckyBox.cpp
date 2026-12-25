@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "LuckyBox.h"
 
 void CLuckyBox::Render()
@@ -63,6 +64,7 @@ void CLuckyBox::Bump()
 
 void CLuckyBox::SpawnObject()
 {
+	COVERAGE("LuckyBox.Spawn");
 	switch (objectSpawned)
 	{
 	case OBJECT_TYPE_COIN:

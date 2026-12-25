@@ -5,6 +5,9 @@
 
 AActor::AActor()
 {
+	// Actors count from a separate range so they never collide with legacy object ids.
+	static int NextDebugId = 1000000;
+	DebugId = NextDebugId++;
 	// Every actor has a root component; it carries the actor's location.
 	RootComponent = CreateComponent<USceneComponent>("Root");
 }

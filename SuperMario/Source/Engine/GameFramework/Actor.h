@@ -36,6 +36,9 @@ public:
 	// For state logs and debugging: a state code and velocity (a migrated legacy class reports the
 	// same values its legacy version did, so regression logs stay comparable).
 	virtual int GetDebugState() const { return -1; }
+	// Stable identity for logs: creation order. A migrated legacy class should return the id its
+	// legacy object would have had, so logs stay comparable across the move.
+	virtual int GetDebugId() const { return DebugId; }
 	virtual FVector2D GetDebugVelocity() const { return FVector2D(); }
 
 	void Destroy();
@@ -94,6 +97,7 @@ private:
 
 	UWorld* World = nullptr;
 	FActorHandle Handle;
+	int DebugId = 0;
 	USceneComponent* RootComponent = nullptr;
 	std::vector<std::unique_ptr<UActorComponent>> Components;
 	bool bRegistered = false;

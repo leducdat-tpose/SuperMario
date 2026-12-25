@@ -1,4 +1,5 @@
 #include <cmath>
+#include "Coverage.h"
 #include <algorithm>
 #include "debug.h"
 
@@ -163,6 +164,7 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 
 void CMario::OnCollisionWithTeleport(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.Teleport");
 	CTeleport* teleport = dynamic_cast<CTeleport*>(e->obj);
 	if (isSitting)
 	{
@@ -182,6 +184,7 @@ void CMario::OnCollisionWithLuckybox(LPCOLLISIONEVENT e) {
 	luckybox->Bump();
 	if (!luckybox->GetIsCollected())
 	{
+		COVERAGE("Mario.Luckybox.Open");
 		switch (luckybox->GetTypeObjectSpawned())
 		{
 		case OBJECT_TYPE_COIN:
@@ -207,6 +210,7 @@ void CMario::OnCollisionWithLuckybox(LPCOLLISIONEVENT e) {
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.Goomba");
 	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
 
 	// jump on top >> kill Goomba and deflect a bit 
@@ -214,12 +218,14 @@ void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 	{
 		if (goomba->GetState() == PARAGOOMBA_STATE_WALKING || goomba->GetState() == PARAGOOMBA_STATE_FLY)
 		{
+			COVERAGE("Mario.Goomba.StompWings");
 			goomba->SetSpecialAbility(false);
 			goomba->SetState(GOOMBA_STATE_WALKING);
 			vy = -MARIO_JUMP_DEFLECT_SPEED;
 		}
 		else if (goomba->GetState() != GOOMBA_STATE_DIE)
 		{
+			COVERAGE("Mario.Goomba.Stomp");
 			float goombaX, goombaY;
 			goomba->GetPosition(goombaX, goombaY);
 			CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
@@ -231,6 +237,7 @@ void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 	{
 		if (goomba->GetState() != GOOMBA_STATE_DIE)
 		{
+			COVERAGE("Mario.Goomba.Damage");
 			DamagedMario();
 		}
 	}
@@ -244,12 +251,14 @@ void CMario::CollectCoin()
 
 void CMario::OnCollisionWithCoin(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.Coin");
 	e->obj->Delete();
 	CollectCoin();
 }
 
 void CMario::OnCollisionWithMushroom(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.Mushroom");
 	e->obj->Delete();
 
 	if (level == MARIO_LEVEL_SMALL)
@@ -267,6 +276,7 @@ void CMario::OnCollisionWithMushroom(LPCOLLISIONEVENT e)
 
 void CMario::OnCollisionWithPortal(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.Portal");
 	if (!isFinishScene) return;
 	CPortal* p = (CPortal*)e->obj;
 	p->SwitchScene(SCENE_INTRO);
@@ -274,6 +284,7 @@ void CMario::OnCollisionWithPortal(LPCOLLISIONEVENT e)
 
 void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.Koopas");
 	CKoopas* koopas = dynamic_cast<CKoopas*>(e->obj);
 	if (e->ny < 0)
 	{
@@ -305,6 +316,7 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 	{
 		if (this->keyRunDown && this->level != MARIO_LEVEL_RACCOON && (koopas->GetState() == KOOPAS_STATE_HIDE || koopas->GetState() == KOOPAS_STATE_HIDE_FLIP))
 		{
+			COVERAGE("Mario.Koopas.Hold");
 			koopas->SetState(KOOPAS_STATE_HELD);
 			heldKoopas = koopas;
 			return;
@@ -327,6 +339,7 @@ void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
 
 void CMario::OnCollisionWithSuperLeaf(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.SuperLeaf");
 	e->obj->Delete();
 	if (level == MARIO_LEVEL_BIG) SetLevel(MARIO_LEVEL_RACCOON);
 	CObjectPool::getInstance()->getEffect()->SetValue(this->x, this->y, EFFECT_TYPE_POINT, 1000);
@@ -334,16 +347,19 @@ void CMario::OnCollisionWithSuperLeaf(LPCOLLISIONEVENT e)
 
 void CMario::OnCollisionWithFireBall(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.FireBall");
 	DamagedMario();
 }
 
 void CMario::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.PiranhaPlant");
 	DamagedMario();
 }
 
 void CMario::OnCollisionWithHiddenButton(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.HiddenButton");
 	CHiddenButton* hiddenbutton = dynamic_cast<CHiddenButton*>(e->obj);
 	if (e->ny < 0)
 	{
@@ -353,6 +369,7 @@ void CMario::OnCollisionWithHiddenButton(LPCOLLISIONEVENT e)
 
 void CMario::OnCollisionWithRandomGadget(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Mario.RandomGadget");
 	CRandomGadget* randomGadget = dynamic_cast<CRandomGadget*>(e->obj);
 	randomGadget->CollectGadget();
 	this->isFinishScene = true;
@@ -814,7 +831,8 @@ void CMario::SetLevel(int l)
 
 void CMario::DamagedMario()
 {
-	if (untouchable != 0) return;
+	if (untouchable != 0) { COVERAGE("Mario.Damage.Untouchable"); return; }
+	COVERAGE("Mario.Damage");
 	if (level == MARIO_LEVEL_RACCOON)
 	{
 		SetLevel(MARIO_LEVEL_BIG);

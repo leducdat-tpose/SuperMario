@@ -1,0 +1,36 @@
+# Core interactions that the legacy type dispatch handles: stomping a goomba, a coin box, a
+# mushroom box and eating the mushroom. Guards the switch to interfaces (IStompable, IPickup, ...).
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 170 340    # above the goomba's path: falls onto it
+wait 25
+objects 60
+state after_stomp
+shot ../Saved/Automation/interactions/01_stomp.png
+wait 40
+teleport 176 400    # under the coin box at 176,352
+wait 10
+hold S 12           # jump: head hits the box
+wait 40
+state after_coin_box
+shot ../Saved/Automation/interactions/02_coin_box.png
+teleport 240 330 0 -0.3   # just below the mushroom box at 240,304, moving up: hits it
+wait 40
+objects 120
+state mushroom_out
+shot ../Saved/Automation/interactions/03_mushroom.png
+wait 30
+teleport 168 330    # on the ? blocks, in the mushroom's way (it walks left along them)
+wait 60
+objects 160
+state after_mushroom
+shot ../Saved/Automation/interactions/04_after_mushroom.png
+expect_coverage Mario.Goomba.Stomp Mario.Luckybox.Open LuckyBox.Spawn Mario.Mushroom
+quit

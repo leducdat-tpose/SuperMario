@@ -36,6 +36,9 @@ protected:
 
 	bool isDeleted;
 
+	// Creation order of the object, for regression logs (stable across runs of the same script).
+	int debugId;
+
 public:
 	void SetPosition(float x, float y) { this->x = x, this->y = y; }
 	void SetPositionX(float x) { this->x = x; }
@@ -93,4 +96,5 @@ public:
 	virtual ~CGameObject();
 
 	static bool IsDeleted(const LPGAMEOBJECT& o) { return o->isDeleted; }
+	int GetDebugId() const { return debugId; }
 };

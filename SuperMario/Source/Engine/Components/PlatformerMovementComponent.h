@@ -51,6 +51,7 @@ public:
 	bool Jump();
 
 	void BeginPlay() override;
+	void EndPlay(EEndPlayReason Reason) override;
 	void TickComponent(float DeltaMs) override;
 
 	// ICollisionSource

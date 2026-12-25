@@ -45,8 +45,11 @@ class CPlayScene : public CScene
 	bool bStaticObjectsAdded = false;
 	// New-framework actors live here while the legacy objects are moved over class by class.
 	std::unique_ptr<UWorld> world;
-	// Legacy objects as colliders for new actors, rebuilt each time the world gathers colliders.
+	// Legacy objects as colliders for new actors: built once per step, right before the world ticks,
+	// and cleared right after it (objects are purged later in the step). Hit results are valid for the
+	// whole world tick; gameplay code must not keep ICollider pointers beyond it.
 	std::vector<std::unique_ptr<FLegacyCollider>> legacyColliders;
+	void RebuildLegacyColliders();
 	void GatherLegacyColliders(std::vector<ICollider*>& Out);
 
 protected:

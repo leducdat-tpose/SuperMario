@@ -1,4 +1,5 @@
 #include "Koopas.h"
+#include "Coverage.h"
 #include "ObjectPool.h"
 #include "PiranhaPlant.h"
 
@@ -84,6 +85,7 @@ void CKoopas::OnCollisionWith(LPCOLLISIONEVENT e)
 
 void CKoopas::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Koopas.Goomba");
 	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
 	if (state == KOOPAS_STATE_HIDE_MOVING)
 	{
@@ -107,6 +109,7 @@ void CKoopas::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 
 void CKoopas::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Koopas.PiranhaPlant");
 	if (state != KOOPAS_STATE_HIDE_MOVING) return;
 	CPiranhaPlant* piranha = dynamic_cast<CPiranhaPlant*>(e->obj);
 	float piranhaPosX, piranhaPosY;
@@ -118,6 +121,7 @@ void CKoopas::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
 
 void CKoopas::OnCollisionWithLuckyBox(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Koopas.LuckyBox");
 	CLuckyBox* luckybox = dynamic_cast<CLuckyBox*>(e->obj);
 	if (state == KOOPAS_STATE_HIDE_MOVING)
 	{
@@ -153,6 +157,7 @@ void CKoopas::OnCollisionWithLuckyBox(LPCOLLISIONEVENT e)
 
 void CKoopas::OnCollisionWithBrick(LPCOLLISIONEVENT e)
 {
+	COVERAGE("Koopas.Brick");
 	CBrick* brick = dynamic_cast<CBrick*>(e->obj);
 	if (brick->GetType() != TYPE_GOLD_BRICK) 
 		return;

@@ -5,6 +5,7 @@
 #include "Actor.h"
 #include "BoxComponent.h"
 #include "World.h"
+#include "Log.h"
 
 UPlatformerMovementComponent::UPlatformerMovementComponent()
 {
@@ -15,6 +16,27 @@ UPlatformerMovementComponent::UPlatformerMovementComponent()
 void UPlatformerMovementComponent::BeginPlay()
 {
 	if (UpdatedBox == nullptr && GetOwner() != nullptr) UpdatedBox = GetOwner()->FindComponent<UBoxComponent>();
+	if (UpdatedBox == nullptr) return;
+
+	// Moving the owner's root by the box's displacement is only right while the box is attached
+	// (directly or through other components) to the owner's own root.
+	const USceneComponent* Node = UpdatedBox;
+	while (Node != nullptr && Node != GetOwner()->GetRootComponent())
+	{
+		if (Node->GetOwner() != GetOwner())
+		{
+			LOG(LogMovement, Error, "%s: the updated box is attached to another actor; movement disabled", GetOwner()->GetName().c_str());
+			UpdatedBox = nullptr;
+			return;
+		}
+		Node = Node->GetAttachParent();
+	}
+}
+
+void UPlatformerMovementComponent::EndPlay(EEndPlayReason Reason)
+{
+	// The box does not move any more: others must not see a stale velocity.
+	if (UpdatedBox != nullptr) UpdatedBox->SetKinematicVelocity(FVector2D());
 }
 
 void UPlatformerMovementComponent::SetMoveInput(float Direction, float Speed, float InAcceleration)

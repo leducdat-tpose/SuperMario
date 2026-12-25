@@ -1,3 +1,4 @@
+#include "Coverage.h"
 #include "Brick.h"
 
 void CBrick::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
@@ -18,6 +19,7 @@ void CBrick::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 
 void CBrick::ChangeToCoin()
 {
+	COVERAGE("Brick.ChangeToCoin");
 	change_to_coin_start = FGameClock::NowMs();
 	isChangeToCoin = true;
 	this->coin = new CCoin(this->x, this->y);
@@ -34,6 +36,7 @@ void CBrick::ChangeToCoin()
 
 void CBrick::ChangeBackToBrick()
 {
+	COVERAGE("Brick.ChangeBackToBrick");
 	// The coin is never freed while the brick shows it, so this pointer is valid here.
 	bool bCoinTaken = coin->IsCollected();
 	coin->ForceDelete();

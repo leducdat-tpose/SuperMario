@@ -37,7 +37,8 @@
 	Note: "state" and "objects" log the state BEFORE this frame's Update; --statelog writes it AFTER.
 		state [label]            write scene / player state to the log
 		objects [radius]         log non-static objects within radius (default 200) of the player
-		teleport <x> <y>         move the player there with zero speed (test setup)
+		teleport <x> <y> [vx vy] move the player there with that speed (default 0) (test setup)
+		expect_coverage <path>.. these COVERAGE() paths must run at least once, else the run fails
 		kill                     the player dies
 		setlevel <1|2|3>         small / big / tail form
 		bbox <on|off>            bounding boxes
@@ -107,6 +108,7 @@ private:
 	void SaveBackBuffer(const std::string& Path);
 	void CancelPendingRelease(int Key);
 	void Finish(const char* Reason);
+	void ReportCoverage();
 	void BeginReplayFrame();
 	static bool IsAction(const std::string& Name);
 	void ExecuteAction(const FCommand& Command);
@@ -126,6 +128,7 @@ private:
 	std::vector<std::string> PendingShots;
 	FILE* LogFile = nullptr;
 
+	std::vector<std::string> ExpectedCoverage;
 	bool bReplay = false;
 	std::vector<FReplayFrame> ReplayFrames;
 	size_t NextReplayFrame = 0;

@@ -67,11 +67,13 @@ void FStateLog::WriteFrame()
 	vector<int> Gadgets;
 	CDataManager::getInstance()->GetData(World, Coin, Life, Point, Gadgets);
 
-	// Every legacy object and every actor as one kind of entry: the type name without its C/A prefix
-	// (a class moved from CCoin to ACoin keeps the name "Coin"), position, speed, state, enable,
-	// deleted. Entries are sorted, so moving a class from the legacy list to the world (another
-	// order) does not change the hash when its behaviour does not change.
+	// Every legacy object and every actor as one kind of entry: a stable id (creation order), the type
+	// name without its C/A prefix (a class moved from CCoin to ACoin keeps the name "Coin"), position,
+	// speed, state, enable, deleted. Entries are sorted by id, so moving a class from the legacy list
+	// to the world does not change w when its behaviour does not change; o hashes the update order
+	// of the legacy list, so order changes stay visible.
 	std::vector<std::string> Entries;
+	unsigned int OrderHash = 2166136261u;
 	char Item[200];
 	auto CleanName = [](const char* Raw) -> std::string
 	{
@@ -87,9 +89,12 @@ void FStateLog::WriteFrame()
 			float X, Y, Vx, Vy;
 			Obj->GetPosition(X, Y);
 			Obj->GetSpeed(Vx, Vy);
-			sprintf_s(Item, "%s %.3f %.3f %.4f %.4f %d %d %d;", CleanName(typeid(*Obj).name()).c_str(), X, Y, Vx, Vy,
+			sprintf_s(Item, "%08d %s %.3f %.3f %.4f %.4f %d %d %d;", Obj->GetDebugId(), CleanName(typeid(*Obj).name()).c_str(), X, Y, Vx, Vy,
 				Obj->GetState(), (int)Obj->IsEnable(), (int)Obj->IsDeleted());
 			Entries.push_back(Item);
+			char Id[16];
+			sprintf_s(Id, "%d;", Obj->GetDebugId());
+			OrderHash = Fnv1a(Id, OrderHash);
 		}
 		if (UWorld* ActorWorld = Scene->GetWorld())
 		{
@@ -97,7 +102,7 @@ void FStateLog::WriteFrame()
 			{
 				FVector2D Location = Actor->GetActorLocation();
 				FVector2D Velocity = Actor->GetDebugVelocity();
-				sprintf_s(Item, "%s %.3f %.3f %.4f %.4f %d %d %d;", CleanName(typeid(*Actor).name()).c_str(), Location.X, Location.Y,
+				sprintf_s(Item, "%08d %s %.3f %.3f %.4f %.4f %d %d %d;", Actor->GetDebugId(), CleanName(typeid(*Actor).name()).c_str(), Location.X, Location.Y,
 					Velocity.X, Velocity.Y, Actor->GetDebugState(), 1, 0);
 				Entries.push_back(Item);
 			});
@@ -130,7 +135,7 @@ void FStateLog::WriteFrame()
 	}
 
 	char Full[700];
-	sprintf_s(Full, "%s w=%08x", Line, WorldHash);
+	sprintf_s(Full, "%s w=%08x o=%08x", Line, WorldHash, OrderHash);
 	PreviousHash = Fnv1a(Full, PreviousHash);
 	fprintf(File, "%s h=%08x\n", Full, PreviousHash);
 }

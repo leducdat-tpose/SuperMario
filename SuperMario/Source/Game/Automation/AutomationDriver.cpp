@@ -17,6 +17,7 @@
 #include "AutomationProbe.h"
 #include "TestRunner.h"
 #include "Log.h"
+#include "Coverage.h"
 #include "World.h"
 
 FAutomationDriver* FAutomationDriver::Instance = nullptr;
@@ -182,6 +183,7 @@ void FAutomationDriver::Finish(const char* Reason)
 	if (bFinished) return;
 	bFinished = true;
 	Log("[INFO] %s at frame %d", Reason, Frame);
+	ReportCoverage();
 	PostQuitMessage(0);
 }
 
@@ -300,6 +302,10 @@ void FAutomationDriver::Execute(const FCommand& Command)
 		FInputRecorder::Get()->AddAction(Command.Name, Command.Args);
 		ExecuteAction(Command);
 	}
+	else if (Command.Name == "expect_coverage")
+	{
+		for (const std::string& Name : Command.Args) ExpectedCoverage.push_back(Name);
+	}
 	else if (Command.Name == "objects")
 	{
 		LogObjects(Arg(0).empty() ? 200.0f : (float)atof(Arg(0).c_str()));
@@ -378,7 +384,7 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 	if (Command.Name == "teleport")
 	{
 		Mario->SetPosition((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str()));
-		Mario->SetSpeed(0.0f, 0.0f);
+		Mario->SetSpeed((float)atof(Arg(2).c_str()), (float)atof(Arg(3).c_str()));
 	}
 	else if (Command.Name == "kill") Mario->SetState(MARIO_STATE_DIE);
 	else if (Command.Name == "setlevel") Mario->SetLevel(atoi(Arg(0).c_str()));
@@ -495,6 +501,15 @@ void FAutomationDriver::LogObjects(float Radius)
 		// Static level geometry is noise here.
 		if (strcmp(Name, "CGround") == 0 || strcmp(Name, "CPlatform") == 0 || strcmp(Name, "CBrick") == 0) continue;
 		Log("[OBJ] frame %d %s pos=(%.1f,%.1f) state=%d enable=%d", Frame, Name, X, Y, Obj->GetState(), (int)Obj->IsEnable());
+	}
+}
+
+void FAutomationDriver::ReportCoverage()
+{
+	for (const auto& Entry : FCoverage::All()) Log("[COVERAGE] %s %d", Entry.first.c_str(), Entry.second);
+	for (const std::string& Name : ExpectedCoverage)
+	{
+		if (FCoverage::Get(Name) == 0) Log("[ERROR] expected code path %s never ran", Name.c_str());
 	}
 }
 
