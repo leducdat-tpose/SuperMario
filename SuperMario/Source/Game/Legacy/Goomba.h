@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 #include "GameObject.h"
 
@@ -33,7 +34,7 @@
 #define ID_ANI_PARAGOOMBA_FLY 14001
 #pragma endregion
 
-class CGoomba : public CGameObject
+class CGoomba : public CGameObject, public IStompable
 {
 protected:
 	float ax;
@@ -56,6 +57,9 @@ protected:
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
 	
 public:
+	IStompable* AsStompable() override { return this; }
+	void OnStomped(CMario* Player, CCollisionEvent* e) override;
+	void OnTouchedFromSide(CMario* Player, CCollisionEvent* e) override;
 	CGoomba(float x, float y, bool specialAbility);
 	virtual void SetState(int state);
 	virtual void SetSpecialAbility(bool specialAbility);

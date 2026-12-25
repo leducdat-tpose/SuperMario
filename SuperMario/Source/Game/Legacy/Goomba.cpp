@@ -1,3 +1,5 @@
+#include "ObjectPool.h"
+#include "Mario.h"
 #include "Coverage.h"
 #include "Goomba.h"
 #include "Brick.h"
@@ -170,5 +172,38 @@ void CGoomba::SetState(int state)
 		}
 		//Later
 		break;
+	}
+}
+
+// Moved from CMario::OnCollisionWithGoomba (stomp branch).
+void CGoomba::OnStomped(CMario* Player, CCollisionEvent* e)
+{
+	COVERAGE("Mario.Goomba");
+	if (this->GetState() == PARAGOOMBA_STATE_WALKING || this->GetState() == PARAGOOMBA_STATE_FLY)
+	{
+		COVERAGE("Mario.Goomba.StompWings");
+		this->SetSpecialAbility(false);
+		this->SetState(GOOMBA_STATE_WALKING);
+		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+	}
+	else if (this->GetState() != GOOMBA_STATE_DIE)
+	{
+		COVERAGE("Mario.Goomba.Stomp");
+		float goombaX, goombaY;
+		this->GetPosition(goombaX, goombaY);
+		CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
+		this->SetState(GOOMBA_STATE_DIE);
+		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+	}
+}
+
+// Moved from CMario::OnCollisionWithGoomba (contact from the side or below).
+void CGoomba::OnTouchedFromSide(CMario* Player, CCollisionEvent* e)
+{
+	COVERAGE("Mario.Goomba");
+	if (this->GetState() != GOOMBA_STATE_DIE)
+	{
+		COVERAGE("Mario.Goomba.Damage");
+		Player->DamagedMario();
 	}
 }

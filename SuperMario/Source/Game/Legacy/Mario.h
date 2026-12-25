@@ -224,9 +224,7 @@ class CMario : public CGameObject
 	int coin;
 	bool isInIntroScene;
 
-	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
 	void OnCollisionWithPortal(LPCOLLISIONEVENT e);
-	void OnCollisionWithKoopas(LPCOLLISIONEVENT e);
 	void OnCollisionWithLuckybox(LPCOLLISIONEVENT e);
 	void OnCollisionWithFireBall(LPCOLLISIONEVENT e);
 	void OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e);
@@ -316,6 +314,9 @@ public:
 	// Used by the objects that react to the player (GameplayInterfaces.h).
 	void Deflect(float Vy) { vy = Vy; }
 	void FinishLevel() { isFinishScene = true; autoMoving = 1; }
+	int GetFacing() const { return nx; }
+	bool IsRunKeyHeld() const { return keyRunDown; }
+	void HoldShell(LPGAMEOBJECT Shell) { heldKoopas = Shell; }
 	void HoldKoopas();
 	void ReleaseKoopas();
 	void StartAllowFly();

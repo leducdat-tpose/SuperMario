@@ -139,14 +139,15 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		vx = 0;
 	}
 
-	if (dynamic_cast<CGoomba*>(e->obj))
-		OnCollisionWithGoomba(e);
+	if (IStompable* stompable = e->obj->AsStompable())
+	{
+		if (e->ny < 0) stompable->OnStomped(this, e);
+		else stompable->OnTouchedFromSide(this, e);
+	}
 	else if (IPickup* pickup = e->obj->AsPickup())
 		pickup->OnPickedUp(this, e);
 	else if (dynamic_cast<CPortal*>(e->obj))
 		OnCollisionWithPortal(e);
-	else if (dynamic_cast<CKoopas*>(e->obj))
-		OnCollisionWithKoopas(e);
 	else if (dynamic_cast<CLuckyBox*>(e->obj))
 		OnCollisionWithLuckybox(e);
 	else if (dynamic_cast<CFireBall*>(e->obj))
@@ -203,40 +204,7 @@ void CMario::OnCollisionWithLuckybox(LPCOLLISIONEVENT e) {
 	}
 }
 
-void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.Goomba");
-	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
 
-	// jump on top >> kill Goomba and deflect a bit 
-	if (e->ny < 0)
-	{
-		if (goomba->GetState() == PARAGOOMBA_STATE_WALKING || goomba->GetState() == PARAGOOMBA_STATE_FLY)
-		{
-			COVERAGE("Mario.Goomba.StompWings");
-			goomba->SetSpecialAbility(false);
-			goomba->SetState(GOOMBA_STATE_WALKING);
-			vy = -MARIO_JUMP_DEFLECT_SPEED;
-		}
-		else if (goomba->GetState() != GOOMBA_STATE_DIE)
-		{
-			COVERAGE("Mario.Goomba.Stomp");
-			float goombaX, goombaY;
-			goomba->GetPosition(goombaX, goombaY);
-			CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
-			goomba->SetState(GOOMBA_STATE_DIE);
-			vy = -MARIO_JUMP_DEFLECT_SPEED;
-		}
-	}
-	else // hit by Goomba
-	{
-		if (goomba->GetState() != GOOMBA_STATE_DIE)
-		{
-			COVERAGE("Mario.Goomba.Damage");
-			DamagedMario();
-		}
-	}
-}
 
 void CMario::CollectCoin()
 {
@@ -254,65 +222,7 @@ void CMario::OnCollisionWithPortal(LPCOLLISIONEVENT e)
 	p->SwitchScene(SCENE_INTRO);
 }
 
-void CMario::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Mario.Koopas");
-	CKoopas* koopas = dynamic_cast<CKoopas*>(e->obj);
-	if (e->ny < 0)
-	{
-		if (koopas->GetState() == PARAKOOPAS_STATE_WALKING_RIGHT ||
-			koopas->GetState() == PARAKOOPAS_STATE_WALKING_LEFT ||
-			koopas->GetState() == PARAKOOPAS_STATE_FLY_LEFT ||
-			koopas->GetState() == PARAKOOPAS_STATE_FLY_RIGHT)
-		{
-			COVERAGE("Mario.Koopas.StompWings");
-			koopas->SetIsFly(false);
-			koopas->SetSpecialAbility(false);
-			koopas->SetState(KOOPAS_STATE_WALKING_LEFT);
-			vy = -MARIO_JUMP_DEFLECT_SPEED;
-		}
-		else if ((koopas->GetState() != KOOPAS_STATE_HIDE && koopas->GetState() != KOOPAS_STATE_HIDE_FLIP) || koopas->GetState() == KOOPAS_STATE_HIDE_MOVING)
-		{
-			COVERAGE("Mario.Koopas.StompToShell");
-			koopas->SetState(KOOPAS_STATE_HIDE);
-			CObjectPool::getInstance()->getEffect()->SetValue(koopas->GetPositionX(), koopas->GetPositionY(), EFFECT_TYPE_POINT, 100);
-			vy = -MARIO_JUMP_DEFLECT_SPEED;
-		}
-		else if (koopas->GetState() == KOOPAS_STATE_HIDE || koopas->GetState() == KOOPAS_STATE_HIDE_FLIP)
-		{
-			COVERAGE("Mario.Koopas.StompKick");
-			this->SetState(MARIO_STATE_KICK);
-			if (this->nx > 0)koopas->SetDirKicked(1);
-			else koopas->SetDirKicked(-1);
-			koopas->SetState(KOOPAS_STATE_HIDE_MOVING);
-		}
-	}
-	else
-	{
-		if (this->keyRunDown && this->level != MARIO_LEVEL_RACCOON && (koopas->GetState() == KOOPAS_STATE_HIDE || koopas->GetState() == KOOPAS_STATE_HIDE_FLIP))
-		{
-			COVERAGE("Mario.Koopas.Hold");
-			koopas->SetState(KOOPAS_STATE_HELD);
-			heldKoopas = koopas;
-			return;
-		}
-		//Mario interact with koopas when his hide
-		if (koopas->GetState() == KOOPAS_STATE_HIDE || koopas->GetState() == KOOPAS_STATE_HIDE_FLIP)
-		{
-			COVERAGE("Mario.Koopas.SideKick");
-			this->SetState(MARIO_STATE_KICK);
-			if (this->nx > 0)koopas->SetDirKicked(1);
-			else koopas->SetDirKicked(-1);
-			koopas->SetState(KOOPAS_STATE_HIDE_MOVING);
-		}
-		//Damage mario
-		else if (koopas->GetState() != KOOPAS_STATE_HIDE && koopas->GetState() != KOOPAS_STATE_HIDE_FLIP)
-		{
-			COVERAGE("Mario.Koopas.Damage");
-			DamagedMario();
-		}
-	}
-}
+
 
 
 void CMario::OnCollisionWithFireBall(LPCOLLISIONEVENT e)

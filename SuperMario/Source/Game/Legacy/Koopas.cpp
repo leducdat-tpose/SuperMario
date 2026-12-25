@@ -1,3 +1,4 @@
+#include "Mario.h"
 #include "Koopas.h"
 #include "Coverage.h"
 #include "ObjectPool.h"
@@ -352,4 +353,64 @@ void CKoopas::UpdateCheckFall()
 		checkfall->SetEnable(false);
 	}
 
+}
+
+// Moved from CMario::OnCollisionWithKoopas (stomp branch).
+void CKoopas::OnStomped(CMario* Player, CCollisionEvent* e)
+{
+	COVERAGE("Mario.Koopas");
+	if (this->GetState() == PARAKOOPAS_STATE_WALKING_RIGHT ||
+		this->GetState() == PARAKOOPAS_STATE_WALKING_LEFT ||
+		this->GetState() == PARAKOOPAS_STATE_FLY_LEFT ||
+		this->GetState() == PARAKOOPAS_STATE_FLY_RIGHT)
+	{
+		COVERAGE("Mario.Koopas.StompWings");
+		this->SetIsFly(false);
+		this->SetSpecialAbility(false);
+		this->SetState(KOOPAS_STATE_WALKING_LEFT);
+		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+	}
+	else if ((this->GetState() != KOOPAS_STATE_HIDE && this->GetState() != KOOPAS_STATE_HIDE_FLIP) || this->GetState() == KOOPAS_STATE_HIDE_MOVING)
+	{
+		COVERAGE("Mario.Koopas.StompToShell");
+		this->SetState(KOOPAS_STATE_HIDE);
+		CObjectPool::getInstance()->getEffect()->SetValue(this->GetPositionX(), this->GetPositionY(), EFFECT_TYPE_POINT, 100);
+		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+	}
+	else if (this->GetState() == KOOPAS_STATE_HIDE || this->GetState() == KOOPAS_STATE_HIDE_FLIP)
+	{
+		COVERAGE("Mario.Koopas.StompKick");
+		Player->SetState(MARIO_STATE_KICK);
+		if (Player->GetFacing() > 0)this->SetDirKicked(1);
+		else this->SetDirKicked(-1);
+		this->SetState(KOOPAS_STATE_HIDE_MOVING);
+	}
+}
+
+// Moved from CMario::OnCollisionWithKoopas (contact from the side or below).
+void CKoopas::OnTouchedFromSide(CMario* Player, CCollisionEvent* e)
+{
+	COVERAGE("Mario.Koopas");
+	if (Player->IsRunKeyHeld() && Player->GetLevel() != MARIO_LEVEL_RACCOON && (this->GetState() == KOOPAS_STATE_HIDE || this->GetState() == KOOPAS_STATE_HIDE_FLIP))
+	{
+		COVERAGE("Mario.Koopas.Hold");
+		this->SetState(KOOPAS_STATE_HELD);
+		Player->HoldShell(this);
+		return;
+	}
+	//Mario interact with koopas when his hide
+	if (this->GetState() == KOOPAS_STATE_HIDE || this->GetState() == KOOPAS_STATE_HIDE_FLIP)
+	{
+		COVERAGE("Mario.Koopas.SideKick");
+		Player->SetState(MARIO_STATE_KICK);
+		if (Player->GetFacing() > 0)this->SetDirKicked(1);
+		else this->SetDirKicked(-1);
+		this->SetState(KOOPAS_STATE_HIDE_MOVING);
+	}
+	//Damage mario
+	else if (this->GetState() != KOOPAS_STATE_HIDE && this->GetState() != KOOPAS_STATE_HIDE_FLIP)
+	{
+		COVERAGE("Mario.Koopas.Damage");
+		Player->DamagedMario();
+	}
 }

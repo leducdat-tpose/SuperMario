@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 #include "GameObject.h"
 #include "PlayScene.h"
@@ -49,7 +50,7 @@
 
 #pragma endregion
 
-class CKoopas : public CGameObject
+class CKoopas : public CGameObject, public IStompable
 {
 protected:
 	float ax;
@@ -75,6 +76,9 @@ protected:
 	void OnCollisionWithBrick(LPCOLLISIONEVENT e);
 	void OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e);
 public:
+	IStompable* AsStompable() override { return this; }
+	void OnStomped(CMario* Player, CCollisionEvent* e) override;
+	void OnTouchedFromSide(CMario* Player, CCollisionEvent* e) override;
 	CKoopas(float x, float y, bool specialAbility);
 	virtual void SetState(int state);
 	virtual void SetSpecialAbility(bool specialAbility);
