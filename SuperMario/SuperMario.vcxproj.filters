@@ -75,6 +75,9 @@
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h">
       <Filter>Source\Game\Automation</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Automation\AutomationProbe.h">
+      <Filter>Source\Game\Automation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Automation\DebugOverlay.h">
       <Filter>Source\Game\Automation</Filter>
     </ClInclude>
@@ -240,6 +243,9 @@
       <Filter>Source\Engine\World</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp">
+      <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Automation\AutomationProbe.cpp">
       <Filter>Source\Game\Automation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\DebugOverlay.cpp">

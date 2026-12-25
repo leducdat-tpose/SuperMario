@@ -14,6 +14,9 @@
 #include "InputRecorder.h"
 #include "StateLog.h"
 #include "DebugOverlay.h"
+#include "AutomationProbe.h"
+#include "Log.h"
+#include "World.h"
 
 FAutomationDriver* FAutomationDriver::Instance = nullptr;
 
@@ -108,6 +111,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		}
 		bActive = true;
 		bReplay = true;
+		FLog::SetSink([](const char* Line) { FAutomationDriver::Get()->Log("%s", Line); });
 		Log("[INFO] replay %s loaded, %d frames", ToNarrow(ReplayPath).c_str(), (int)ReplayFrames.size());
 		return EAutomationInit::Scripted;
 	}
@@ -119,6 +123,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 	}
 
 	bActive = true;
+	FLog::SetSink([](const char* Line) { FAutomationDriver::Get()->Log("%s", Line); });
 	Log("[INFO] script %s loaded, %d commands, fixed frame %u ms, frames numbered from 1",
 		ToNarrow(ScriptPath).c_str(), (int)Commands.size(), (unsigned)FixedFrameMs);
 	return EAutomationInit::Scripted;
@@ -311,7 +316,8 @@ void FAutomationDriver::Execute(const FCommand& Command)
 
 bool FAutomationDriver::IsAction(const std::string& Name)
 {
-	return Name == "teleport" || Name == "kill" || Name == "setlevel" || Name == "bbox" || Name == "overlay";
+	return Name == "teleport" || Name == "kill" || Name == "setlevel" || Name == "bbox" || Name == "overlay"
+		|| Name == "spawnprobe";
 }
 
 // Commands that change the game directly instead of through input. They work in Release builds
@@ -331,6 +337,21 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 			if ((Game->GetIsDisplayBoundingBox() == 1) != bOn) Game->OnOffDisplayBoundingBox();
 		}
 		else if (FDebugOverlay::Get()->IsVisible() != bOn) FDebugOverlay::Get()->Toggle();
+		return;
+	}
+
+	if (Command.Name == "spawnprobe")
+	{
+		UWorld* World = Scene != nullptr ? Scene->GetWorld() : nullptr;
+		if (World == nullptr)
+		{
+			Log("[ERROR] frame %d: spawnprobe needs a play scene", Frame);
+			return;
+		}
+		AAutomationProbe* Probe = World->SpawnActor<AAutomationProbe>(FVector2D((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str())));
+		Probe->SetName("probe");
+		if (!Arg(2).empty()) Probe->LifetimeMs = (float)atof(Arg(2).c_str());
+		Log("[INFO] frame %d spawnprobe %s %s %s", Frame, Arg(0).c_str(), Arg(1).c_str(), Arg(2).c_str());
 		return;
 	}
 

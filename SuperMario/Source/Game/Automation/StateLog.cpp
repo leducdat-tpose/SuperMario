@@ -7,6 +7,8 @@
 
 #include <typeinfo>
 
+#include "World.h"
+
 FStateLog* FStateLog::Get()
 {
 	static FStateLog Instance;
@@ -97,8 +99,25 @@ void FStateLog::WriteFrame()
 		}
 	}
 
-	char Full[600];
+	char Full[700];
 	sprintf_s(Full, "%s w=%08x", Line, WorldHash);
+
+	// Actors of the new framework, only when there are any (keeps older logs unchanged).
+	UWorld* ActorWorld = Scene != nullptr ? Scene->GetWorld() : nullptr;
+	if (ActorWorld != nullptr && ActorWorld->GetActorCount() > 0)
+	{
+		unsigned int ActorHash = 2166136261u;
+		char Item[160];
+		ActorWorld->ForEachActor([&](AActor* Actor)
+		{
+			FVector2D Location = Actor->GetActorLocation();
+			sprintf_s(Item, "%s %s %.3f %.3f;", typeid(*Actor).name(), Actor->GetName().c_str(), Location.X, Location.Y);
+			ActorHash = Fnv1a(Item, ActorHash);
+			if (bFullDump) fprintf(File, "  o %s\n", Item);
+		});
+		size_t Used = strlen(Full);
+		sprintf_s(Full + Used, sizeof(Full) - Used, " a=%d aw=%08x", (int)ActorWorld->GetActorCount(), ActorHash);
+	}
 	PreviousHash = Fnv1a(Full, PreviousHash);
 	fprintf(File, "%s h=%08x\n", Full, PreviousHash);
 }

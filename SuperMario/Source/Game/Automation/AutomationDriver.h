@@ -42,7 +42,8 @@
 		setlevel <1|2|3>         small / big / tail form
 		bbox <on|off>            bounding boxes
 		overlay <on|off>         debug overlay
-		(these five also work in Release builds and are recorded into replays)
+		spawnprobe <x> <y> [ms]  spawn an AAutomationProbe (new actor framework test) for ms (600)
+		(these also work in Release builds and are recorded into replays)
 		quit                     exit the game (also happens after the last command)
 
 	Key events are derived from state changes: a key pressed and released in the same frame produces

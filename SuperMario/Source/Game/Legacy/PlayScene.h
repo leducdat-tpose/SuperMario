@@ -17,6 +17,10 @@
 #include "IntroScene.h"
 #include "DataManager.h"
 
+#include <memory>
+
+class UWorld;
+
 class CPlayScene : public CScene
 {
 	CGame* game = CGame::GetInstance();
@@ -37,6 +41,8 @@ class CPlayScene : public CScene
 	bool isDoneScene = false;
 	bool isGameOver = false;
 	bool bStaticObjectsAdded = false;
+	// New-framework actors live here while the legacy objects are moved over class by class.
+	std::unique_ptr<UWorld> world;
 
 protected:
 	// A play scene has to have player, right? 
@@ -63,6 +69,7 @@ protected:
 	void RenderMap();
 public:
 	CPlayScene(int id, LPCWSTR filePath);
+	~CPlayScene();
 	virtual void Load();
 	virtual void Update(DWORD dt);
 	virtual void Render();
@@ -79,6 +86,8 @@ public:
 	void PurgeDeletedObjects();
 	void UpdateCameraPosition();
 	void AddObject(LPGAMEOBJECT obj);
+	// Actors of the new engine framework; ticked after the legacy objects (see Update).
+	UWorld* GetWorld() const { return world.get(); }
 	size_t GetObjectCount() const { return objects.size(); }
 	const vector<LPGAMEOBJECT>& GetObjects() const { return objects; }
 	void ResetCurrentIdPath() {

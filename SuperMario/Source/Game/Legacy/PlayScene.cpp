@@ -25,6 +25,7 @@
 #include "OverGameMenu.h"
 
 #include "SampleKeyEventHandler.h"
+#include "World.h"
 
 using namespace std;
 
@@ -329,8 +330,11 @@ void CPlayScene::LoadAssets(LPCWSTR assetFile)
 	DebugOut(L"[INFO] Done loading assets from %s\n", assetFile);
 }
 
+CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr member)
+
 void CPlayScene::Load()
 {
+	world = std::make_unique<UWorld>();
 	DebugOut(L"[INFO] Start loading scene from : %s \n", sceneFilePath);
 
 	ifstream f;
@@ -517,6 +521,9 @@ void CPlayScene::Update(DWORD dt)
 		if (abs(objects[i]->GetPositionX() - player->GetPositionX()) <= 300)
 			objects[i]->Update(dt, &coObjects);
 	}
+	// New-framework actors tick after the legacy objects, in the same step (and not while paused).
+	if (!bWorldPaused && world) world->Tick((float)dt);
+
 	if(hud != nullptr)	hud->Update(dt);
 
 	// skip the rest if scene was already unloaded (Mario::Update might trigger PlayScene::Unload)
@@ -590,6 +597,7 @@ void CPlayScene::Render()
 	}
 	for (int i = 0; i < objects.size(); i++)
 		objects[i]->Render();
+	if (world) world->Render();
 }
 
 void CPlayScene::AddObject(LPGAMEOBJECT obj)
@@ -622,6 +630,12 @@ void CPlayScene::AddStaticObjects()
 */
 void CPlayScene::Unload()
 {
+	// Actors first: their EndPlay may still look at legacy objects.
+	if (world)
+	{
+		world->TearDown();
+		world.reset();
+	}
 	for (int i = 0; i < objects.size(); i++)
 		delete objects[i];
 	objects.clear();

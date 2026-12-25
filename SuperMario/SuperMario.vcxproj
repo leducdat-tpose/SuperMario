@@ -92,6 +92,7 @@
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h" />
+    <ClInclude Include="Source\Game\Automation\AutomationProbe.h" />
     <ClInclude Include="Source\Game\Automation\DebugOverlay.h" />
     <ClInclude Include="Source\Game\Automation\InputRecorder.h" />
     <ClInclude Include="Source\Game\Automation\StateLog.h" />
@@ -149,6 +150,7 @@
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp" />
+    <ClCompile Include="Source\Game\Automation\AutomationProbe.cpp" />
     <ClCompile Include="Source\Game\Automation\DebugOverlay.cpp" />
     <ClCompile Include="Source\Game\Automation\InputRecorder.cpp" />
     <ClCompile Include="Source\Game\Automation\StateLog.cpp" />

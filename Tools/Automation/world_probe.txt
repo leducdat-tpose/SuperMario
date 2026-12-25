@@ -1,0 +1,26 @@
+# New actor framework inside the game: a probe spawns a child, both move, follow their markers,
+# and destroy themselves with world timers; pausing freezes them.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+spawnprobe 120 360 600
+wait 1
+state spawned
+wait 10
+shot ../Saved/Automation/world_probe/01_probe_and_child.png
+hold W 2            # pause: the probes freeze, their timers too
+wait 20
+state paused
+hold W 2            # resume
+wait 12             # the child (300 ms) is gone, the parent (600 ms) is still alive
+state after_child
+shot ../Saved/Automation/world_probe/02_parent_only.png
+wait 30
+state after_parent
+quit
