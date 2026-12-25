@@ -23,6 +23,11 @@ wait 60
 objects 300
 state later
 shot ../Saved/Automation/shell/02_sliding.png
+wait 260            # after dying: back on the world map with one life less
+state world_map
+hold S 2            # enter the level again
+wait 150
+state reentered
 expect_coverage Mario.Koopas.StompToShell Mario.Koopas.StompKick Koopas.LuckyBox Koopas.Goomba LuckyBox.Spawn Mario.Koopas.Damage Mario.Damage.SmallDies
 expect_coverage Mario.Koopas
 quit

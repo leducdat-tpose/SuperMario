@@ -1,0 +1,27 @@
+# A sliding shell hits the piranha plant (Koopas.PiranhaPlant). Level 1 has no natural route (the
+# plants sit above the shell's path), so the kicked shell is placed level with the plant.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 578 320    # stomp the first koopa into its shell
+wait_until state Koopas 300 60
+teleport 552 360    # left of the resting shell
+wait 10
+press RIGHT         # side kick: the shell slides
+wait_until state Koopas 900 40
+release RIGHT
+objects 120
+teleport 300 390    # near the pipe at x=360: the plant starts moving
+wait 70             # the plant is up
+place 318 334 350 0.21 0  # the sliding shell (id 318 in this run), level with the plant, moving right
+wait 20
+objects 120
+state after
+expect_coverage Mario.Koopas.SideKick Koopas.PiranhaPlant
+quit

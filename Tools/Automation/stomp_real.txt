@@ -1,0 +1,21 @@
+# Stomp with real input only (no teleport): walk right and jump onto the first goomba, through the
+# normal Jump / RELEASE_JUMP / ground paths.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+press RIGHT
+wait 38
+hold S 25           # jump: lands on the goomba
+wait 40
+release RIGHT
+state after_stomp
+wait 30
+state later
+expect_coverage Mario.Goomba.Stomp
+quit

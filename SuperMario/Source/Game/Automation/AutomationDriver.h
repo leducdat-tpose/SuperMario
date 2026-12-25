@@ -39,6 +39,11 @@
 		objects [radius]         log non-static objects within radius (default 200) of the player
 		teleport <x> <y> [vx vy] move the player there with that speed (default 0) (test setup)
 		expect_coverage <path>.. these COVERAGE() paths must run at least once, else the run fails
+		wait_until <cond> .. <timeout frames>
+		                         hold the commands until the condition holds; a timeout fails the run.
+		                         Conditions: near <Type> <x> <tolerance>, state <Type> <state>,
+		                         level <n>, scene <id>, onground. Type as in the state log (Koopas).
+		place <id> <x> <y> [vx vy]  move a legacy object by its state-log id (test setup, recorded)
 		kill                     the player dies
 		setlevel <1|2|3>         small / big / tail form
 		bbox <on|off>            bounding boxes
@@ -111,6 +116,7 @@ private:
 	void ReportCoverage();
 	void BeginReplayFrame();
 	static bool IsAction(const std::string& Name);
+	bool EvaluateCondition(const FCommand& Command);
 	void ExecuteAction(const FCommand& Command);
 	static int ParseKey(const std::string& Name);
 
@@ -129,6 +135,9 @@ private:
 	FILE* LogFile = nullptr;
 
 	std::vector<std::string> ExpectedCoverage;
+	bool bWaitingUntil = false;
+	FCommand WaitUntilCommand;
+	int WaitUntilFramesLeft = 0;
 	bool bReplay = false;
 	std::vector<FReplayFrame> ReplayFrames;
 	size_t NextReplayFrame = 0;

@@ -251,7 +251,23 @@ void FAutomationDriver::BeginFrame()
 		if (WaitFrames > 0) return;
 	}
 
-	while (NextCommand < Commands.size() && WaitFrames == 0)
+	// "wait_until": hold the commands until the condition holds (checked at the start of the frame,
+	// before this frame's update) or the timeout runs out, which fails the run.
+	if (bWaitingUntil)
+	{
+		if (EvaluateCondition(WaitUntilCommand))
+		{
+			bWaitingUntil = false;
+		}
+		else if (--WaitUntilFramesLeft <= 0)
+		{
+			bWaitingUntil = false;
+			Log("[ERROR] line %d: wait_until timed out at frame %d", WaitUntilCommand.Line, Frame);
+		}
+		else return;
+	}
+
+	while (NextCommand < Commands.size() && WaitFrames == 0 && !bWaitingUntil)
 	{
 		Execute(Commands[NextCommand++]);
 	}
@@ -302,6 +318,12 @@ void FAutomationDriver::Execute(const FCommand& Command)
 		FInputRecorder::Get()->AddAction(Command.Name, Command.Args);
 		ExecuteAction(Command);
 	}
+	else if (Command.Name == "wait_until")
+	{
+		WaitUntilCommand = Command;
+		WaitUntilFramesLeft = max(1, atoi(Command.Args.empty() ? "1" : Command.Args.back().c_str()));
+		bWaitingUntil = !EvaluateCondition(Command);
+	}
 	else if (Command.Name == "expect_coverage")
 	{
 		for (const std::string& Name : Command.Args) ExpectedCoverage.push_back(Name);
@@ -324,7 +346,54 @@ void FAutomationDriver::Execute(const FCommand& Command)
 bool FAutomationDriver::IsAction(const std::string& Name)
 {
 	return Name == "teleport" || Name == "kill" || Name == "setlevel" || Name == "bbox" || Name == "overlay"
-		|| Name == "spawnprobe" || Name == "spawnrunner";
+		|| Name == "spawnprobe" || Name == "spawnrunner" || Name == "place";
+}
+
+// Type name as the state log writes it: no "class " and no C/A prefix ("CKoopas" -> "Koopas").
+static std::string CleanTypeName(const char* Raw)
+{
+	std::string Name = Raw;
+	if (Name.rfind("class ", 0) == 0) Name = Name.substr(6);
+	if (Name.size() > 1 && (Name[0] == 'C' || Name[0] == 'A') && isupper((unsigned char)Name[1])) Name = Name.substr(1);
+	return Name;
+}
+
+bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
+{
+	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	const std::string& What = Arg(0);
+
+	if (What == "scene") return Scene != nullptr && Scene->GetId() == atoi(Arg(1).c_str());
+	if (Scene == nullptr) return false;
+	CMario* Mario = dynamic_cast<CMario*>(Scene->GetPlayer());
+	if (What == "level") return Mario != nullptr && Mario->GetLevel() == atoi(Arg(1).c_str());
+	if (What == "onground") return Mario != nullptr && Mario->GetIsOnPlatform();
+	if (What == "near")
+	{
+		// near <Type> <x> <tolerance> <timeout>: an object of that type within tolerance of x
+		float X = (float)atof(Arg(2).c_str()), Tolerance = (float)atof(Arg(3).c_str());
+		for (LPGAMEOBJECT Obj : Scene->GetObjects())
+		{
+			if (Obj->IsDeleted()) continue;
+			if (_stricmp(CleanTypeName(typeid(*Obj).name()).c_str(), Arg(1).c_str()) == 0 && fabsf(Obj->GetPositionX() - X) <= Tolerance)
+				return true;
+		}
+		return false;
+	}
+	if (What == "state")
+	{
+		// state <Type> <state> <timeout>: an object of that type in that state
+		int State = atoi(Arg(2).c_str());
+		for (LPGAMEOBJECT Obj : Scene->GetObjects())
+		{
+			if (!Obj->IsDeleted() && _stricmp(CleanTypeName(typeid(*Obj).name()).c_str(), Arg(1).c_str()) == 0 && Obj->GetState() == State)
+				return true;
+		}
+		return false;
+	}
+	Log("[ERROR] line %d: unknown wait_until condition '%s'", Command.Line, What.c_str());
+	return true;
 }
 
 // Commands that change the game directly instead of through input. They work in Release builds
@@ -347,6 +416,28 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 		return;
 	}
 
+	if (Command.Name == "place")
+	{
+		// place <id> <x> <y> [vx vy]: move a legacy object (by the id the state log shows) - test setup
+		int Id = atoi(Arg(0).c_str());
+		LPGAMEOBJECT Found = nullptr;
+		if (Scene != nullptr)
+		{
+			for (LPGAMEOBJECT Obj : Scene->GetObjects())
+			{
+				if (Obj->GetDebugId() == Id) { Found = Obj; break; }
+			}
+		}
+		if (Found == nullptr)
+		{
+			Log("[ERROR] frame %d: place: no object with id %d", Frame, Id);
+			return;
+		}
+		Found->SetPosition((float)atof(Arg(1).c_str()), (float)atof(Arg(2).c_str()));
+		Found->SetSpeed((float)atof(Arg(3).c_str()), (float)atof(Arg(4).c_str()));
+		Log("[INFO] frame %d place %d at %s,%s", Frame, Id, Arg(1).c_str(), Arg(2).c_str());
+		return;
+	}
 	if (Command.Name == "spawnrunner")
 	{
 		UWorld* World = Scene != nullptr ? Scene->GetWorld() : nullptr;
@@ -500,7 +591,7 @@ void FAutomationDriver::LogObjects(float Radius)
 		if (strncmp(Name, "class ", 6) == 0) Name += 6;
 		// Static level geometry is noise here.
 		if (strcmp(Name, "CGround") == 0 || strcmp(Name, "CPlatform") == 0 || strcmp(Name, "CBrick") == 0) continue;
-		Log("[OBJ] frame %d %s pos=(%.1f,%.1f) state=%d enable=%d", Frame, Name, X, Y, Obj->GetState(), (int)Obj->IsEnable());
+		Log("[OBJ] frame %d %s id=%d pos=(%.1f,%.1f) state=%d enable=%d", Frame, Name, Obj->GetDebugId(), X, Y, Obj->GetState(), (int)Obj->IsEnable());
 	}
 }
 
