@@ -1,0 +1,25 @@
+# Tail on the piranha plant: the tail form stands left of the pipe at x=360, waits for the plant to
+# come up, jumps and swings near the top of the jump (the hit box keeps the height of the swing).
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+setlevel 3
+wait 90
+teleport 330 390    # left of the pipe; the plant starts moving now (within 300 px)
+wait 80             # the plant is up and waits 2 s before shooting
+hold RIGHT 2        # face right
+wait 4
+hold S 12           # jump
+wait 14
+hold A 3            # swing near the top of the jump
+wait 40
+objects 80
+state after_swing
+expect_coverage HitBox.PiranhaPlant
+quit

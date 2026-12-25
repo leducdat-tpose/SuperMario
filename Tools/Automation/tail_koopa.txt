@@ -1,0 +1,24 @@
+# Tail on a koopa: the tail form waits right of the koopa pacing near x=2175..2221 and swings left
+# as it comes close: the koopa is flipped into its shell.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+setlevel 3
+teleport 2264 60    # wait on the pipe top: objects only update within 300 px of the player
+wait 118
+teleport 2226 380   # on the koopa's ground, right of it, as it walks back to the left
+wait 6
+hold LEFT 2         # face left
+wait 4
+hold A 3            # swing: the hit box flies left into the koopa
+wait 40
+objects 80
+state after_swing
+expect_coverage HitBox.Koopas
+quit
