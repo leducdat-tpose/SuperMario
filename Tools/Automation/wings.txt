@@ -1,0 +1,22 @@
+# Winged enemies: stomping a flying paragoomba and a parakoopa takes their wings.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 960 200
+wait 22             # the paragoomba is near 930,313 now
+teleport 931 290 0 0.3   # drop onto it
+wait 20
+objects 60
+state after_paragoomba
+teleport 1390 200   # above the three parakoopas near x=1360..1420: drop onto one
+wait 20
+objects 120
+state after_parakoopa
+expect_coverage Mario.Goomba.StompWings Mario.Koopas.StompWings
+quit
