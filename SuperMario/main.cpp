@@ -31,6 +31,8 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 #include "AutomationDriver.h"
 #include "GameClock.h"
 #include "DebugOverlay.h"
+#include "InputRecorder.h"
+#include "StateLog.h"
 #include "ObjectPool.h"
 #include "PlayScene.h"
 #include "GameObject.h"
@@ -165,10 +167,13 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 static void RunFrame(DWORD dt, DWORD rawDt)
 {
 	FGameClock::Advance(dt);
+	FInputRecorder::Get()->BeginFrame(dt);
 	FAutomationDriver::Get()->BeginFrame();
 	FDebugOverlay::Get()->OnFrame(dt, rawDt);
 	CGame::GetInstance()->ProcessKeyboard();
+	FInputRecorder::Get()->EndFrame();
 	Update(dt);
+	FStateLog::Get()->WriteFrame();
 	Render();
 
 	CGame::GetInstance()->SwitchScene();
@@ -196,8 +201,9 @@ int Run()
 
 		if (bScripted)
 		{
-			// Scripted runs are reproducible: fixed frame time, no sleeping.
-			RunFrame(FAutomationDriver::FixedFrameMs, FAutomationDriver::FixedFrameMs);
+			// Scripted and replayed runs are reproducible: dt comes from the driver, no sleeping.
+			DWORD scriptedDt = FAutomationDriver::Get()->GetNextFrameDt();
+			RunFrame(scriptedDt, scriptedDt);
 			continue;
 		}
 

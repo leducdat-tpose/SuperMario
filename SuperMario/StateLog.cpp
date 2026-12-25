@@ -1,0 +1,81 @@
+#include "StateLog.h"
+
+#include "Game.h"
+#include "PlayScene.h"
+#include "Mario.h"
+#include "DataManager.h"
+
+FStateLog* FStateLog::Get()
+{
+	static FStateLog Instance;
+	return &Instance;
+}
+
+bool FStateLog::Open(const std::wstring& Path)
+{
+	Close();
+	if (_wfopen_s(&File, Path.c_str(), L"w") != 0)
+	{
+		File = nullptr;
+		return false;
+	}
+	Frame = 0;
+	PreviousHash = 2166136261u;
+	return true;
+}
+
+void FStateLog::Close()
+{
+	if (File != nullptr)
+	{
+		fclose(File);
+		File = nullptr;
+	}
+}
+
+static unsigned int Fnv1a(const char* Text, unsigned int Seed)
+{
+	unsigned int Hash = Seed;
+	for (const char* C = Text; *C; C++)
+	{
+		Hash ^= (unsigned char)*C;
+		Hash *= 16777619u;
+	}
+	return Hash;
+}
+
+void FStateLog::WriteFrame()
+{
+	if (File == nullptr) return;
+	Frame++;
+
+	CGame* Game = CGame::GetInstance();
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	float CamX = 0, CamY = 0;
+	Game->GetCamPos(CamX, CamY);
+
+	int World = 0, Coin = 0, Life = 0, Point = 0;
+	vector<int> Gadgets;
+	CDataManager::getInstance()->GetData(World, Coin, Life, Point, Gadgets);
+
+	char Line[512];
+	CMario* Mario = Scene != nullptr ? dynamic_cast<CMario*>(Scene->GetPlayer()) : nullptr;
+	if (Mario != nullptr)
+	{
+		float X, Y, Vx, Vy;
+		Mario->GetPosition(X, Y);
+		static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
+		sprintf_s(Line, "%d s=%d p=%.3f,%.3f v=%.4f,%.4f st=%d lv=%d g=%d c=%.2f,%.2f n=%d life=%d coin=%d pt=%d",
+			Frame, Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(), (int)Mario->GetIsOnPlatform(),
+			CamX, CamY, (int)Scene->GetObjectCount(), Life, Coin, Point);
+	}
+	else
+	{
+		sprintf_s(Line, "%d s=%d p=- c=%.2f,%.2f n=%d life=%d coin=%d pt=%d",
+			Frame, Scene != nullptr ? Scene->GetId() : -1, CamX, CamY,
+			Scene != nullptr ? (int)Scene->GetObjectCount() : 0, Life, Coin, Point);
+	}
+
+	PreviousHash = Fnv1a(Line, PreviousHash);
+	fprintf(File, "%s h=%08x\n", Line, PreviousHash);
+}

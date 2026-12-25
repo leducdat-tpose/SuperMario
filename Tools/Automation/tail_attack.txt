@@ -8,7 +8,7 @@ hold UP 2
 wait 20
 hold S 2            # enter level 1
 wait 2
-hold 3 2            # debug: tail form as soon as the level is loaded
+setlevel 3          # tail form as soon as the level is loaded
 wait 46             # transform finished and standing on the ground
 state tail_form
 objects

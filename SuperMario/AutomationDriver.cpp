@@ -11,6 +11,9 @@
 #include "PlayScene.h"
 #include "Mario.h"
 #include "DataManager.h"
+#include "InputRecorder.h"
+#include "StateLog.h"
+#include "DebugOverlay.h"
 
 FAutomationDriver* FAutomationDriver::Instance = nullptr;
 
@@ -57,23 +60,52 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 	LPWSTR* Argv = CommandLineToArgvW(GetCommandLineW(), &Argc);
 	if (Argv == nullptr) return EAutomationInit::NotRequested;
 
-	std::wstring ScriptPath;
+	std::wstring ScriptPath, ReplayPath, RecordPath, StateLogPath;
 	std::wstring LogPath = L"../Saved/Automation/automation.log";
 	for (int i = 1; i < Argc; i++)
 	{
 		std::wstring Arg = Argv[i];
 		if (Arg == L"--script" && i + 1 < Argc) ScriptPath = Argv[++i];
+		else if (Arg == L"--replay" && i + 1 < Argc) ReplayPath = Argv[++i];
+		else if (Arg == L"--record" && i + 1 < Argc) RecordPath = Argv[++i];
+		else if (Arg == L"--statelog" && i + 1 < Argc) StateLogPath = Argv[++i];
 		else if (Arg == L"--log" && i + 1 < Argc) LogPath = Argv[++i];
 	}
 	LocalFree(Argv);
 
-	if (ScriptPath.empty()) return EAutomationInit::NotRequested;
+	// Recording and state logging work in every mode, including interactive play.
+	if (!RecordPath.empty())
+	{
+		EnsureParentDirectory(RecordPath);
+		if (!FInputRecorder::Get()->Open(RecordPath)) return EAutomationInit::Failed;
+	}
+	if (!StateLogPath.empty())
+	{
+		EnsureParentDirectory(StateLogPath);
+		if (!FStateLog::Get()->Open(StateLogPath)) return EAutomationInit::Failed;
+	}
+
+	if (ScriptPath.empty() && ReplayPath.empty()) return EAutomationInit::NotRequested;
+	if (!ScriptPath.empty() && !ReplayPath.empty()) return EAutomationInit::Failed;
 
 	EnsureParentDirectory(LogPath);
 	if (_wfopen_s(&LogFile, LogPath.c_str(), L"w") != 0)
 	{
 		LogFile = nullptr;
 		OutputDebugStringW((L"[ERROR] cannot open automation log " + LogPath + L"\n").c_str());
+	}
+
+	if (!ReplayPath.empty())
+	{
+		if (!LoadReplayFile(ReplayPath, ReplayFrames))
+		{
+			Log("[ERROR] cannot open replay %s", ToNarrow(ReplayPath).c_str());
+			return EAutomationInit::Failed;
+		}
+		bActive = true;
+		bReplay = true;
+		Log("[INFO] replay %s loaded, %d frames", ToNarrow(ReplayPath).c_str(), (int)ReplayFrames.size());
+		return EAutomationInit::Scripted;
 	}
 
 	if (!LoadScript(ScriptPath))
@@ -88,8 +120,42 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 	return EAutomationInit::Scripted;
 }
 
+DWORD FAutomationDriver::GetNextFrameDt() const
+{
+	if (bReplay && NextReplayFrame < ReplayFrames.size()) return ReplayFrames[NextReplayFrame].Dt;
+	return FixedFrameMs;
+}
+
+void FAutomationDriver::BeginReplayFrame()
+{
+	if (NextReplayFrame >= ReplayFrames.size())
+	{
+		Finish("end of replay");
+		return;
+	}
+	const FReplayFrame& Replay = ReplayFrames[NextReplayFrame++];
+	memset(KeyStates, 0, sizeof(KeyStates));
+	for (int Key : Replay.DownKeys)
+	{
+		if (Key >= 0 && Key < 256) KeyStates[Key] = 0x80;
+	}
+	FrameEvents = Replay.Events;
+	bHasFrameEvents = true;
+	for (const std::vector<std::string>& Action : Replay.Actions)
+	{
+		FCommand Command;
+		Command.Name = Action[0];
+		Command.Args.assign(Action.begin() + 1, Action.end());
+		ExecuteAction(Command);
+	}
+	// The last recorded frame still runs; the game exits right after it, like "quit" in a script.
+	if (NextReplayFrame >= ReplayFrames.size()) Finish("end of replay");
+}
+
 void FAutomationDriver::Shutdown()
 {
+	FInputRecorder::Get()->Close();
+	FStateLog::Get()->Close();
 	if (LogFile != nullptr)
 	{
 		fclose(LogFile);
@@ -142,8 +208,16 @@ bool FAutomationDriver::LoadScript(const std::wstring& Path)
 
 void FAutomationDriver::BeginFrame()
 {
+	bHasFrameEvents = false;
+	FrameEvents.clear();
 	if (!bActive || bFinished) return;
 	Frame++;
+
+	if (bReplay)
+	{
+		BeginReplayFrame();
+		return;
+	}
 
 	// Releases scheduled by "hold"
 	for (size_t i = 0; i < PendingReleases.size();)
@@ -200,20 +274,18 @@ void FAutomationDriver::Execute(const FCommand& Command)
 	else if (Command.Name == "shot")
 	{
 		PendingShots.push_back(Arg(0));
+		// The shot shows this frame as the commands before it left it: the commands after it run
+		// from the next frame on (otherwise "shot" followed by "hold W" captured the unpaused game).
+		WaitFrames = 1;
 	}
 	else if (Command.Name == "state")
 	{
 		LogState(Arg(0));
 	}
-	else if (Command.Name == "teleport")
+	else if (IsAction(Command.Name))
 	{
-		CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-		if (Scene != nullptr && Scene->GetPlayer() != nullptr)
-		{
-			Scene->GetPlayer()->SetPosition((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str()));
-			Scene->GetPlayer()->SetSpeed(0.0f, 0.0f);
-			Log("[INFO] frame %d teleport to (%s,%s)", Frame, Arg(0).c_str(), Arg(1).c_str());
-		}
+		FInputRecorder::Get()->AddAction(Command.Name, Command.Args);
+		ExecuteAction(Command);
 	}
 	else if (Command.Name == "objects")
 	{
@@ -228,6 +300,46 @@ void FAutomationDriver::Execute(const FCommand& Command)
 	{
 		Log("[ERROR] line %d: unknown command '%s'", Command.Line, Command.Name.c_str());
 	}
+}
+
+bool FAutomationDriver::IsAction(const std::string& Name)
+{
+	return Name == "teleport" || Name == "kill" || Name == "setlevel" || Name == "bbox" || Name == "overlay";
+}
+
+// Commands that change the game directly instead of through input. They work in Release builds
+// (unlike the debug keys) and are recorded into replays.
+void FAutomationDriver::ExecuteAction(const FCommand& Command)
+{
+	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
+	CGame* Game = CGame::GetInstance();
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	CMario* Mario = Scene != nullptr ? dynamic_cast<CMario*>(Scene->GetPlayer()) : nullptr;
+
+	if (Command.Name == "bbox" || Command.Name == "overlay")
+	{
+		bool bOn = Arg(0) != "off";
+		if (Command.Name == "bbox")
+		{
+			if ((Game->GetIsDisplayBoundingBox() == 1) != bOn) Game->OnOffDisplayBoundingBox();
+		}
+		else if (FDebugOverlay::Get()->IsVisible() != bOn) FDebugOverlay::Get()->Toggle();
+		return;
+	}
+
+	if (Mario == nullptr)
+	{
+		Log("[ERROR] frame %d: %s needs a player", Frame, Command.Name.c_str());
+		return;
+	}
+	if (Command.Name == "teleport")
+	{
+		Mario->SetPosition((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str()));
+		Mario->SetSpeed(0.0f, 0.0f);
+	}
+	else if (Command.Name == "kill") Mario->SetState(MARIO_STATE_DIE);
+	else if (Command.Name == "setlevel") Mario->SetLevel(atoi(Arg(0).c_str()));
+	Log("[INFO] frame %d %s %s %s", Frame, Command.Name.c_str(), Arg(0).c_str(), Arg(1).c_str());
 }
 
 void FAutomationDriver::AfterRender()
@@ -317,9 +429,9 @@ void FAutomationDriver::LogState(const std::string& Label)
 	float X, Y, Vx, Vy;
 	Mario->GetPosition(X, Y);
 	static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
-	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d paused=%d cam=(%.1f,%.1f)",
+	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d paused=%d enable=%d cam=(%.1f,%.1f)",
 		Frame, Label.c_str(), Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(),
-		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(Game->GetIsPauseGame() == 1), CamX, CamY);
+		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(Game->GetIsPauseGame() == 1), (int)Mario->IsEnable(), CamX, CamY);
 }
 
 void FAutomationDriver::LogObjects(float Radius)

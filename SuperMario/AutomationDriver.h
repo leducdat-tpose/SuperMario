@@ -5,10 +5,18 @@
 #include <string>
 #include <vector>
 
+#include "InputRecorder.h"
+
 /*
 	FAutomationDriver - drives the game from a script instead of the physical keyboard.
 
-	Enabled with the command line:  SuperMario.exe --script <file> [--log <file>]   (CWD = SuperMario/)
+	Enabled with the command line (CWD = SuperMario/):
+		SuperMario.exe --script <file>   run a script (commands below)
+		SuperMario.exe --replay <file>   replay a file written with --record (dt and key events per frame)
+	Options for every mode, including interactive play:
+		--record <file>    write the input of every frame (FInputRecorder)
+		--statelog <file>  write the game state of every frame (FStateLog)
+		--log <file>       automation log (default ../Saved/Automation/automation.log)
 	For the whole run the physical keyboard is ignored: key states come from the script and go
 	through the same KeyState / OnKeyDown / OnKeyUp path as real input. Every frame uses a fixed
 	dt of FixedFrameMs and the virtual FGameClock, so a script gives the same result on every run.
@@ -20,12 +28,16 @@
 		release <KEY>            key goes up
 		hold <KEY> <frames>      key goes down now and up N frames later; does NOT block, the
 		                         following commands run immediately
-		shot <path.png>          save this frame as PNG (backbuffer resolution); the frame is rendered
-		                         after ALL commands of the frame ran, so put "wait 1" before a key
-		                         change that must not show in the shot
+		shot <path.png>          save this frame as PNG (backbuffer resolution); it ends the frame's
+		                         commands, so the commands after it run from the next frame
 		state [label]            write scene / player state to the log
 		objects [radius]         log non-static objects within radius (default 200) of the player
 		teleport <x> <y>         move the player there with zero speed (test setup)
+		kill                     the player dies
+		setlevel <1|2|3>         small / big / tail form
+		bbox <on|off>            bounding boxes
+		overlay <on|off>         debug overlay
+		(these five also work in Release builds and are recorded into replays)
 		quit                     exit the game (also happens after the last command)
 
 	Key events are derived from state changes: a key pressed and released in the same frame produces
@@ -49,6 +61,11 @@ public:
 	static constexpr DWORD FixedFrameMs = 16;
 
 	EAutomationInit InitFromCommandLine();
+	// dt for the coming frame: FixedFrameMs for scripts, the recorded dt for replays.
+	DWORD GetNextFrameDt() const;
+	// Replays carry the key events of each frame in arrival order; scripts do not.
+	bool HasFrameEvents() const { return bHasFrameEvents; }
+	const std::vector<std::pair<int, bool>>& GetFrameEvents() const { return FrameEvents; }
 	// True for the whole scripted run, also after the last command (input stays injected).
 	bool IsActive() const { return bActive; }
 	void Shutdown();
@@ -79,6 +96,9 @@ private:
 	void SaveBackBuffer(const std::string& Path);
 	void CancelPendingRelease(int Key);
 	void Finish(const char* Reason);
+	void BeginReplayFrame();
+	static bool IsAction(const std::string& Name);
+	void ExecuteAction(const FCommand& Command);
 	static int ParseKey(const std::string& Name);
 
 	static FAutomationDriver* Instance;
@@ -93,4 +113,10 @@ private:
 	std::vector<std::pair<int, int>> PendingReleases; // (key, frames left)
 	std::vector<std::string> PendingShots;
 	FILE* LogFile = nullptr;
+
+	bool bReplay = false;
+	std::vector<FReplayFrame> ReplayFrames;
+	size_t NextReplayFrame = 0;
+	bool bHasFrameEvents = false;
+	std::vector<std::pair<int, bool>> FrameEvents;
 };

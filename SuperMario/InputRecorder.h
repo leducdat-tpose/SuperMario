@@ -1,0 +1,58 @@
+#pragma once
+
+#include <windows.h>
+#include <cstdio>
+#include <string>
+#include <utility>
+#include <vector>
+
+/*
+	FInputRecorder - writes the input of every frame to a replay file (--record <file>).
+
+	Works in every mode: interactive play, scripts and replays. One line per frame:
+		<frame> <dt> D:<down DIK codes, comma separated> E:<events in arrival order, +code / -code>
+		[A:<automation actions, ';' separated, arguments joined with '|'>]
+	for example:  42 16 D:205,31 E:+205 A:teleport|120|120
+	Actions are the script commands that change the game directly (teleport, kill, ...), so a replay
+	of a scripted run reproduces them.
+	The file is replayed with --replay <file> (see FAutomationDriver).
+*/
+class FInputRecorder
+{
+public:
+	static FInputRecorder* Get();
+
+	bool Open(const std::wstring& Path);
+	bool IsRecording() const { return File != nullptr; }
+	void Close();
+
+	void BeginFrame(DWORD Dt);
+	void SetKeyStates(const BYTE* States);
+	void AddEvent(int KeyCode, bool bDown);
+	void AddAction(const std::string& Name, const std::vector<std::string>& Args);
+	void EndFrame();
+
+private:
+	FInputRecorder() = default;
+
+	FILE* File = nullptr;
+	int Frame = 0;
+	DWORD FrameDt = 0;
+	std::vector<int> DownKeys;
+	std::vector<std::pair<int, bool>> Events;
+	std::string Actions;
+};
+
+/*
+	One frame read back from a replay file.
+*/
+struct FReplayFrame
+{
+	DWORD Dt = 16;
+	std::vector<int> DownKeys;
+	std::vector<std::pair<int, bool>> Events;	// (key, down) in arrival order
+	std::vector<std::vector<std::string>> Actions;	// name followed by arguments
+};
+
+// Parses a file written by FInputRecorder. Returns false if the file cannot be read.
+bool LoadReplayFile(const std::wstring& Path, std::vector<FReplayFrame>& OutFrames);

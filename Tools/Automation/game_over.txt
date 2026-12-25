@@ -1,0 +1,31 @@
+# Game over: die twice, the game over menu appears, choose Continue, play again.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+kill
+wait 260            # back on the world map, one life left
+hold S 2
+wait 150
+kill
+wait 260            # no lives left: game over menu on the world map
+state game_over
+shot ../Saved/Automation/game_over/01_menu.png
+hold W 2            # Continue (default option)
+wait 30
+state after_continue
+shot ../Saved/Automation/game_over/02_after_continue.png
+hold RIGHT 2        # Continue puts the player back on the first node
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+state level_again
+shot ../Saved/Automation/game_over/03_level_again.png
+quit

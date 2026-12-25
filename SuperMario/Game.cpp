@@ -11,6 +11,7 @@
 #include "ObjectPool.h"
 #include "DataManager.h"
 #include "AutomationDriver.h"
+#include "InputRecorder.h"
 
 CGame* CGame::__instance = NULL;
 
@@ -408,14 +409,28 @@ void CGame::ProcessKeyboard()
 		memcpy(previousStates, keyStates, sizeof(keyStates));
 		memcpy(keyStates, automation->GetKeyStates(), sizeof(keyStates));
 
+		FInputRecorder::Get()->SetKeyStates(keyStates);
 		keyHandler->KeyState((BYTE*)&keyStates);
 
+		if (automation->HasFrameEvents())
+		{
+			// Replay: the recorded events, in their original order.
+			for (const auto& keyEvent : automation->GetFrameEvents())
+			{
+				FInputRecorder::Get()->AddEvent(keyEvent.first, keyEvent.second);
+				if (keyEvent.second) keyHandler->OnKeyDown(keyEvent.first);
+				else keyHandler->OnKeyUp(keyEvent.first);
+			}
+			return;
+		}
+
+		// Script: events derived from state changes.
 		for (int keyCode = 0; keyCode < KEYBOARD_STATE_SIZE; keyCode++)
 		{
 			bool wasDown = (previousStates[keyCode] & 0x80) != 0;
 			bool isDown = (keyStates[keyCode] & 0x80) != 0;
-			if (isDown && !wasDown) keyHandler->OnKeyDown(keyCode);
-			else if (!isDown && wasDown) keyHandler->OnKeyUp(keyCode);
+			if (isDown && !wasDown) { FInputRecorder::Get()->AddEvent(keyCode, true); keyHandler->OnKeyDown(keyCode); }
+			else if (!isDown && wasDown) { FInputRecorder::Get()->AddEvent(keyCode, false); keyHandler->OnKeyUp(keyCode); }
 		}
 		return;
 	}
@@ -441,6 +456,7 @@ void CGame::ProcessKeyboard()
 		}
 	}
 
+	FInputRecorder::Get()->SetKeyStates(keyStates);
 	keyHandler->KeyState((BYTE*)&keyStates);
 
 	// Collect all buffered events
@@ -457,6 +473,7 @@ void CGame::ProcessKeyboard()
 	{
 		int KeyCode = keyEvents[i].dwOfs;
 		int KeyState = keyEvents[i].dwData;
+		FInputRecorder::Get()->AddEvent(KeyCode, (KeyState & 0x80) > 0);
 		if ((KeyState & 0x80) > 0)
 			keyHandler->OnKeyDown(KeyCode);
 		else

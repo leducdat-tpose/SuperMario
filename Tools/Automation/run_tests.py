@@ -1,0 +1,120 @@
+"""Regression tests for SuperMario.
+
+For every script in Tools/Automation/*.txt:
+  1. run it with --record and --statelog,
+  2. replay the recording with --statelog; the two state logs must be identical,
+  3. compare the state log with Tools/Automation/golden/<name>.state and report the first frame
+     that differs.
+
+Usage (from the repository root):
+  python Tools/Automation/run_tests.py                 # run all tests (Debug build)
+  python Tools/Automation/run_tests.py tail_attack     # only some scripts
+  python Tools/Automation/run_tests.py --update        # accept the current results as golden
+  python Tools/Automation/run_tests.py --config Release
+Exit code 0 when everything passes.
+"""
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME_DIR = ROOT / "SuperMario"          # the game loads its assets relative to this folder
+SCRIPTS = ROOT / "Tools" / "Automation"
+GOLDEN = SCRIPTS / "golden"
+OUT = ROOT / "Saved" / "Automation" / "tests"
+
+
+def run_game(exe, args, timeout):
+    result = subprocess.run([str(exe)] + args, cwd=GAME_DIR, timeout=timeout)
+    return result.returncode
+
+
+def first_difference(a_lines, b_lines):
+    """Index of the first differing line, or None when equal."""
+    for i, (a, b) in enumerate(zip(a_lines, b_lines)):
+        if a != b:
+            return i
+    if len(a_lines) != len(b_lines):
+        return min(len(a_lines), len(b_lines))
+    return None
+
+
+def describe(a_lines, b_lines, index, a_name, b_name):
+    a = a_lines[index] if index < len(a_lines) else "<missing>"
+    b = b_lines[index] if index < len(b_lines) else "<missing>"
+    return f"first difference at line {index + 1}\n      {a_name}: {a}\n      {b_name}: {b}"
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("names", nargs="*", help="script names without .txt (default: all)")
+    parser.add_argument("--update", action="store_true", help="write the results as the new golden logs")
+    parser.add_argument("--config", default="Debug", choices=["Debug", "Release"])
+    parser.add_argument("--timeout", type=int, default=180)
+    options = parser.parse_args()
+
+    exe = ROOT / "x64" / options.config / "SuperMario.exe"
+    if not exe.exists():
+        print(f"missing {exe}; build the solution first")
+        return 2
+
+    scripts = sorted(SCRIPTS.glob("*.txt"))
+    if options.names:
+        scripts = [s for s in scripts if s.stem in options.names]
+    OUT.mkdir(parents=True, exist_ok=True)
+    GOLDEN.mkdir(parents=True, exist_ok=True)
+
+    failures = 0
+    for script in scripts:
+        name = script.stem
+        state = OUT / f"{name}.state"
+        replay = OUT / f"{name}.rep"
+        replay_state = OUT / f"{name}.replay.state"
+        problems = []
+
+        code = run_game(exe, ["--script", str(script), "--record", str(replay), "--statelog", str(state),
+                              "--log", str(OUT / f"{name}.log")], options.timeout)
+        if code != 0:
+            problems.append(f"script run exited with {code}")
+        code = run_game(exe, ["--replay", str(replay), "--statelog", str(replay_state),
+                              "--log", str(OUT / f"{name}.replay.log")], options.timeout)
+        if code != 0:
+            problems.append(f"replay run exited with {code}")
+
+        lines = state.read_text().splitlines() if state.exists() else []
+        replay_lines = replay_state.read_text().splitlines() if replay_state.exists() else []
+        log_text = (OUT / f"{name}.log").read_text() if (OUT / f"{name}.log").exists() else ""
+        if "[ERROR]" in log_text:
+            problems.append("script log has errors: " + "; ".join(l for l in log_text.splitlines() if "[ERROR]" in l))
+
+        index = first_difference(lines, replay_lines)
+        if index is not None:
+            problems.append("replay differs from the script run, " + describe(lines, replay_lines, index, "script", "replay"))
+
+        golden = GOLDEN / f"{name}.state"
+        if options.update:
+            shutil.copyfile(state, golden)
+        elif not golden.exists():
+            problems.append(f"no golden log (run with --update to create {golden.relative_to(ROOT)})")
+        else:
+            golden_lines = golden.read_text().splitlines()
+            index = first_difference(golden_lines, lines)
+            if index is not None:
+                problems.append("differs from golden, " + describe(golden_lines, lines, index, "golden", "now"))
+
+        status = "PASS" if not problems else "FAIL"
+        if options.update and not problems:
+            status = "UPDATED"
+        print(f"{status:7} {name} ({len(lines)} frames)")
+        for problem in problems:
+            print("    " + problem)
+        failures += bool(problems)
+
+    print(f"\n{len(scripts) - failures}/{len(scripts)} passed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -10,7 +10,7 @@ hold S 2
 wait 150
 state level_first
 shot ../Saved/Automation/reload/01_level_first.png
-hold 0 2            # debug: die
+kill
 wait 260            # death animation, then back to the world map
 state worldmap_after_death
 shot ../Saved/Automation/reload/02_worldmap_after_death.png
