@@ -74,45 +74,39 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		}
 		mario->SetState(MARIO_STATE_JUMP);
 		break;
-	case DIK_1:
-		mario->SetLevel(MARIO_LEVEL_SMALL);
-		break;
-	case DIK_2:
-		mario->SetLevel(MARIO_LEVEL_BIG);
-		break;
-	case DIK_3:
-		mario->SetLevel(MARIO_LEVEL_RACCOON);
-		break;
-	case DIK_0:
-		mario->SetState(MARIO_STATE_DIE);
-		break;
-	case DIK_R: // reset
-		//Reload();
-		break;
 	case DIK_A:
 		mario->keyRunDown = true;
-		break;
-	case DIK_U:
-		//Tele to secret room SCENE_1
-		mario->SetPosition(2264.0f, 64.0f);
-		break;
-	case DIK_I:
-		CGame::GetInstance()->OnOffDisplayBoundingBox();
-		break;
-	case DIK_O:
-		FDebugOverlay::Get()->Toggle();
-		break;
-	case DIK_P:
-		//CDataManager::getInstance()->SetIsFinishStage(playScene->GetId(), true);
-		CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
 		break;
 	case DIK_W:
 		CGame::GetInstance()->PauseGame();
 		playScene->PauseGame(CGame::GetInstance()->GetIsPauseGame());
 		break;
-	case DIK_T:
-		DebugOut(L"Mario's position X: %f\n", mario->GetPositionX());
+	default:
+		HandleDebugKey(KeyCode, mario);
+		break;
 	}
+}
+
+// Cheats and debug views; compiled into Debug builds only.
+void CSampleKeyHandler::HandleDebugKey(int KeyCode, CMario* mario)
+{
+#ifdef _DEBUG
+	switch (KeyCode)
+	{
+	case DIK_1: mario->SetLevel(MARIO_LEVEL_SMALL); break;
+	case DIK_2: mario->SetLevel(MARIO_LEVEL_BIG); break;
+	case DIK_3: mario->SetLevel(MARIO_LEVEL_RACCOON); break;
+	case DIK_0: mario->SetState(MARIO_STATE_DIE); break;
+	case DIK_U: mario->SetPosition(2264.0f, 64.0f); break;	// secret room of scene 1
+	case DIK_I: CGame::GetInstance()->OnOffDisplayBoundingBox(); break;
+	case DIK_O: FDebugOverlay::Get()->Toggle(); break;
+	case DIK_P: CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO); break;	// skip to world map
+	case DIK_T: DebugOut(L"Mario's position X: %f\n", mario->GetPositionX()); break;
+	}
+#else
+	(void)KeyCode;
+	(void)mario;
+#endif
 }
 
 void CSampleKeyHandler::OnKeyUp(int KeyCode)

@@ -10,4 +10,6 @@ public:
 	virtual void OnKeyDown(int KeyCode);
 	virtual void OnKeyUp(int KeyCode);
 	CSampleKeyHandler(LPSCENE s) :CSceneKeyHandler(s) {};
+private:
+	void HandleDebugKey(int KeyCode, class CMario* mario);
 };
