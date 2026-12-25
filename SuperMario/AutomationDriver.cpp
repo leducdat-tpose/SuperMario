@@ -150,6 +150,7 @@ void FAutomationDriver::BeginReplayFrame()
 		FCommand Command;
 		Command.Name = Action[0];
 		Command.Args.assign(Action.begin() + 1, Action.end());
+		FInputRecorder::Get()->AddAction(Command.Name, Command.Args);	// re-recording keeps them
 		ExecuteAction(Command);
 	}
 	// The last recorded frame still runs; the game exits right after it, like "quit" in a script.

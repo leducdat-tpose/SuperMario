@@ -130,6 +130,11 @@ bool LoadReplayFile(const std::wstring& Path, std::vector<FReplayFrame>& OutFram
 			return false;
 		}
 		Frame.bNoInput = (Down == "D:!");
+		if (Frame.bNoInput && Events != "E:")
+		{
+			OutError = "line " + std::to_string(LineNumber) + " has events on a frame without input";
+			return false;
+		}
 		if (Frame.bNoInput) Down = "D:";
 		if (Actions.rfind("A:", 0) == 0)
 		{
