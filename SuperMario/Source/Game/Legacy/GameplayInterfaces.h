@@ -6,6 +6,10 @@
 	CGameObject::As...() query; a migrated actor's proxy can implement the same roles, so the legacy
 	code keeps working with objects it no longer knows by type.
 
+	Rule: an object has at most ONE of the roles the player dispatches on (IStompable, IPressable,
+	IPickup, IBumpable, IHarmful), otherwise the order of the player's checks would decide which
+	reaction runs. CMario checks this in Debug builds. IDamageable and ITrigger are separate.
+
 	The reaction lives in the object that is hit (the coin knows what picking it up does); the code
 	was moved there from CMario unchanged, side effects in the same order (the effect pool and the
 	regression logs depend on that order).
@@ -70,6 +74,16 @@ class ITrigger
 public:
 	virtual ~ITrigger() = default;
 	virtual void OnPlayerTouch(CMario* Player, CCollisionEvent* Event) = 0;
+};
+
+// A switch the player presses by landing on it (the hidden button). Not an enemy, so it is not an
+// IStompable.
+class IPressable
+{
+public:
+	virtual ~IPressable() = default;
+	virtual void OnPressed(CMario* Player, CCollisionEvent* Event) = 0;		// landed on it
+	virtual void OnTouched(CMario* Player, CCollisionEvent* Event) = 0;		// any other contact
 };
 
 // Something the player collects by touching it: coin, mushroom, leaf, goal card.

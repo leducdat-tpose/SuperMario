@@ -14,15 +14,15 @@
 #define HIDDENBUTTON_BBOX_WIDTH 16
 #define HIDDENBUTTON_BBOX_HEIGHT 16
 
-class CHiddenButton : public CGameObject , public IStompable {
+class CHiddenButton : public CGameObject , public IPressable {
 private:
 	bool isClicked;
 	ULONGLONG unenable_start;
 	LPGAMEOBJECT checkfall;
 public:
-	IStompable* AsStompable() override { return this; }
-	void OnStomped(CMario* Player, CCollisionEvent* Event) override;
-	void OnTouchedFromSide(CMario* Player, CCollisionEvent* Event) override;
+	IPressable* AsPressable() override { return this; }
+	void OnPressed(CMario* Player, CCollisionEvent* Event) override;
+	void OnTouched(CMario* Player, CCollisionEvent* Event) override;
 	CHiddenButton(float x, float y) : CGameObject(x, y) {
 		this->enable = false;
 		this->isClicked = false;

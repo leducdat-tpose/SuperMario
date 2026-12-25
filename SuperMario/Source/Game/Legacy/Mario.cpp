@@ -1,3 +1,4 @@
+#include "Log.h"
 #include "GameplayInterfaces.h"
 #include <cmath>
 #include "Coverage.h"
@@ -139,10 +140,24 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		vx = 0;
 	}
 
+#ifdef _DEBUG
+	// GameplayInterfaces.h rule: one player-facing role per object.
+	{
+		LPGAMEOBJECT obj = e->obj;
+		int roles = (obj->AsStompable() != nullptr) + (obj->AsPressable() != nullptr) + (obj->AsPickup() != nullptr)
+			+ (obj->AsBumpable() != nullptr) + (obj->AsHarmful() != nullptr);
+		if (roles > 1) LOG(LogMario, Error, "object %d has %d player-facing roles; only the first one is used", obj->GetDebugId(), roles);
+	}
+#endif
 	if (IStompable* stompable = e->obj->AsStompable())
 	{
 		if (e->ny < 0) stompable->OnStomped(this, e);
 		else stompable->OnTouchedFromSide(this, e);
+	}
+	else if (IPressable* pressable = e->obj->AsPressable())
+	{
+		if (e->ny < 0) pressable->OnPressed(this, e);
+		else pressable->OnTouched(this, e);
 	}
 	else if (IPickup* pickup = e->obj->AsPickup())
 		pickup->OnPickedUp(this, e);
