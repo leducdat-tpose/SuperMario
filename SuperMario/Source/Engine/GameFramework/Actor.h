@@ -9,10 +9,12 @@
 /*
 	AActor - an object that lives in a UWorld (Unreal style).
 
-	- Spawn with UWorld::SpawnActor<T>(); the world owns the actor. Spawning is deferred: the actor
-	  enters the world (components registered, BeginPlay) at the next step boundary.
-	- Destroy() only marks the actor; the world calls EndPlay and frees it at the end of the step,
-	  so pointers stay valid for the rest of the step. Use FActorHandle for longer references.
+	- Spawn with UWorld::SpawnActor<T>(); the world owns the actor. The actor has a valid handle at
+	  once, but enters the world (components registered, BeginPlay, ticking) at the next step boundary.
+	- Destroy() only marks the actor; the world calls EndPlay and frees it at the next step boundary,
+	  never while a caller may still be using it. Use FActorHandle for references kept across steps.
+	- Overrides of BeginPlay/EndPlay should call the base version (Super); if they forget, the world
+	  still begins/ends the components and logs an error.
 	- The root component holds the actor's location; other scene components can attach to it.
 */
 class AActor : public UObject
@@ -22,6 +24,7 @@ public:
 	~AActor() override;
 
 	UWorld* GetWorld() const override { return World; }
+	bool IsPendingKill() const override { return bPendingKill; }
 
 	// Lifecycle
 	virtual void BeginPlay();
@@ -31,8 +34,9 @@ public:
 	virtual void Render() const {}
 
 	void Destroy();
-	bool IsPendingKill() const { return bPendingKill; }
 	bool HasBegunPlay() const { return bHasBegunPlay; }
+	// True once the actor entered the world (it ticks from then on until destroyed).
+	bool HasEnteredWorld() const { return bRegistered; }
 	FActorHandle GetHandle() const { return Handle; }
 
 	// Location (of the root component)
@@ -40,7 +44,8 @@ public:
 	void SetActorLocation(const FVector2D& Location) { RootComponent->SetWorldLocation(Location); }
 	USceneComponent* GetRootComponent() const { return RootComponent; }
 
-	// Components are owned by the actor. Call from the constructor (or before BeginPlay).
+	// Components are owned by the actor. Usually created in the constructor; created later, they are
+	// registered (and begin play) at once.
 	template <typename T>
 	T* CreateComponent(const std::string& ComponentName)
 	{
@@ -58,9 +63,9 @@ public:
 	template <typename T>
 	T* FindComponent() const
 	{
-		for (const auto& Component : Components)
+		for (size_t i = 0; i < Components.size(); i++)
 		{
-			if (T* Typed = dynamic_cast<T*>(Component.get())) return Typed;
+			if (T* Typed = dynamic_cast<T*>(Components[i].get())) return Typed;
 		}
 		return nullptr;
 	}
@@ -76,6 +81,8 @@ private:
 
 	void RegisterAllComponents();
 	void RegisterComponent(UActorComponent* Component);
+	void BeginPlayComponents();
+	void EndPlayComponents(EEndPlayReason Reason);
 	void DispatchBeginPlay();
 	void DispatchEndPlay(EEndPlayReason Reason);
 	void TickComponents(ETickGroup Group, float DeltaMs);
@@ -88,4 +95,6 @@ private:
 	bool bHasBegunPlay = false;
 	bool bPendingKill = false;
 	bool bEndPlayDispatched = false;
+	bool bBaseBeginPlayCalled = false;
+	bool bBaseEndPlayCalled = false;
 };

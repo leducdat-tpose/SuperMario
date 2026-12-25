@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Object.h"
 #include "EngineTypes.h"
 #include "MathTypes.h"
@@ -33,15 +35,21 @@ private:
 
 	AActor* Owner = nullptr;
 	bool bHasBegunPlay = false;
+	bool bHasEndedPlay = false;
 };
 
 /*
 	USceneComponent - a component with a location relative to its parent (attachment).
 	Without a parent, the relative location is the world location.
+
+	Attachment may cross actors (a held shell follows the player's hand). When a parent goes away,
+	its children are detached and keep their world location, so no child points at a freed parent.
 */
 class USceneComponent : public UActorComponent
 {
 public:
+	~USceneComponent() override;
+
 	FVector2D GetRelativeLocation() const { return RelativeLocation; }
 	void SetRelativeLocation(const FVector2D& Location) { RelativeLocation = Location; }
 
@@ -54,22 +62,17 @@ public:
 		RelativeLocation = Parent != nullptr ? Location - Parent->GetWorldLocation() : Location;
 	}
 
-	// Follow Parent at Offset. Pass nullptr to detach (the world location is kept).
-	void AttachTo(USceneComponent* InParent, const FVector2D& Offset = FVector2D())
-	{
-		if (InParent == nullptr)
-		{
-			RelativeLocation = GetWorldLocation();
-			Parent = nullptr;
-			return;
-		}
-		Parent = InParent;
-		RelativeLocation = Offset;
-	}
+	// Follow InParent at Offset. Pass nullptr to detach (the world location is kept). Returns false
+	// (and changes nothing) when the attachment would create a cycle.
+	bool AttachTo(USceneComponent* InParent, const FVector2D& Offset = FVector2D());
 
 	USceneComponent* GetAttachParent() const { return Parent; }
+	const std::vector<USceneComponent*>& GetAttachChildren() const { return Children; }
 
 private:
+	void Detach();
+
 	FVector2D RelativeLocation;
 	USceneComponent* Parent = nullptr;
+	std::vector<USceneComponent*> Children;
 };

@@ -1,5 +1,6 @@
 #include "Actor.h"
 
+#include "Log.h"
 #include "World.h"
 
 AActor::AActor()
@@ -12,8 +13,22 @@ AActor::~AActor() = default;
 
 void AActor::BeginPlay()
 {
-	for (const auto& Component : Components)
+	bBaseBeginPlayCalled = true;
+	BeginPlayComponents();
+}
+
+void AActor::EndPlay(EEndPlayReason Reason)
+{
+	bBaseEndPlayCalled = true;
+	EndPlayComponents(Reason);
+}
+
+void AActor::BeginPlayComponents()
+{
+	// Index loop: a component's BeginPlay may create another component.
+	for (size_t i = 0; i < Components.size(); i++)
 	{
+		UActorComponent* Component = Components[i].get();
 		if (!Component->bHasBegunPlay)
 		{
 			Component->bHasBegunPlay = true;
@@ -22,11 +37,16 @@ void AActor::BeginPlay()
 	}
 }
 
-void AActor::EndPlay(EEndPlayReason Reason)
+void AActor::EndPlayComponents(EEndPlayReason Reason)
 {
-	for (const auto& Component : Components)
+	for (size_t i = 0; i < Components.size(); i++)
 	{
-		if (Component->bHasBegunPlay) Component->EndPlay(Reason);
+		UActorComponent* Component = Components[i].get();
+		if (Component->bHasBegunPlay && !Component->bHasEndedPlay)
+		{
+			Component->bHasEndedPlay = true;
+			Component->EndPlay(Reason);
+		}
 	}
 }
 
@@ -40,7 +60,9 @@ void AActor::Destroy()
 void AActor::RegisterAllComponents()
 {
 	bRegistered = true;
-	for (const auto& Component : Components) RegisterComponent(Component.get());
+	// Index loop: OnRegister may create another component (it is registered by CreateComponent).
+	size_t Count = Components.size();
+	for (size_t i = 0; i < Count && i < Components.size(); i++) RegisterComponent(Components[i].get());
 }
 
 void AActor::RegisterComponent(UActorComponent* Component)
@@ -58,14 +80,26 @@ void AActor::DispatchBeginPlay()
 {
 	if (bHasBegunPlay) return;
 	bHasBegunPlay = true;
+	bBaseBeginPlayCalled = false;
 	BeginPlay();
+	if (!bBaseBeginPlayCalled)
+	{
+		LOG(LogActor, Error, "%s: BeginPlay override did not call AActor::BeginPlay", GetName().c_str());
+		BeginPlayComponents();
+	}
 }
 
 void AActor::DispatchEndPlay(EEndPlayReason Reason)
 {
 	if (!bHasBegunPlay || bEndPlayDispatched) return;
 	bEndPlayDispatched = true;
+	bBaseEndPlayCalled = false;
 	EndPlay(Reason);
+	if (!bBaseEndPlayCalled)
+	{
+		LOG(LogActor, Error, "%s: EndPlay override did not call AActor::EndPlay", GetName().c_str());
+		EndPlayComponents(Reason);
+	}
 }
 
 void AActor::TickComponents(ETickGroup Group, float DeltaMs)

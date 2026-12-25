@@ -596,8 +596,12 @@ void CPlayScene::Render()
 		RenderMap();
 	}
 	for (int i = 0; i < objects.size(); i++)
+	{
+		if (objects[i] == hud) continue;	// drawn last, over the world actors
 		objects[i]->Render();
+	}
 	if (world) world->Render();
+	if (hud != nullptr) hud->Render();
 }
 
 void CPlayScene::AddObject(LPGAMEOBJECT obj)

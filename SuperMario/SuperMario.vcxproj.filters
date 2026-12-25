@@ -230,6 +230,9 @@
     <ClCompile Include="Source\Engine\GameFramework\Actor.cpp">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Launch\main.cpp">
       <Filter>Source\Engine\Launch</Filter>
     </ClCompile>

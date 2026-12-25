@@ -16,37 +16,37 @@ UWorld::~UWorld()
 
 void UWorld::AddPending(std::unique_ptr<AActor> Actor)
 {
-	PendingSpawns.push_back(std::move(Actor));
+	// The slot (and so the handle) exists from the spawn on; the actor enters the world later.
+	uint32_t Index;
+	if (!FreeSlots.empty())
+	{
+		Index = FreeSlots.back();
+		FreeSlots.pop_back();
+	}
+	else
+	{
+		Index = (uint32_t)Slots.size();
+		Slots.push_back(FSlot());
+	}
+	Actor->Handle = FActorHandle{ Index, Slots[Index].Serial };
+	Slots[Index].Actor = std::move(Actor);
+	PendingSpawns.push_back(Index);
 }
 
 void UWorld::FlushPendingSpawns()
 {
-	// BeginPlay may spawn more actors; they are appended and entered in the same loop.
-	for (size_t i = 0; i < PendingSpawns.size(); i++)
+	// Take the list: BeginPlay may spawn more actors, which go to the next round of FlushPending.
+	std::vector<uint32_t> Entering;
+	Entering.swap(PendingSpawns);
+	for (uint32_t Index : Entering)
 	{
-		std::unique_ptr<AActor> Actor = std::move(PendingSpawns[i]);
-		AActor* Raw = Actor.get();
-
-		uint32_t Index;
-		if (!FreeSlots.empty())
-		{
-			Index = FreeSlots.back();
-			FreeSlots.pop_back();
-		}
-		else
-		{
-			Index = (uint32_t)Slots.size();
-			Slots.push_back(FSlot());
-		}
-		Slots[Index].Actor = std::move(Actor);
-		Raw->Handle = FActorHandle{ Index, Slots[Index].Serial };
+		AActor* Actor = Slots[Index].Actor.get();
+		if (Actor == nullptr) continue;
 		Order.push_back(Index);
-
-		Raw->RegisterAllComponents();
-		// An actor destroyed before it entered the world never begins play.
-		if (!Raw->IsPendingKill()) Raw->DispatchBeginPlay();
+		Actor->RegisterAllComponents();
+		// An actor destroyed before it entered never begins play (it is freed by the destroy flush).
+		if (!Actor->IsPendingKill()) Actor->DispatchBeginPlay();
 	}
-	PendingSpawns.clear();
 }
 
 void UWorld::DestroyActor(AActor* Actor)
@@ -55,35 +55,45 @@ void UWorld::DestroyActor(AActor* Actor)
 	Actor->bPendingKill = true;
 	if (bTornDown) return;	// TearDown frees everything itself
 	PendingDestroys.push_back(Actor);
-	// Outside a step (e.g. from a test or the scene code), destroy right away.
-	if (!bTicking) FlushPendingDestroys();
 }
 
 void UWorld::FlushPendingDestroys()
 {
-	// EndPlay may destroy more actors; they are appended and handled in the same loop.
-	for (size_t i = 0; i < PendingDestroys.size(); i++)
+	// Take the list: EndPlay may destroy more actors, which go to the next round of FlushPending.
+	std::vector<AActor*> Destroying;
+	Destroying.swap(PendingDestroys);
+	for (AActor* Actor : Destroying)
 	{
-		AActor* Actor = PendingDestroys[i];
 		Actor->DispatchEndPlay(EEndPlayReason::Destroyed);
-		TimerManager.ClearAllTimersForOwner(Actor);
-
-		if (!Actor->Handle.IsSet())
-		{
-			// Still waiting to enter the world: drop it from the pending list.
-			auto It = std::find_if(PendingSpawns.begin(), PendingSpawns.end(),
-				[Actor](const std::unique_ptr<AActor>& Pending) { return Pending.get() == Actor; });
-			if (It != PendingSpawns.end()) PendingSpawns.erase(It);
-			continue;
-		}
-
-		uint32_t Index = Actor->Handle.Index;
-		Order.erase(std::remove(Order.begin(), Order.end(), Index), Order.end());
-		Slots[Index].Serial++;	// every handle to this actor stops resolving
-		Slots[Index].Actor.reset();
-		FreeSlots.push_back(Index);
 	}
-	PendingDestroys.clear();
+	for (AActor* Actor : Destroying) FreeActor(Actor);
+}
+
+void UWorld::FreeActor(AActor* Actor)
+{
+	TimerManager.ClearAllTimersForOwner(Actor);
+	for (const auto& Component : Actor->Components) TimerManager.ClearAllTimersForOwner(Component.get());
+
+	uint32_t Index = Actor->Handle.Index;
+	Order.erase(std::remove(Order.begin(), Order.end(), Index), Order.end());
+	PendingSpawns.erase(std::remove(PendingSpawns.begin(), PendingSpawns.end(), Index), PendingSpawns.end());
+	Slots[Index].Serial++;	// every handle to this actor stops resolving
+	Slots[Index].Actor.reset();
+	FreeSlots.push_back(Index);
+}
+
+void UWorld::FlushPending()
+{
+	if (bTornDown) return;
+	// Destroys first (a destroyed pending actor never begins play), then spawns; repeat while
+	// EndPlay / BeginPlay keep producing more.
+	for (int Round = 0; Round < 64 && (!PendingDestroys.empty() || !PendingSpawns.empty()); Round++)
+	{
+		FlushPendingDestroys();
+		FlushPendingSpawns();
+	}
+	if (!PendingDestroys.empty() || !PendingSpawns.empty())
+		LOG(LogWorld, Error, "FlushPending: actors keep spawning/destroying each other; continuing next step");
 }
 
 AActor* UWorld::Resolve(const FActorHandle& Handle) const
@@ -96,8 +106,8 @@ AActor* UWorld::Resolve(const FActorHandle& Handle) const
 
 void UWorld::TickGroup(ETickGroup Group, float DeltaMs)
 {
-	// Spawns are deferred, but actors may be marked pending kill while we iterate; use a copy of
-	// the indices so the loop never depends on Order staying unchanged.
+	// Spawns and destroys are deferred, so Order does not change during the loop; a copy keeps it
+	// that way even if that rule is ever relaxed.
 	std::vector<uint32_t> Snapshot = Order;
 	for (uint32_t Index : Snapshot)
 	{
@@ -111,17 +121,14 @@ void UWorld::TickGroup(ETickGroup Group, float DeltaMs)
 void UWorld::Tick(float DeltaMs)
 {
 	if (bTornDown) return;
-	FlushPendingSpawns();
+	FlushPending();
 
-	bTicking = true;
 	TimerManager.Tick(DeltaMs);
 	TickGroup(ETickGroup::PrePhysics, DeltaMs);
 	TickGroup(ETickGroup::DuringPhysics, DeltaMs);
 	TickGroup(ETickGroup::PostPhysics, DeltaMs);
-	bTicking = false;
 
-	FlushPendingDestroys();
-	FlushPendingSpawns();
+	FlushPending();
 }
 
 void UWorld::Render() const
@@ -145,10 +152,10 @@ void UWorld::TearDown()
 		if (Actor != nullptr) Actor->DispatchEndPlay(EEndPlayReason::WorldTornDown);
 	}
 	Order.clear();
-	Slots.clear();
-	FreeSlots.clear();
 	PendingSpawns.clear();
 	PendingDestroys.clear();
+	Slots.clear();
+	FreeSlots.clear();
 }
 
 size_t UWorld::GetActorCount() const

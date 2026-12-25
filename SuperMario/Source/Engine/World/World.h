@@ -11,11 +11,13 @@
 	UWorld - owns the actors of one scene, their timers and the order they tick and draw in.
 
 	One step (Tick):
-		1. actors spawned since the last step enter the world: components registered, BeginPlay
+		1. boundary: destroyed actors get EndPlay and are freed; spawned actors enter the world
+		   (components registered, BeginPlay) - repeated until nothing is pending
 		2. timers advance and fire
 		3. actors and their components tick by group: PrePhysics, DuringPhysics, PostPhysics
-		4. actors destroyed during the step get EndPlay and are freed; actors spawned during the step
-		   enter the world (they tick from the next step)
+		4. boundary again (actors spawned or destroyed during the step)
+	Spawning and destroying are never immediate: a pointer stays valid until the next boundary, so
+	callers (including the legacy scene code, which runs before the world tick) can keep using it.
 	Render draws actors sorted by (RenderLayer, spawn order).
 
 	During the move from the legacy scene code, CPlayScene keeps its own object list and owns a
@@ -29,8 +31,8 @@ public:
 
 	UWorld* GetWorld() const override { return const_cast<UWorld*>(this); }
 
-	// Spawn an actor. It is owned by the world and enters it at the next step boundary (BeginPlay
-	// runs then), so spawning while the world ticks is safe.
+	// Spawn an actor. It is owned by the world and has a valid handle at once; it enters the world
+	// (BeginPlay runs) at the next step boundary, so spawning from anywhere is safe.
 	template <typename T>
 	T* SpawnActor(const FVector2D& Location = FVector2D())
 	{
@@ -44,10 +46,11 @@ public:
 		return Raw;
 	}
 
-	// Marks the actor; EndPlay and freeing happen at the end of the current step.
+	// Marks the actor; EndPlay and freeing happen at the next step boundary.
 	void DestroyActor(AActor* Actor);
 
-	// nullptr once the actor was destroyed (or the handle was never set).
+	// nullptr once the actor was destroyed (or the handle was never set). Resolves actors that were
+	// spawned but have not entered the world yet.
 	AActor* Resolve(const FActorHandle& Handle) const;
 	template <typename T>
 	T* ResolveAs(const FActorHandle& Handle) const { return dynamic_cast<T*>(Resolve(Handle)); }
@@ -55,18 +58,24 @@ public:
 	void Tick(float DeltaMs);
 	void Render() const;
 
+	// Runs a step boundary without ticking: pending destroys and spawns take effect. For tests and
+	// for code that needs spawned actors to have begun play before the next step.
+	void FlushPending();
+
 	// Ends play for every actor and frees them (scene unload).
 	void TearDown();
 
 	FTimerManager& GetTimerManager() { return TimerManager; }
-	float GetTimeMs() const { return TimerManager.GetTimeMs(); }
+	double GetTimeMs() const { return TimerManager.GetTimeMs(); }
 
-	// Actors in the world (spawned ones not yet entered are not included), in spawn order.
+	// Actors that entered the world and are not pending kill, in spawn order.
 	size_t GetActorCount() const;
 	template <typename Fn>
 	void ForEachActor(Fn&& Function) const
 	{
-		for (uint32_t Index : Order)
+		// Copy: the callback may destroy actors (deferred) or spawn new ones (deferred).
+		std::vector<uint32_t> Snapshot = Order;
+		for (uint32_t Index : Snapshot)
 		{
 			const FSlot& Slot = Slots[Index];
 			if (Slot.Actor && !Slot.Actor->IsPendingKill()) Function(Slot.Actor.get());
@@ -83,14 +92,14 @@ private:
 	void AddPending(std::unique_ptr<AActor> Actor);
 	void FlushPendingSpawns();
 	void FlushPendingDestroys();
+	void FreeActor(AActor* Actor);
 	void TickGroup(ETickGroup Group, float DeltaMs);
 
 	std::vector<FSlot> Slots;
 	std::vector<uint32_t> FreeSlots;
-	std::vector<uint32_t> Order;	// slot indices in spawn order
-	std::vector<std::unique_ptr<AActor>> PendingSpawns;
+	std::vector<uint32_t> Order;	// slot indices of actors in the world, in spawn order
+	std::vector<uint32_t> PendingSpawns;	// slot indices waiting to enter the world
 	std::vector<AActor*> PendingDestroys;
 	FTimerManager TimerManager;
-	bool bTicking = false;
 	bool bTornDown = false;
 };

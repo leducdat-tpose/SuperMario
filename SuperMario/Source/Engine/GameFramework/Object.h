@@ -25,6 +25,10 @@ public:
 	UObject* GetOuter() const { return Outer; }
 	virtual UWorld* GetWorld() const { return Outer != nullptr ? Outer->GetWorld() : nullptr; }
 
+	// True once the object is going away (an actor after Destroy(), a component of such an actor).
+	// Callbacks owned by such an object (timers) are not run any more.
+	virtual bool IsPendingKill() const { return Outer != nullptr && Outer->IsPendingKill(); }
+
 protected:
 	friend class UWorld;
 	friend class AActor;

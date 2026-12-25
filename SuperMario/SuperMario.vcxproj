@@ -145,6 +145,7 @@
     <ClCompile Include="Source\Engine\Core\Log.cpp" />
     <ClCompile Include="Source\Engine\Engine\GameEngine.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\Actor.cpp" />
+    <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp" />
     <ClCompile Include="Source\Engine\Launch\main.cpp" />
     <ClCompile Include="Source\Engine\Tests\EngineTests.cpp" />
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />

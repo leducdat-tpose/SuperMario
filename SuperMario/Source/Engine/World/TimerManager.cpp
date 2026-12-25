@@ -2,7 +2,9 @@
 
 #include <algorithm>
 
-void FTimerManager::SetTimer(FTimerHandle& Handle, FCallback Callback, float DelayMs, bool bLoop, const void* Owner)
+#include "Object.h"
+
+void FTimerManager::SetTimer(FTimerHandle& Handle, FCallback Callback, float DelayMs, bool bLoop, const UObject* Owner)
 {
 	ClearTimer(Handle);
 	Handle.Id = ++LastId;
@@ -17,7 +19,7 @@ void FTimerManager::ClearTimer(FTimerHandle& Handle)
 	Handle.Invalidate();
 }
 
-void FTimerManager::ClearAllTimersForOwner(const void* Owner)
+void FTimerManager::ClearAllTimersForOwner(const UObject* Owner)
 {
 	if (Owner == nullptr) return;
 	Timers.erase(std::remove_if(Timers.begin(), Timers.end(), [Owner](const FTimer& Timer) { return Timer.Owner == Owner; }), Timers.end());
@@ -40,7 +42,7 @@ bool FTimerManager::IsTimerActive(const FTimerHandle& Handle) const
 float FTimerManager::GetTimerRemaining(const FTimerHandle& Handle) const
 {
 	const FTimer* Timer = Handle.IsValid() ? Find(Handle.Id) : nullptr;
-	return Timer != nullptr ? Timer->FireTimeMs - TimeMs : -1.0f;
+	return Timer != nullptr ? (float)(Timer->FireTimeMs - TimeMs) : -1.0f;
 }
 
 void FTimerManager::Tick(float DeltaMs)
@@ -59,8 +61,10 @@ void FTimerManager::Tick(float DeltaMs)
 	{
 		auto It = std::find_if(Timers.begin(), Timers.end(), [Id](const FTimer& Timer) { return Timer.Id == Id; });
 		if (It == Timers.end()) continue;	// cleared by an earlier callback
+		// The owner was destroyed earlier in this pass (or step): never call into it.
+		if (It->Owner != nullptr && It->Owner->IsPendingKill()) continue;
 		FCallback Callback = It->Callback;
-		if (It->bLoop) It->FireTimeMs += It->IntervalMs > 0.0f ? It->IntervalMs : DeltaMs;
+		if (It->bLoop) It->FireTimeMs += It->IntervalMs > 0.0 ? It->IntervalMs : DeltaMs;
 		else Timers.erase(It);
 		Callback();
 	}

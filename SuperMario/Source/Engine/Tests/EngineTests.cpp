@@ -123,6 +123,7 @@ namespace
 		int Ticks = 0;
 		bool bSpawnChildOnFirstTick = false;
 		FActorHandle Child;
+		bool ChildResolvedAtSpawn = false;
 
 		void BeginPlay() override { AActor::BeginPlay(); GEvents.push_back("begin " + GetName()); }
 		void EndPlay(EEndPlayReason Reason) override { GEvents.push_back("end " + GetName()); AActor::EndPlay(Reason); }
@@ -134,7 +135,8 @@ namespace
 			{
 				ATestActor* Spawned = GetWorld()->SpawnActor<ATestActor>(GetActorLocation() + FVector2D(16, 0));
 				Spawned->SetName(GetName() + ".child");
-				Child = Spawned->GetHandle();	// not set yet: the child has not entered the world
+				Child = Spawned->GetHandle();	// valid at once, before the child enters the world
+				ChildResolvedAtSpawn = GetWorld()->Resolve(Child) == Spawned;
 			}
 		}
 	};
@@ -163,7 +165,7 @@ namespace
 		World.Tick(16.0f);	// parent enters and ticks, spawns child (enters at end of step)
 		CHECK(Parent->HasBegunPlay() && Parent->Ticks == 1);
 		CHECK(World.GetActorCount() == 2);
-		CHECK(!Parent->Child.IsSet());	// handle was taken before the child entered
+		CHECK(Parent->ChildResolvedAtSpawn);	// handle taken before the child entered still resolves
 
 		ATestActor* Child = nullptr;
 		World.ForEachActor([&](AActor* Actor) { if (Actor != Parent) Child = static_cast<ATestActor*>(Actor); });
@@ -176,10 +178,12 @@ namespace
 		World.Tick(16.0f);
 		CHECK(Child->Ticks == 1 && Parent->Ticks == 2);
 
-		// Destroy during a step is deferred to the end of the step.
+		// Destroy is deferred to the next step boundary; pending kill already stops resolving.
 		Child->Destroy();
-		CHECK(World.Resolve(ChildHandle) == nullptr);	// pending kill already stops resolving
+		CHECK(World.Resolve(ChildHandle) == nullptr);
 		CHECK(World.GetActorCount() == 1);
+		CHECK(Child->Ticks == 1);	// the pointer is still valid until the boundary
+		World.FlushPending();
 
 		// The freed slot is reused with a new serial: the old handle stays dead.
 		ATestActor* Reused = World.SpawnActor<ATestActor>();
@@ -205,13 +209,173 @@ namespace
 		CHECK(GEvents.back() == "end reused");
 	}
 
+	// ---------------------------------------------------------------- review #9 cases
+
+	class ASelfDestroying : public AActor
+	{
+	public:
+		void BeginPlay() override { AActor::BeginPlay(); GEvents.push_back("begin self"); Destroy(); }
+		void EndPlay(EEndPlayReason Reason) override { GEvents.push_back("end self"); AActor::EndPlay(Reason); }
+	};
+
+	class ADestroysOther : public AActor
+	{
+	public:
+		AActor* Other = nullptr;
+		void BeginPlay() override { AActor::BeginPlay(); if (Other) Other->Destroy(); }
+	};
+
+	class URecordingComponent : public USceneComponent
+	{
+	public:
+		bool bBegan = false;
+		bool* EndedFlag = nullptr;	// owned by the test: the component is freed with its actor
+		void BeginPlay() override { bBegan = true; }
+		void EndPlay(EEndPlayReason) override { if (EndedFlag) *EndedFlag = true; }
+	};
+
+	class USpawnsComponentOnRegister : public UActorComponent
+	{
+	public:
+		int Registers = 0;
+		void OnRegister() override
+		{
+			Registers++;
+			if (Registers == 1) GetOwner()->CreateComponent<URecordingComponent>("Late");
+		}
+	};
+
+	class AForgetsSuper : public AActor
+	{
+	public:
+		URecordingComponent* Recorder = nullptr;
+		AForgetsSuper() { Recorder = CreateComponent<URecordingComponent>("Recorder"); }
+		void BeginPlay() override {}	// does not call AActor::BeginPlay
+		void EndPlay(EEndPlayReason) override {}	// does not call AActor::EndPlay
+	};
+
+	void TestDeferredDestroyCases()
+	{
+		GEvents.clear();
+		UWorld World;
+
+		// Destroy() inside BeginPlay: the actor finishes BeginPlay, then ends and is freed.
+		ASelfDestroying* Self = World.SpawnActor<ASelfDestroying>();
+		FActorHandle SelfHandle = Self->GetHandle();
+		World.Tick(16.0f);
+		CHECK(World.Resolve(SelfHandle) == nullptr);
+		CHECK((GEvents == std::vector<std::string>{ "begin self", "end self" }));
+
+		// A pending actor destroyed by another one's BeginPlay never begins play.
+		ADestroysOther* Destroyer = World.SpawnActor<ADestroysOther>();
+		ATestActor* Victim = World.SpawnActor<ATestActor>();
+		Victim->SetName("victim");
+		Destroyer->Other = Victim;
+		GEvents.clear();
+		World.Tick(16.0f);
+		CHECK(GEvents.empty());
+		CHECK(World.GetActorCount() == 1);
+
+		// Destroy() inside ForEachActor: every actor is still visited, nothing is freed mid-loop.
+		for (int i = 0; i < 3; i++) World.SpawnActor<ATestActor>()->SetName("many");
+		World.FlushPending();
+		int Visited = 0;
+		World.ForEachActor([&](AActor* Actor) { Visited++; Actor->Destroy(); });
+		CHECK(Visited == 4);
+		World.FlushPending();
+		CHECK(World.GetActorCount() == 0);
+	}
+
+	void TestComponentLifecycle()
+	{
+		UWorld World;
+		AForgetsSuper* Forgetful = World.SpawnActor<AForgetsSuper>();
+		World.Tick(16.0f);
+		CHECK(Forgetful->Recorder->HasBegunPlay() && Forgetful->Recorder->bBegan);	// begun anyway (error logged)
+		bool bRecorderEnded = false;
+		Forgetful->Recorder->EndedFlag = &bRecorderEnded;
+		Forgetful->Destroy();
+		World.FlushPending();	// ended anyway (error logged), then freed
+		CHECK(bRecorderEnded);
+		CHECK(World.GetActorCount() == 0);
+
+		// A component created in another component's OnRegister is registered and begins play once.
+		struct AOnRegister : public AActor { USpawnsComponentOnRegister* Spawner = nullptr;
+			AOnRegister() { Spawner = CreateComponent<USpawnsComponentOnRegister>("Spawner"); } };
+		AOnRegister* WithLate = World.SpawnActor<AOnRegister>();
+		World.FlushPending();
+		URecordingComponent* Late = WithLate->FindComponent<URecordingComponent>();
+		CHECK(Late != nullptr && Late->bBegan);
+		CHECK(WithLate->Spawner->Registers == 1);
+	}
+
+	class ATimerKiller : public AActor
+	{
+	public:
+		AActor* Target = nullptr;
+		FTimerHandle Handle;
+		void BeginPlay() override
+		{
+			AActor::BeginPlay();
+			GetWorld()->GetTimerManager().SetTimer(Handle, [this]() { if (Target) Target->Destroy(); }, 16.0f, false, this);
+		}
+	};
+
+	class ATimerVictim : public AActor
+	{
+	public:
+		int* Fired = nullptr;
+		FTimerHandle Handle, ComponentHandle;
+		void BeginPlay() override
+		{
+			AActor::BeginPlay();
+			GetWorld()->GetTimerManager().SetTimer(Handle, [this]() { (*Fired)++; }, 16.0f, false, this);
+			// Owned by a component: cleared with the actor too.
+			GetWorld()->GetTimerManager().SetTimer(ComponentHandle, [this]() { (*Fired) += 100; }, 48.0f, false, GetRootComponent());
+		}
+	};
+
+	void TestTimerOwners()
+	{
+		UWorld World;
+		int Fired = 0;
+		ATimerKiller* Killer = World.SpawnActor<ATimerKiller>();
+		ATimerVictim* Victim = World.SpawnActor<ATimerVictim>();
+		Victim->Fired = &Fired;
+		Killer->Target = Victim;
+		World.FlushPending();	// both begin; the killer's timer was set first
+		World.Tick(16.0f);	// killer fires first and destroys the victim; the victim's timer is skipped
+		CHECK(Fired == 0);
+		World.Tick(64.0f);	// the component-owned timer was cleared with the actor
+		CHECK(Fired == 0);
+	}
+
+	void TestCrossActorAttachment()
+	{
+		UWorld World;
+		AFollower* Hand = World.SpawnActor<AFollower>(FVector2D(100, 100));
+		AFollower* Held = World.SpawnActor<AFollower>(FVector2D(0, 0));
+		World.FlushPending();
+		CHECK(Held->GetRootComponent()->AttachTo(Hand->Probe, FVector2D(0, -4)));
+		CHECK(Held->GetActorLocation() == FVector2D(113, 96));
+
+		// No cycles: the hand's root cannot attach below the held actor.
+		CHECK(!Hand->GetRootComponent()->AttachTo(Held->Probe));
+
+		// The parent's actor goes away: the child is detached and keeps its world location.
+		Hand->Destroy();
+		World.FlushPending();
+		CHECK(Held->GetRootComponent()->GetAttachParent() == nullptr);
+		CHECK(Held->GetActorLocation() == FVector2D(113, 96));
+	}
+
 	void TestDestroyBeforeEntering()
 	{
 		GEvents.clear();
 		UWorld World;
 		ATestActor* Actor = World.SpawnActor<ATestActor>();
 		Actor->SetName("never");
-		Actor->Destroy();	// outside a step: removed at once, never begins play
+		Actor->Destroy();	// destroyed before entering: freed at the boundary, never begins play
 		World.Tick(16.0f);
 		CHECK(World.GetActorCount() == 0);
 		CHECK(GEvents.empty());
@@ -258,6 +422,10 @@ int RunEngineTests(FILE* Out)
 	TestTimers();
 	TestWorldLifecycle();
 	TestDestroyBeforeEntering();
+	TestDeferredDestroyCases();
+	TestComponentLifecycle();
+	TestTimerOwners();
+	TestCrossActorAttachment();
 	TestAttachment();
 	TestWorldTimers();
 
