@@ -1,0 +1,27 @@
+# Shell into gold bricks: stomp the koopa near x=2200 into its shell, kick it to the left so it
+# slides under the big block into the gold bricks at 2112,400 and breaks them.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 2264 60    # wait on the pipe top: objects only update within 300 px of the player
+wait 65             # the koopa paces 2175..2221; it is near 2210 when the player lands
+teleport 2210 340   # above it: stomp it into its shell
+wait 30
+objects 60
+state shell
+teleport 2232 390   # right of the resting shell, on the ground
+wait 10
+press LEFT          # walk into it: side kick to the left
+wait 20
+release LEFT
+wait 60
+objects 200
+state after_slide
+expect_coverage Mario.Koopas.StompToShell Mario.Koopas.SideKick Koopas.Brick
+quit

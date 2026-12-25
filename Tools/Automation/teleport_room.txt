@@ -1,0 +1,23 @@
+# Secret room: big Mario sits on the pipe at 2264,112 and is teleported to the room below.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+setlevel 2
+wait 90
+teleport 2264 60    # above the pipe top
+wait 30
+state on_pipe
+press DOWN          # sit: the pipe teleports a sitting player
+wait 10
+release DOWN
+wait 20
+state in_room
+shot ../Saved/Automation/teleport_room/01_room.png
+expect_coverage Mario.Teleport
+quit
