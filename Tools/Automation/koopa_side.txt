@@ -1,0 +1,41 @@
+# Koopa shell from the side: stomp the first koopa into its shell, walk into the resting shell with
+# the run key held (pick it up), release the key (kick it); then stomp the koopa near x=1440 and
+# walk into its resting shell without the run key (side kick).
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 578 320    # above the first koopa: stomp it into its shell
+wait 30
+objects 60
+state shell
+teleport 552 360    # on the platform, left of the resting shell
+wait 10
+press A             # run key held: walking into the shell picks it up
+press RIGHT
+wait 20
+objects 60
+state holding
+release RIGHT
+release A           # releasing the run key kicks the held shell
+wait 20
+objects 120
+state released
+teleport 1440 300   # above the koopa walking near 1440,384: stomp it
+wait 41
+objects 60
+state second_shell
+teleport 1418 390   # left of the resting shell, on the ground
+wait 10
+press RIGHT         # no run key: walking into the shell kicks it
+wait 20
+release RIGHT
+objects 200
+state side_kicked
+expect_coverage Mario.Koopas.StompToShell Mario.Koopas.Hold Mario.Koopas.SideKick
+quit
