@@ -5,15 +5,18 @@
 #include "Mario.h"
 #include "DataManager.h"
 
+#include <typeinfo>
+
 FStateLog* FStateLog::Get()
 {
 	static FStateLog Instance;
 	return &Instance;
 }
 
-bool FStateLog::Open(const std::wstring& Path)
+bool FStateLog::Open(const std::wstring& Path, bool bFull)
 {
 	Close();
+	bFullDump = bFull;
 	if (_wfopen_s(&File, Path.c_str(), L"w") != 0)
 	{
 		File = nullptr;
@@ -76,6 +79,26 @@ void FStateLog::WriteFrame()
 			Scene != nullptr ? (int)Scene->GetObjectCount() : 0, Life, Coin, Point);
 	}
 
-	PreviousHash = Fnv1a(Line, PreviousHash);
-	fprintf(File, "%s h=%08x\n", Line, PreviousHash);
+	// Every object of the scene (type, position, state, enable) in one hash, so changes to enemies
+	// and items are caught too, not only the player.
+	unsigned int WorldHash = 2166136261u;
+	if (Scene != nullptr)
+	{
+		char Item[160];
+		for (LPGAMEOBJECT Obj : Scene->GetObjects())
+		{
+			float X, Y, Vx, Vy;
+			Obj->GetPosition(X, Y);
+			Obj->GetSpeed(Vx, Vy);
+			sprintf_s(Item, "%s %.3f %.3f %.4f %.4f %d %d %d;", typeid(*Obj).name(), X, Y, Vx, Vy,
+				Obj->GetState(), (int)Obj->IsEnable(), (int)Obj->IsDeleted());
+			WorldHash = Fnv1a(Item, WorldHash);
+			if (bFullDump) fprintf(File, "  o %s\n", Item);
+		}
+	}
+
+	char Full[600];
+	sprintf_s(Full, "%s w=%08x", Line, WorldHash);
+	PreviousHash = Fnv1a(Full, PreviousHash);
+	fprintf(File, "%s h=%08x\n", Full, PreviousHash);
 }

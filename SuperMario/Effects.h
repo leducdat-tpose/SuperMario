@@ -54,7 +54,9 @@ public:
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	int IsBlocking() { return 0; };
 	void DisplayPoint(int point);
-	void GetBoundingBox(float& l, float& t, float& r, float& b){}
+	// No collision box: never collides (the empty box used to leave garbage values).
+	void GetBoundingBox(float& l, float& t, float& r, float& b) { l = r = x; t = b = y; }
+	bool IsCollisionEnabled() override { return false; }
 	void reset();
 	void SetValue(float x, float y, int type, int point, float ax = 0.0f, float ay = -EFFECT_GRAVITY);
 };

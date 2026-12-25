@@ -61,6 +61,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 	if (Argv == nullptr) return EAutomationInit::NotRequested;
 
 	std::wstring ScriptPath, ReplayPath, RecordPath, StateLogPath;
+	bool bFullStateLog = false;
 	std::wstring LogPath = L"../Saved/Automation/automation.log";
 	for (int i = 1; i < Argc; i++)
 	{
@@ -69,6 +70,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--replay" && i + 1 < Argc) ReplayPath = Argv[++i];
 		else if (Arg == L"--record" && i + 1 < Argc) RecordPath = Argv[++i];
 		else if (Arg == L"--statelog" && i + 1 < Argc) StateLogPath = Argv[++i];
+		else if (Arg == L"--statelog-full" && i + 1 < Argc) { StateLogPath = Argv[++i]; bFullStateLog = true; }
 		else if (Arg == L"--log" && i + 1 < Argc) LogPath = Argv[++i];
 	}
 	LocalFree(Argv);
@@ -82,7 +84,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 	if (!StateLogPath.empty())
 	{
 		EnsureParentDirectory(StateLogPath);
-		if (!FStateLog::Get()->Open(StateLogPath)) return EAutomationInit::Failed;
+		if (!FStateLog::Get()->Open(StateLogPath, bFullStateLog)) return EAutomationInit::Failed;
 	}
 
 	if (ScriptPath.empty() && ReplayPath.empty()) return EAutomationInit::NotRequested;
@@ -97,9 +99,10 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 
 	if (!ReplayPath.empty())
 	{
-		if (!LoadReplayFile(ReplayPath, ReplayFrames))
+		std::string Error;
+		if (!LoadReplayFile(ReplayPath, ReplayFrames, Error))
 		{
-			Log("[ERROR] cannot open replay %s", ToNarrow(ReplayPath).c_str());
+			Log("[ERROR] replay %s: %s", ToNarrow(ReplayPath).c_str(), Error.c_str());
 			return EAutomationInit::Failed;
 		}
 		bActive = true;
@@ -141,6 +144,7 @@ void FAutomationDriver::BeginReplayFrame()
 	}
 	FrameEvents = Replay.Events;
 	bHasFrameEvents = true;
+	bNoInputFrame = Replay.bNoInput;
 	for (const std::vector<std::string>& Action : Replay.Actions)
 	{
 		FCommand Command;
@@ -209,6 +213,7 @@ bool FAutomationDriver::LoadScript(const std::wstring& Path)
 void FAutomationDriver::BeginFrame()
 {
 	bHasFrameEvents = false;
+	bNoInputFrame = false;
 	FrameEvents.clear();
 	if (!bActive || bFinished) return;
 	Frame++;

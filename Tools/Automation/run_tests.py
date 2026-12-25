@@ -10,7 +10,8 @@ Usage (from the repository root):
   python Tools/Automation/run_tests.py                 # run all tests (Debug build)
   python Tools/Automation/run_tests.py tail_attack     # only some scripts
   python Tools/Automation/run_tests.py --update        # accept the current results as golden
-  python Tools/Automation/run_tests.py --config Release
+  python Tools/Automation/run_tests.py --config Release --twice   # also run each script twice
+  python Tools/Automation/run_tests.py --verbose       # dump every object at the first difference
 Exit code 0 when everything passes.
 """
 import argparse
@@ -29,6 +30,13 @@ OUT = ROOT / "Saved" / "Automation" / "tests"
 def run_game(exe, args, timeout):
     result = subprocess.run([str(exe)] + args, cwd=GAME_DIR, timeout=timeout)
     return result.returncode
+
+
+def frame_lines(path):
+    """Frame lines of a state log (object lines of a full log are ignored for comparisons)."""
+    if not path.exists():
+        return []
+    return [line for line in path.read_text().splitlines() if not line.startswith("  o ")]
 
 
 def first_difference(a_lines, b_lines):
@@ -53,6 +61,10 @@ def main():
     parser.add_argument("--update", action="store_true", help="write the results as the new golden logs")
     parser.add_argument("--config", default="Debug", choices=["Debug", "Release"])
     parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--twice", action="store_true",
+                        help="run each script a second time; the logs must match (catches uninitialised state)")
+    parser.add_argument("--verbose", action="store_true",
+                        help="write full per-object state logs and show the objects that differ")
     options = parser.parse_args()
 
     exe = ROOT / "x64" / options.config / "SuperMario.exe"
@@ -74,17 +86,18 @@ def main():
         replay_state = OUT / f"{name}.replay.state"
         problems = []
 
-        code = run_game(exe, ["--script", str(script), "--record", str(replay), "--statelog", str(state),
+        state_flag = "--statelog-full" if options.verbose else "--statelog"
+        code = run_game(exe, ["--script", str(script), "--record", str(replay), state_flag, str(state),
                               "--log", str(OUT / f"{name}.log")], options.timeout)
         if code != 0:
             problems.append(f"script run exited with {code}")
-        code = run_game(exe, ["--replay", str(replay), "--statelog", str(replay_state),
+        code = run_game(exe, ["--replay", str(replay), state_flag, str(replay_state),
                               "--log", str(OUT / f"{name}.replay.log")], options.timeout)
         if code != 0:
             problems.append(f"replay run exited with {code}")
 
-        lines = state.read_text().splitlines() if state.exists() else []
-        replay_lines = replay_state.read_text().splitlines() if replay_state.exists() else []
+        lines = frame_lines(state)
+        replay_lines = frame_lines(replay_state)
         log_text = (OUT / f"{name}.log").read_text() if (OUT / f"{name}.log").exists() else ""
         if "[ERROR]" in log_text:
             problems.append("script log has errors: " + "; ".join(l for l in log_text.splitlines() if "[ERROR]" in l))
@@ -93,13 +106,25 @@ def main():
         if index is not None:
             problems.append("replay differs from the script run, " + describe(lines, replay_lines, index, "script", "replay"))
 
+        if options.twice:
+            second = OUT / f"{name}.second.state"
+            run_game(exe, ["--script", str(script), state_flag, str(second),
+                           "--log", str(OUT / f"{name}.second.log")], options.timeout)
+            second_lines = frame_lines(second)
+            index = first_difference(lines, second_lines)
+            if index is not None:
+                problems.append("second run differs, " + describe(lines, second_lines, index, "first", "second"))
+
+        if options.verbose and problems:
+            problems.append("per-object logs: " + str(state.relative_to(ROOT)))
+
         golden = GOLDEN / f"{name}.state"
         if options.update:
-            shutil.copyfile(state, golden)
+            golden.write_text("\n".join(lines) + "\n")
         elif not golden.exists():
             problems.append(f"no golden log (run with --update to create {golden.relative_to(ROOT)})")
         else:
-            golden_lines = golden.read_text().splitlines()
+            golden_lines = frame_lines(golden)
             index = first_difference(golden_lines, lines)
             if index is not None:
                 problems.append("differs from golden, " + describe(golden_lines, lines, index, "golden", "now"))

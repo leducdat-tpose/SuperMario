@@ -405,6 +405,12 @@ void CGame::ProcessKeyboard()
 	FAutomationDriver* automation = FAutomationDriver::Get();
 	if (automation->IsActive())
 	{
+		// Replay of a frame whose keyboard could not be read: process no input, like the original.
+		if (automation->IsNoInputFrame())
+		{
+			FInputRecorder::Get()->MarkNoInput();
+			return;
+		}
 		BYTE previousStates[KEYBOARD_STATE_SIZE];
 		memcpy(previousStates, keyStates, sizeof(keyStates));
 		memcpy(keyStates, automation->GetKeyStates(), sizeof(keyStates));
@@ -447,11 +453,16 @@ void CGame::ProcessKeyboard()
 			{
 				DebugOut(L"[INFO] Keyboard re-acquired!\n");
 			}
-			else return;
+			else
+			{
+				FInputRecorder::Get()->MarkNoInput();
+				return;
+			}
 		}
 		else
 		{
 			//DebugOut(L"[ERROR] DINPUT::GetDeviceState failed. Error: %d\n", hr);
+			FInputRecorder::Get()->MarkNoInput();
 			return;
 		}
 	}

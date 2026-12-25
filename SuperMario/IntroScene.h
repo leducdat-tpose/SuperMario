@@ -24,7 +24,8 @@ public:
 	~CIntroScene(){}
 	void Render();
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
-	void GetBoundingBox(float& l, float& t, float& r, float& b) {};
+	void GetBoundingBox(float& l, float& t, float& r, float& b) { l = r = x; t = b = y; }
+	bool IsCollisionEnabled() override { return false; }
 };
 
 class CIntroSceneEntity :public CGameObject
@@ -34,7 +35,8 @@ public:
 	CIntroSceneEntity(float x, float y, int type = ENTITY_TYPE_TREE);
 	void Render();
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
-	void GetBoundingBox(float& l, float& t, float& r, float& b) {};
+	void GetBoundingBox(float& l, float& t, float& r, float& b) { l = r = x; t = b = y; }
+	bool IsCollisionEnabled() override { return false; }
 };
 
 class CPath {

@@ -16,6 +16,7 @@
 	Options for every mode, including interactive play:
 		--record <file>    write the input of every frame (FInputRecorder)
 		--statelog <file>  write the game state of every frame (FStateLog)
+		--statelog-full <file>  same, plus one line per object (to find what differs)
 		--log <file>       automation log (default ../Saved/Automation/automation.log)
 	For the whole run the physical keyboard is ignored: key states come from the script and go
 	through the same KeyState / OnKeyDown / OnKeyUp path as real input. Every frame uses a fixed
@@ -29,7 +30,9 @@
 		hold <KEY> <frames>      key goes down now and up N frames later; does NOT block, the
 		                         following commands run immediately
 		shot <path.png>          save this frame as PNG (backbuffer resolution); it ends the frame's
-		                         commands, so the commands after it run from the next frame
+		                         commands like an implicit "wait 1", so adding or removing a shot
+		                         shifts the timing of everything after it
+	Note: "state" and "objects" log the state BEFORE this frame's Update; --statelog writes it AFTER.
 		state [label]            write scene / player state to the log
 		objects [radius]         log non-static objects within radius (default 200) of the player
 		teleport <x> <y>         move the player there with zero speed (test setup)
@@ -65,6 +68,8 @@ public:
 	DWORD GetNextFrameDt() const;
 	// Replays carry the key events of each frame in arrival order; scripts do not.
 	bool HasFrameEvents() const { return bHasFrameEvents; }
+	// Replay of a frame in which the keyboard could not be read: process no input at all.
+	bool IsNoInputFrame() const { return bNoInputFrame; }
 	const std::vector<std::pair<int, bool>>& GetFrameEvents() const { return FrameEvents; }
 	// True for the whole scripted run, also after the last command (input stays injected).
 	bool IsActive() const { return bActive; }
@@ -118,5 +123,6 @@ private:
 	std::vector<FReplayFrame> ReplayFrames;
 	size_t NextReplayFrame = 0;
 	bool bHasFrameEvents = false;
+	bool bNoInputFrame = false;
 	std::vector<std::pair<int, bool>> FrameEvents;
 };

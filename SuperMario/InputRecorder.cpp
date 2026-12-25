@@ -3,6 +3,8 @@
 #include <fstream>
 #include <sstream>
 
+static const char* ReplayHeader = "# SuperMario input replay v1";
+
 FInputRecorder* FInputRecorder::Get()
 {
 	static FInputRecorder Instance;
@@ -17,7 +19,7 @@ bool FInputRecorder::Open(const std::wstring& Path)
 		File = nullptr;
 		return false;
 	}
-	fprintf(File, "# SuperMario input replay v1: <frame> <dt> D:<down keys> E:<+key/-key events>\n");
+	fprintf(File, "%s: <frame> <dt> D:<down keys> E:<+key/-key events> [A:<actions>]\n", ReplayHeader);
 	Frame = 0;
 	return true;
 }
@@ -39,6 +41,7 @@ void FInputRecorder::BeginFrame(DWORD Dt)
 	DownKeys.clear();
 	Events.clear();
 	Actions.clear();
+	bNoInput = false;
 }
 
 void FInputRecorder::AddAction(const std::string& Name, const std::vector<std::string>& Args)
@@ -69,7 +72,8 @@ void FInputRecorder::EndFrame()
 {
 	if (File == nullptr) return;
 	fprintf(File, "%d %lu D:", Frame, (unsigned long)FrameDt);
-	for (size_t i = 0; i < DownKeys.size(); i++) fprintf(File, i == 0 ? "%d" : ",%d", DownKeys[i]);
+	if (bNoInput) fprintf(File, "!");
+	else for (size_t i = 0; i < DownKeys.size(); i++) fprintf(File, i == 0 ? "%d" : ",%d", DownKeys[i]);
 	fprintf(File, " E:");
 	for (size_t i = 0; i < Events.size(); i++)
 		fprintf(File, i == 0 ? "%c%d" : ",%c%d", Events[i].second ? '+' : '-', Events[i].first);
@@ -92,22 +96,41 @@ static std::vector<std::string> SplitList(const std::string& Field)
 	return Result;
 }
 
-bool LoadReplayFile(const std::wstring& Path, std::vector<FReplayFrame>& OutFrames)
+bool LoadReplayFile(const std::wstring& Path, std::vector<FReplayFrame>& OutFrames, std::string& OutError)
 {
 	std::ifstream In(Path);
-	if (!In.is_open()) return false;
+	if (!In.is_open())
+	{
+		OutError = "cannot open the file";
+		return false;
+	}
 
 	OutFrames.clear();
 	std::string Line;
+	if (!std::getline(In, Line) || Line.rfind(ReplayHeader, 0) != 0)
+	{
+		OutError = "missing or unknown header (expected v1)";
+		return false;
+	}
+	int LineNumber = 1;
 	while (std::getline(In, Line))
 	{
+		LineNumber++;
 		if (Line.empty() || Line[0] == '#') continue;
 		std::istringstream Stream(Line);
 		int FrameNumber = 0;
 		FReplayFrame Frame;
 		std::string Down, Events, Actions;
-		if (!(Stream >> FrameNumber >> Frame.Dt)) continue;
-		Stream >> Down >> Events >> Actions;
+		Stream >> FrameNumber >> Frame.Dt >> Down >> Events >> Actions;
+		// A missing or repeated line would silently shift every later frame, so be strict.
+		if (FrameNumber != (int)OutFrames.size() + 1 || Frame.Dt == 0 || Frame.Dt > 32
+			|| Down.rfind("D:", 0) != 0 || Events.rfind("E:", 0) != 0)
+		{
+			OutError = "invalid line " + std::to_string(LineNumber) + ": " + Line;
+			return false;
+		}
+		Frame.bNoInput = (Down == "D:!");
+		if (Frame.bNoInput) Down = "D:";
 		if (Actions.rfind("A:", 0) == 0)
 		{
 			std::stringstream ActionStream(Actions.substr(2));
@@ -124,8 +147,13 @@ bool LoadReplayFile(const std::wstring& Path, std::vector<FReplayFrame>& OutFram
 		for (const std::string& Key : SplitList(Down)) Frame.DownKeys.push_back(atoi(Key.c_str()));
 		for (const std::string& Event : SplitList(Events))
 		{
-			if (Event.size() < 2) continue;
-			Frame.Events.push_back({ atoi(Event.c_str() + 1), Event[0] == '+' });
+			int Key = Event.size() >= 2 ? atoi(Event.c_str() + 1) : -1;
+			if ((Event[0] != '+' && Event[0] != '-') || Key <= 0 || Key > 255)
+			{
+				OutError = "invalid event '" + Event + "' on line " + std::to_string(LineNumber);
+				return false;
+			}
+			Frame.Events.push_back({ Key, Event[0] == '+' });
 		}
 		OutFrames.push_back(Frame);
 	}
