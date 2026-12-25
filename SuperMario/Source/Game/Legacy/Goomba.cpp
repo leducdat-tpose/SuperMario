@@ -1,3 +1,4 @@
+#include "Koopas.h"
 #include "ObjectPool.h"
 #include "Mario.h"
 #include "Coverage.h"
@@ -205,5 +206,44 @@ void CGoomba::OnTouchedFromSide(CMario* Player, CCollisionEvent* e)
 	{
 		COVERAGE("Mario.Goomba.Damage");
 		Player->DamagedMario();
+	}
+}
+
+// Moved from CHitBox::OnCollisionWithGoomba (tail) and CKoopas::OnCollisionWithGoomba (shell).
+void CGoomba::TakeDamage(const FDamageEvent& Damage)
+{
+	if (Damage.Type == EDamageType::Tail)
+	{
+		COVERAGE("HitBox.Goomba");
+		if (GetState() != GOOMBA_STATE_DIE)
+		{
+			float goombaX, goombaY;
+			GetPosition(goombaX, goombaY);
+			CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
+			CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
+			SetDieFlip(true);
+			SetState(GOOMBA_STATE_DIE);
+		}
+	}
+	else if (Damage.Type == EDamageType::Shell)
+	{
+		COVERAGE("Koopas.Goomba");
+		if (Damage.Causer->GetState() == KOOPAS_STATE_HIDE_MOVING)
+		{
+			if (GetState() == PARAGOOMBA_STATE_WALKING || GetState() == PARAGOOMBA_STATE_FLY)
+			{
+				SetSpecialAbility(false);
+				SetState(GOOMBA_STATE_WALKING);
+			}
+			else if (GetState() != GOOMBA_STATE_DIE)
+			{
+				float goombaX, goombaY;
+				GetPosition(goombaX, goombaY);
+				CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
+				CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
+				SetDieFlip(true);
+				SetState(GOOMBA_STATE_DIE);
+			}
+		}
 	}
 }

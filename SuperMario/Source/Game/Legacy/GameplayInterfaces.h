@@ -13,6 +13,7 @@
 
 struct CCollisionEvent;
 class CMario;
+class CGameObject;
 
 // An enemy the player can jump on. OnStomped: the player hit it from above (falling onto it);
 // OnTouchedFromSide: any other contact (side, below). The enemy decides what happens to both sides.
@@ -22,6 +23,28 @@ public:
 	virtual ~IStompable() = default;
 	virtual void OnStomped(CMario* Player, CCollisionEvent* Event) = 0;
 	virtual void OnTouchedFromSide(CMario* Player, CCollisionEvent* Event) = 0;
+};
+
+enum class EDamageType
+{
+	Tail,	// the tail form's swing (CHitBox)
+	Shell	// a koopa shell; it only hurts while sliding, which the target checks on the causer
+};
+
+struct FDamageEvent
+{
+	EDamageType Type;
+	CGameObject* Causer;		// the hit box or the shell
+	CCollisionEvent* Event;		// the collision that delivered it
+};
+
+// Something a tail swing or a shell can hit. Each class reacts only to the damage types the legacy
+// handlers handled; other types do nothing.
+class IDamageable
+{
+public:
+	virtual ~IDamageable() = default;
+	virtual void TakeDamage(const FDamageEvent& Damage) = 0;
 };
 
 // Something the player collects by touching it: coin, mushroom, leaf, goal card.

@@ -15,6 +15,7 @@ using namespace std;
 
 class IPickup;
 class IStompable;
+class IDamageable;
 
 #define ID_TEX_BBOX -100		// special texture to draw object bounding box
 #define BBOX_ALPHA 0.25f		// Bounding box transparency
@@ -99,9 +100,11 @@ public:
 	// Gameplay roles (GameplayInterfaces.h); nullptr when the object does not have the role.
 	virtual IPickup* AsPickup() { return nullptr; }
 	virtual IStompable* AsStompable() { return nullptr; }
+	virtual IDamageable* AsDamageable() { return nullptr; }
 
 	virtual ~CGameObject();
 
 	static bool IsDeleted(const LPGAMEOBJECT& o) { return o->isDeleted; }
 	int GetDebugId() const { return debugId; }
+	int GetDirection() const { return nx; }
 };

@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #include "HitBox.h"
 #include "Coverage.h"
 #include "ObjectPool.h"
@@ -33,62 +34,8 @@ void CHitBox::OnNoCollision(DWORD dt)
 
 void CHitBox::OnCollisionWith(LPCOLLISIONEVENT e)
 {
-	if (dynamic_cast<CGoomba*>(e->obj))
-		OnCollisionWithGoomba(e);
-	else if (dynamic_cast<CKoopas*>(e->obj))
-		OnCollisionWithKoopas(e);
-	else if (dynamic_cast<CPiranhaPlant*>(e->obj))
-		OnCollisionWithPiranhaPlant(e);
-	else if (dynamic_cast<CBrick*>(e->obj))
-		OnCollisionWithBrick(e);
+	if (IDamageable* damageable = e->obj->AsDamageable())
+		damageable->TakeDamage(FDamageEvent{ EDamageType::Tail, this, e });
 	SetEnable(false);
 }
 
-void CHitBox::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
-{
-	COVERAGE("HitBox.Goomba");
-	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
-	if (goomba->GetState() != GOOMBA_STATE_DIE)
-	{
-		float goombaX, goombaY;
-		goomba->GetPosition(goombaX, goombaY);
-		CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-		CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
-		goomba->SetDieFlip(true);
-		goomba->SetState(GOOMBA_STATE_DIE);
-	}
-}
-void CHitBox::OnCollisionWithKoopas(LPCOLLISIONEVENT e)
-{
-	COVERAGE("HitBox.Koopas");
-	CKoopas* koopas = dynamic_cast<CKoopas*>(e->obj);
-	int koopasState = koopas->GetState();
-	if (koopasState == KOOPAS_STATE_HIDE || koopasState == KOOPAS_STATE_HIDE_FLIP)
-	{
-		// A resting shell is knocked away in the direction of the swing.
-		koopas->SetDirKicked(nx >= 0 ? 1 : -1);
-		koopas->SetState(KOOPAS_STATE_HIDE_MOVING);
-	}
-	else
-	{
-		// Walking, flying or sliding: flip it onto its back.
-		koopas->SetState(KOOPAS_STATE_HIDE_FLIP);
-	}
-}
-void CHitBox::OnCollisionWithBrick(LPCOLLISIONEVENT e)
-{
-	COVERAGE("HitBox.Brick");
-	CBrick* brick = dynamic_cast<CBrick*>(e->obj);
-	if (brick->GetType() != TYPE_GOLD_BRICK) return;
-	brick->Delete();
-}
-void CHitBox::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
-{
-	COVERAGE("HitBox.PiranhaPlant");
-	CPiranhaPlant* piranha = dynamic_cast<CPiranhaPlant*>(e->obj);
-	float piranhaPosX, piranhaPosY;
-	piranha->GetPosition(piranhaPosX, piranhaPosY);
-	piranha->Delete();
-	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_POINT, 100);
-}

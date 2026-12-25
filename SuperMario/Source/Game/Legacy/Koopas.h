@@ -50,7 +50,7 @@
 
 #pragma endregion
 
-class CKoopas : public CGameObject, public IStompable
+class CKoopas : public CGameObject, public IStompable, public IDamageable
 {
 protected:
 	float ax;
@@ -71,11 +71,9 @@ protected:
 	virtual void OnNoCollision(DWORD dt);
 
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
-	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
-	void OnCollisionWithLuckyBox(LPCOLLISIONEVENT e);
-	void OnCollisionWithBrick(LPCOLLISIONEVENT e);
-	void OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e);
 public:
+	IDamageable* AsDamageable() override { return this; }
+	void TakeDamage(const FDamageEvent& Damage) override;
 	IStompable* AsStompable() override { return this; }
 	void OnStomped(CMario* Player, CCollisionEvent* e) override;
 	void OnTouchedFromSide(CMario* Player, CCollisionEvent* e) override;

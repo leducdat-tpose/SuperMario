@@ -44,14 +44,9 @@ void CKoopas::OnNoCollision(DWORD dt)
 
 void CKoopas::OnCollisionWith(LPCOLLISIONEVENT e)
 {
-	if (dynamic_cast<CGoomba*>(e->obj))
-		OnCollisionWithGoomba(e);
-	if (dynamic_cast<CPiranhaPlant*>(e->obj))
-		OnCollisionWithPiranhaPlant(e);
-	if(dynamic_cast<CLuckyBox*>(e->obj))
-		OnCollisionWithLuckyBox(e);
-	else if(dynamic_cast<CBrick*>(e->obj))
-		OnCollisionWithBrick(e);
+	// Every koopa delivers shell hits; the targets only react while this koopa is a sliding shell.
+	if (IDamageable* damageable = e->obj->AsDamageable())
+		damageable->TakeDamage(FDamageEvent{ EDamageType::Shell, this, e });
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CKoopas*>(e->obj)) return;
 	if (e->ny < 0 && (state == PARAKOOPAS_STATE_FLY_LEFT|| state == PARAKOOPAS_STATE_FLY_RIGHT))
@@ -82,91 +77,6 @@ void CKoopas::OnCollisionWith(LPCOLLISIONEVENT e)
 	}
 
 	
-}
-
-void CKoopas::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Koopas.Goomba");
-	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
-	if (state == KOOPAS_STATE_HIDE_MOVING)
-	{
-		if (goomba->GetState() == PARAGOOMBA_STATE_WALKING || goomba->GetState() == PARAGOOMBA_STATE_FLY)
-		{
-			goomba->SetSpecialAbility(false);
-			goomba->SetState(GOOMBA_STATE_WALKING);
-		}
-		else if (goomba->GetState() != GOOMBA_STATE_DIE)
-		{
-			float goombaX, goombaY;
-			goomba->GetPosition(goombaX, goombaY);
-			CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-			CObjectPool::getInstance()->getEffect()->SetValue(goombaX, goombaY, EFFECT_TYPE_POINT, 100);
-			goomba->SetDieFlip(true);
-			goomba->SetState(GOOMBA_STATE_DIE);
-		}
-	}
-	
-}
-
-void CKoopas::OnCollisionWithPiranhaPlant(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Koopas.PiranhaPlant");
-	if (state != KOOPAS_STATE_HIDE_MOVING) return;
-	CPiranhaPlant* piranha = dynamic_cast<CPiranhaPlant*>(e->obj);
-	float piranhaPosX, piranhaPosY;
-	piranha->GetPosition(piranhaPosX, piranhaPosY);
-	piranha->Delete();
-	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_POINT, 100);
-}
-
-void CKoopas::OnCollisionWithLuckyBox(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Koopas.LuckyBox");
-	CLuckyBox* luckybox = dynamic_cast<CLuckyBox*>(e->obj);
-	if (state == KOOPAS_STATE_HIDE_MOVING)
-	{
-		luckybox->Bump();
-		if (!luckybox->GetIsCollected())
-		{
-			CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-			if (playScene == nullptr)
-			{
-				DebugOut(L"[ERROR] Collect coin in Koopas\n");
-				return;
-			}
-			CMario* mario = (CMario*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetPlayer();
-			switch (luckybox->GetTypeObjectSpawned())
-			{
-			case OBJECT_TYPE_COIN:
-				mario->CollectCoin();
-				break;
-			default:
-				if (mario->GetLevel() == MARIO_LEVEL_SMALL || mario->GetLevel() == MARIO_LEVEL_RACCOON)
-					luckybox->SetTypeObjectSpawned(OBJECT_TYPE_MUSHROOM);
-				else
-				{
-					luckybox->SetTypeObjectSpawned(OBJECT_TYPE_SUPERLEAF);
-				}
-				break;
-			}
-			luckybox->SetIsCollected(true);
-			luckybox->SpawnObject();
-		}
-	}
-}
-
-void CKoopas::OnCollisionWithBrick(LPCOLLISIONEVENT e)
-{
-	COVERAGE("Koopas.Brick");
-	CBrick* brick = dynamic_cast<CBrick*>(e->obj);
-	if (brick->GetType() != TYPE_GOLD_BRICK) 
-		return;
-	if (state == KOOPAS_STATE_HIDE_MOVING)
-	{
-		if (e->nx != 0) brick->Delete();
-		CObjectPool::getInstance()->getEffectBreakBrick(this->x, this->y);
-	}
 }
 
 void CKoopas::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
@@ -412,5 +322,24 @@ void CKoopas::OnTouchedFromSide(CMario* Player, CCollisionEvent* e)
 	{
 		COVERAGE("Mario.Koopas.Damage");
 		Player->DamagedMario();
+	}
+}
+
+// Moved from CHitBox::OnCollisionWithKoopas (tail). A shell hitting a koopa did nothing.
+void CKoopas::TakeDamage(const FDamageEvent& Damage)
+{
+	if (Damage.Type != EDamageType::Tail) return;
+	COVERAGE("HitBox.Koopas");
+	int koopasState = GetState();
+	if (koopasState == KOOPAS_STATE_HIDE || koopasState == KOOPAS_STATE_HIDE_FLIP)
+	{
+		// A resting shell is knocked away in the direction of the swing.
+		SetDirKicked(Damage.Causer->GetDirection() >= 0 ? 1 : -1);
+		SetState(KOOPAS_STATE_HIDE_MOVING);
+	}
+	else
+	{
+		// Walking, flying or sliding: flip it onto its back.
+		SetState(KOOPAS_STATE_HIDE_FLIP);
 	}
 }

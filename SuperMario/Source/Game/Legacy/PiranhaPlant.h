@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 #include "GameObject.h"
 #include "FireBall.h"
@@ -25,7 +26,7 @@
 #define PIRANHAPLANT_TYPE_SHOOT 1
 #define PIRANHAPLANT_TYPE_NOT_SHOOT 2
 
-class CPiranhaPlant : public CGameObject
+class CPiranhaPlant : public CGameObject, public IDamageable
 {
 protected:
 	float ax;
@@ -46,6 +47,8 @@ protected:
 	virtual void OnNoCollision(DWORD dt);
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
 public:
+	IDamageable* AsDamageable() override { return this; }
+	void TakeDamage(const FDamageEvent& Damage) override;
 	CPiranhaPlant(float x, float y, int type = PIRANHAPLANT_TYPE_SHOOT);
 	void SetState(int state);
 	void CalPosPlayer();

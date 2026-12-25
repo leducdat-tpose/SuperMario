@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 
 #include "GameObject.h"
@@ -19,12 +20,14 @@
 
 class CCoin;
 
-class CBrick : public CGameObject {
+class CBrick : public CGameObject , public IDamageable {
 	int type;
 	bool isChangeToCoin;
 	ULONGLONG change_to_coin_start;
 	CCoin* coin;
 public:
+	IDamageable* AsDamageable() override { return this; }
+	void TakeDamage(const FDamageEvent& Damage) override;
 	CBrick(float x, float y, int type = TYPE_NORMAL_BRICK) : CGameObject(x, y)
 	{
 		this->type = type;

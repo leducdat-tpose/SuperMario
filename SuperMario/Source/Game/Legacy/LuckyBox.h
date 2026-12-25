@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #pragma once
 
 #include "GameObject.h"
@@ -27,7 +28,7 @@
 
 
 
-class CLuckyBox : public CGameObject {
+class CLuckyBox : public CGameObject , public IDamageable {
 private:
 	float ay;
 	float initY;
@@ -35,6 +36,8 @@ private:
 	bool isCollected;
 	int objectSpawned;
 public:
+	IDamageable* AsDamageable() override { return this; }
+	void TakeDamage(const FDamageEvent& Damage) override;
 	CLuckyBox(float x, float y, int objectSpawned = OBJECT_TYPE_COIN) : CGameObject(x, y) {
 		this->fall_start = -1;
 		this->initY = y;

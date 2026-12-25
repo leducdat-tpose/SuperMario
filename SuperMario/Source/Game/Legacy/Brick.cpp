@@ -1,3 +1,5 @@
+#include "ObjectPool.h"
+#include "Koopas.h"
 #include "Coverage.h"
 #include "Brick.h"
 
@@ -64,4 +66,26 @@ void CBrick::GetBoundingBox(float& l, float& t, float& r, float& b)
 	t = y - BRICK_BBOX_HEIGHT / 2;
 	r = l + BRICK_BBOX_WIDTH;
 	b = t + BRICK_BBOX_HEIGHT;
+}
+
+// Moved from CHitBox::OnCollisionWithBrick (tail) and CKoopas::OnCollisionWithBrick (shell).
+void CBrick::TakeDamage(const FDamageEvent& Damage)
+{
+	if (Damage.Type == EDamageType::Tail)
+	{
+		COVERAGE("HitBox.Brick");
+		if (GetType() != TYPE_GOLD_BRICK) return;
+		Delete();
+	}
+	else if (Damage.Type == EDamageType::Shell)
+	{
+		COVERAGE("Koopas.Brick");
+		if (GetType() != TYPE_GOLD_BRICK)
+			return;
+		if (Damage.Causer->GetState() == KOOPAS_STATE_HIDE_MOVING)
+		{
+			if (Damage.Event->nx != 0) Delete();
+			CObjectPool::getInstance()->getEffectBreakBrick(Damage.Causer->GetPositionX(), Damage.Causer->GetPositionY());
+		}
+	}
 }

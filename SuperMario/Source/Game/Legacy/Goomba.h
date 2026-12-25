@@ -34,7 +34,7 @@
 #define ID_ANI_PARAGOOMBA_FLY 14001
 #pragma endregion
 
-class CGoomba : public CGameObject, public IStompable
+class CGoomba : public CGameObject, public IStompable, public IDamageable
 {
 protected:
 	float ax;
@@ -57,6 +57,8 @@ protected:
 	virtual void OnCollisionWith(LPCOLLISIONEVENT e);
 	
 public:
+	IDamageable* AsDamageable() override { return this; }
+	void TakeDamage(const FDamageEvent& Damage) override;
 	IStompable* AsStompable() override { return this; }
 	void OnStomped(CMario* Player, CCollisionEvent* e) override;
 	void OnTouchedFromSide(CMario* Player, CCollisionEvent* e) override;

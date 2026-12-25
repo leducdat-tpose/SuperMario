@@ -1,3 +1,5 @@
+#include "ObjectPool.h"
+#include "Koopas.h"
 #include "Coverage.h"
 #include "PiranhaPlant.h"
 
@@ -156,4 +158,21 @@ void CPiranhaPlant::SetState(int state)
 		hibernate = true;
 		break;
 	}
+}
+
+// Moved from CHitBox::OnCollisionWithPiranhaPlant (tail) and CKoopas::OnCollisionWithPiranhaPlant
+// (shell, only while sliding).
+void CPiranhaPlant::TakeDamage(const FDamageEvent& Damage)
+{
+	if (Damage.Type == EDamageType::Tail) COVERAGE("HitBox.PiranhaPlant");
+	else
+	{
+		COVERAGE("Koopas.PiranhaPlant");
+		if (Damage.Causer->GetState() != KOOPAS_STATE_HIDE_MOVING) return;
+	}
+	float piranhaPosX, piranhaPosY;
+	GetPosition(piranhaPosX, piranhaPosY);
+	Delete();
+	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
+	CObjectPool::getInstance()->getEffect()->SetValue(piranhaPosX, piranhaPosY, EFFECT_TYPE_POINT, 100);
 }

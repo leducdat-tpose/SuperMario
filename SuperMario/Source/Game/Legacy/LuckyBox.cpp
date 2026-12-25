@@ -1,3 +1,5 @@
+#include "Mario.h"
+#include "Koopas.h"
 #include "Coverage.h"
 #include "LuckyBox.h"
 
@@ -119,5 +121,42 @@ void CLuckyBox::SpawnObject()
 		}
 		break;
 	}
+	}
+}
+
+// Moved from CKoopas::OnCollisionWithLuckyBox (shell, only while sliding). The tail did nothing.
+void CLuckyBox::TakeDamage(const FDamageEvent& Damage)
+{
+	if (Damage.Type != EDamageType::Shell) return;
+	COVERAGE("Koopas.LuckyBox");
+	if (Damage.Causer->GetState() == KOOPAS_STATE_HIDE_MOVING)
+	{
+		Bump();
+		if (!GetIsCollected())
+		{
+			CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+			if (playScene == nullptr)
+			{
+				DebugOut(L"[ERROR] Collect coin in Koopas\n");
+				return;
+			}
+			CMario* mario = (CMario*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetPlayer();
+			switch (GetTypeObjectSpawned())
+			{
+			case OBJECT_TYPE_COIN:
+				mario->CollectCoin();
+				break;
+			default:
+				if (mario->GetLevel() == MARIO_LEVEL_SMALL || mario->GetLevel() == MARIO_LEVEL_RACCOON)
+					SetTypeObjectSpawned(OBJECT_TYPE_MUSHROOM);
+				else
+				{
+					SetTypeObjectSpawned(OBJECT_TYPE_SUPERLEAF);
+				}
+				break;
+			}
+			SetIsCollected(true);
+			SpawnObject();
+		}
 	}
 }
