@@ -24,4 +24,5 @@ objects 300
 state later
 shot ../Saved/Automation/shell/02_sliding.png
 expect_coverage Mario.Koopas.StompToShell Mario.Koopas.StompKick Koopas.LuckyBox Koopas.Goomba LuckyBox.Spawn Mario.Koopas.Damage Mario.Damage.SmallDies
+expect_coverage Mario.Koopas
 quit

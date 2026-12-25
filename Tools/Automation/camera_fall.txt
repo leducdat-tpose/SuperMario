@@ -39,4 +39,5 @@ state top_f10
 shot ../Saved/Automation/camera/top_f10.png
 wait 60
 state top_landed
+expect_coverage CheckFall.Hit
 quit

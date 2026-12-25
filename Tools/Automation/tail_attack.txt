@@ -29,4 +29,5 @@ wait 30
 state after_close_swing
 objects
 shot ../Saved/Automation/tail/04_after_close_swing.png
+expect_coverage HitBox.Goomba Goomba.Hit
 quit

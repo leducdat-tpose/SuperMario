@@ -33,4 +33,5 @@ objects 160
 state after_mushroom
 shot ../Saved/Automation/interactions/04_after_mushroom.png
 expect_coverage Mario.Goomba.Stomp Mario.Luckybox.Open LuckyBox.Spawn Mario.Mushroom
+expect_coverage Coin.Hit Coin.Luckybox Mario.Goomba Mushroom.Hit PiranhaPlant.Hit
 quit
