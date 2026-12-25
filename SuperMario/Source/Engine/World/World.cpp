@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "Log.h"
+#include "BoxComponent.h"
 
 UWorld::UWorld()
 {
@@ -157,6 +158,22 @@ void UWorld::TearDown()
 	TimerManager.ClearAll();	// their owners are about to be freed
 	Slots.clear();
 	FreeSlots.clear();
+}
+
+void UWorld::GatherColliders(std::vector<ICollider*>& Out) const
+{
+	if (ExternalColliders) ExternalColliders(Out);
+	ForEachActor([&Out](AActor* Actor)
+	{
+		if (!Actor->HasBegunPlay()) return;
+		for (const auto& Component : Actor->GetComponents())
+		{
+			if (UBoxComponent* Box = dynamic_cast<UBoxComponent*>(Component.get()))
+			{
+				if (Box->IsColliderActive()) Out.push_back(Box);
+			}
+		}
+	});
 }
 
 size_t UWorld::GetActorCount() const

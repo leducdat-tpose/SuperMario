@@ -7,6 +7,9 @@
     <Filter Include="Source\Engine">
       <UniqueIdentifier>{f408f05b-5977-5bd4-8456-81cdef9cd6cd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Components">
+      <UniqueIdentifier>{d9326482-f495-58ba-83db-d50fd3f632f2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Core">
       <UniqueIdentifier>{b195cc99-121b-5540-8863-caec3b0dbac0}</UniqueIdentifier>
     </Filter>
@@ -45,6 +48,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Engine\Components\BoxComponent.h">
+      <Filter>Source\Engine\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Components\PlatformerMovementComponent.h">
+      <Filter>Source\Engine\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Core\Delegate.h">
       <Filter>Source\Engine\Core</Filter>
     </ClInclude>
@@ -239,6 +248,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Engine\Components\PlatformerMovementComponent.cpp">
+      <Filter>Source\Engine\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Core\Log.cpp">
       <Filter>Source\Engine\Core</Filter>
     </ClCompile>

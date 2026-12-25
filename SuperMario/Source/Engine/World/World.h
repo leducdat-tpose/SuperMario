@@ -5,7 +5,10 @@
 #include <vector>
 
 #include "Actor.h"
+#include <functional>
+
 #include "TimerManager.h"
+#include "CollisionSystem.h"
 
 /*
 	UWorld - owns the actors of one scene, their timers and the order they tick and draw in.
@@ -69,6 +72,12 @@ public:
 	// Ends play for every actor and frees them (scene unload).
 	void TearDown();
 
+	// Colliders for FCollisionSystem this step: the external ones (the legacy scene objects, set by
+	// the scene) first, then every active UBoxComponent of the actors in the world.
+	void GatherColliders(std::vector<ICollider*>& Out) const;
+	using FColliderSource = std::function<void(std::vector<ICollider*>&)>;
+	void SetExternalColliderSource(FColliderSource Source) { ExternalColliders = std::move(Source); }
+
 	FTimerManager& GetTimerManager() { return TimerManager; }
 	double GetTimeMs() const { return TimerManager.GetTimeMs(); }
 
@@ -105,5 +114,6 @@ private:
 	std::vector<uint32_t> PendingSpawns;	// slot indices waiting to enter the world
 	std::vector<AActor*> PendingDestroys;
 	FTimerManager TimerManager;
+	FColliderSource ExternalColliders;
 	bool bTornDown = false;
 };
