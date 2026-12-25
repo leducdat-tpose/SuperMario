@@ -315,6 +315,7 @@ public:
 	void GetBoundingBox(float& left, float& top, float& right, float& bottom);
 	void AddHitBox();
 	void StopKick();
+	void CancelKickWhenBraking();
 	void CollectCoin();
 	void HoldKoopas();
 	void ReleaseKoopas();

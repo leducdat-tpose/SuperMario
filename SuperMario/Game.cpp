@@ -397,7 +397,9 @@ void CGame::InitKeyboard()
 	DebugOut(L"[INFO] Keyboard has been initialized successfully\n");
 }
 
-void CGame::ProcessKeyboard()
+// KeyState (held keys) runs on every simulation step; OnKeyDown/OnKeyUp events only when
+// bDeliverEvents is true, which the engine passes on the first step of a rendered frame.
+void CGame::ProcessKeyboard(bool bDeliverEvents)
 {
 	HRESULT hr;
 
@@ -411,12 +413,11 @@ void CGame::ProcessKeyboard()
 			FInputRecorder::Get()->MarkNoInput();
 			return;
 		}
-		BYTE previousStates[KEYBOARD_STATE_SIZE];
-		memcpy(previousStates, keyStates, sizeof(keyStates));
 		memcpy(keyStates, automation->GetKeyStates(), sizeof(keyStates));
 
 		FInputRecorder::Get()->SetKeyStates(keyStates);
 		keyHandler->KeyState((BYTE*)&keyStates);
+		if (!bDeliverEvents) return;
 
 		if (automation->HasFrameEvents())
 		{
@@ -430,14 +431,15 @@ void CGame::ProcessKeyboard()
 			return;
 		}
 
-		// Script: events derived from state changes.
+		// Script: events derived from state changes since the last time events were delivered.
 		for (int keyCode = 0; keyCode < KEYBOARD_STATE_SIZE; keyCode++)
 		{
-			bool wasDown = (previousStates[keyCode] & 0x80) != 0;
+			bool wasDown = (deliveredKeyStates[keyCode] & 0x80) != 0;
 			bool isDown = (keyStates[keyCode] & 0x80) != 0;
 			if (isDown && !wasDown) { FInputRecorder::Get()->AddEvent(keyCode, true); keyHandler->OnKeyDown(keyCode); }
 			else if (!isDown && wasDown) { FInputRecorder::Get()->AddEvent(keyCode, false); keyHandler->OnKeyUp(keyCode); }
 		}
+		memcpy(deliveredKeyStates, keyStates, sizeof(keyStates));
 		return;
 	}
 
@@ -469,6 +471,7 @@ void CGame::ProcessKeyboard()
 
 	FInputRecorder::Get()->SetKeyStates(keyStates);
 	keyHandler->KeyState((BYTE*)&keyStates);
+	if (!bDeliverEvents) return;	// buffered events stay queued for the next frame's first step
 
 	// Collect all buffered events
 	DWORD dwElements = KEYBOARD_BUFFER_SIZE;
@@ -587,6 +590,8 @@ void CGame::SwitchScene()
 {
 	if (next_scene < 0 || next_scene == current_scene) return;
 	DebugOut(L"[INFO] Switching to scene %d\n", next_scene);
+	// A new scene never starts paused (pause is global in CGame).
+	isPauseGame = -1;
 	scenes[current_scene]->Unload();
 	objectPool->Unload();
 	CSprites::GetInstance()->Clear();

@@ -37,6 +37,8 @@ void CCoin::GetBoundingBox(float& l, float& t, float& r, float& b)
 void CCoin::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	if (bCollected) return;
+	// TODO(Phase 2 movement): velocity is assigned from acceleration * dt, so it only matches the
+	// original tuning because dt is always UGameEngine::FixedStepMs. Convert with the movement component.
 	vy = ay * dt;
 	vx = ax * dt;
 	if (FGameClock::NowMs() - fly_start > TIME_FLY_UP && fromLuckyBox)

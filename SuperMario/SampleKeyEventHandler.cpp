@@ -1,5 +1,7 @@
 #include "SampleKeyEventHandler.h"
 
+#include <algorithm>
+
 #include "debug.h"
 #include "Game.h"
 
@@ -80,8 +82,18 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		mario->keyRunDown = true;
 		break;
 	case DIK_W:
-		// Pausing stops the world in CPlayScene::Update and the game clock in main.cpp.
+		// Pausing stops the world in CPlayScene::Update and the game clock in UGameEngine.
 		CGame::GetInstance()->PauseGame();
+		if (CGame::GetInstance()->GetIsPauseGame() != 1)
+		{
+			// Resumed: deliver the releases that happened during the pause.
+			std::vector<int> pending;
+			pending.swap(keyUpsWhilePaused);
+			for (int key : pending)
+			{
+				if (!CGame::GetInstance()->IsKeyDown(key)) OnKeyUp(key);
+			}
+		}
 		break;
 	default:
 		HandleDebugKey(KeyCode, mario);
@@ -113,6 +125,12 @@ void CSampleKeyHandler::HandleDebugKey(int KeyCode, CMario* mario)
 
 void CSampleKeyHandler::OnKeyUp(int KeyCode)
 {
+	if (CGame::GetInstance()->GetIsPauseGame() == 1)
+	{
+		if (std::find(keyUpsWhilePaused.begin(), keyUpsWhilePaused.end(), KeyCode) == keyUpsWhilePaused.end())
+			keyUpsWhilePaused.push_back(KeyCode);
+		return;
+	}
 	//DebugOut(L"[INFO] KeyUp: %d\n", KeyCode);
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
 	if (playScene->GetId() == SCENE_INTRO) return;

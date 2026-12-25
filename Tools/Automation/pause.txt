@@ -15,4 +15,16 @@ shot ../Saved/Automation/pause/01_paused.png
 hold W 2            # resume
 wait 10
 state resumed
+press RIGHT         # run, pause, release the keys while paused, resume
+press A
+wait 30
+hold W 2            # pause
+wait 5
+release RIGHT
+release A           # deferred until resume: the frozen world must not change
+wait 10
+state paused_released
+hold W 2            # resume: the deferred key releases run now
+wait 20
+state resumed_after_release
 quit

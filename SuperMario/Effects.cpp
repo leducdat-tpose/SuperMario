@@ -85,6 +85,8 @@ void CEffects::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		alphaSwitchScene -= 0.05f;
 		if (alphaSwitchScene <= 0) this->Delete();
 	}
+	// TODO(Phase 2 movement): velocity is assigned from acceleration * dt, so it only matches the
+	// original tuning because dt is always UGameEngine::FixedStepMs. Convert with the movement component.
 	vy = ay * dt;
 	if (FGameClock::NowMs() - existStart > EFFECT_EXIST_TIME && type != EFFECT_TYPE_SWITCH_SCENE)
 	{

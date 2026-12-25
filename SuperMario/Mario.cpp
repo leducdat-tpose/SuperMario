@@ -89,6 +89,20 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		if (y > 624) SetState(MARIO_STATE_DIE);
 	}
 	CCollision::GetInstance()->Process(this, dt, coObjects);
+	CancelKickWhenBraking();
+}
+
+// Braking (accelerating against the direction of motion) on the ground ends a kick. This used to
+// happen inside the animation selection called from Render, so it depended on how often the game
+// rendered; it is gameplay state and belongs here.
+void CMario::CancelKickWhenBraking()
+{
+	if (!isKick || state == MARIO_STATE_DIE || inTransform || isInIntroScene) return;
+	if (level == MARIO_LEVEL_RACCOON && aniFly) return;	// flying animation, no brace
+	if (!isOnPlatform || isSitting) return;
+	if (vx == 0 || isNextToWall) return;
+	bool bBraking = (vx > 0 && ax < 0) || (vx < 0 && ax > 0);
+	if (bBraking) StopKick();
 }
 
 void CMario::OnNoCollision(DWORD dt)
@@ -386,7 +400,6 @@ int CMario::GetAniIdSmall()
 				if (ax < 0)
 				{
 					aniId = ID_ANI_MARIO_SMALL_BRACE_RIGHT;
-					if (isKick) StopKick();
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_SMALL_KICK_RIGHT;
@@ -400,7 +413,6 @@ int CMario::GetAniIdSmall()
 				if (ax > 0)
 				{
 					aniId = ID_ANI_MARIO_SMALL_BRACE_LEFT;
-					if (isKick) StopKick();
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_SMALL_KICK_LEFT;
@@ -457,7 +469,6 @@ int CMario::GetAniIdBig()
 				if (ax < 0)
 				{
 					aniId = ID_ANI_MARIO_BRACE_RIGHT;
-					if (isKick) StopKick();
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_KICK_RIGHT;
@@ -471,7 +482,6 @@ int CMario::GetAniIdBig()
 				if (ax > 0)
 				{
 					aniId = ID_ANI_MARIO_BRACE_LEFT;
-					if (isKick) StopKick();
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_KICK_LEFT;
@@ -564,7 +574,6 @@ int CMario::GetAniIdRaccoon()
 				if (ax < 0)
 				{
 					aniId = ID_ANI_MARIO_RACCOON_BRACE_RIGHT;
-					if (isKick) StopKick();
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_RACCOON_KICK_RIGHT;
@@ -580,7 +589,6 @@ int CMario::GetAniIdRaccoon()
 				if (ax > 0)
 				{
 					aniId = ID_ANI_MARIO_RACCOON_BRACE_LEFT;
-					if (isKick) StopKick();
 				}
 				else if (isKick)
 					aniId = ID_ANI_MARIO_RACCOON_KICK_LEFT;

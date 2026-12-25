@@ -47,6 +47,7 @@ class CGame
 	ID3DX10Font* font;
 
 	BYTE  keyStates[KEYBOARD_STATE_SIZE];			// DirectInput keyboard state buffer 
+	BYTE  deliveredKeyStates[KEYBOARD_STATE_SIZE] = {};	// scripted input: states when events were last delivered
 	DIDEVICEOBJECTDATA keyEvents[KEYBOARD_BUFFER_SIZE];		// Buffered keyboard data
 
 	LPKEYEVENTHANDLER keyHandler;
@@ -96,7 +97,7 @@ public:
 	// Keyboard related functions 
 	void InitKeyboard();
 	int IsKeyDown(int KeyCode);
-	void ProcessKeyboard();
+	void ProcessKeyboard(bool bDeliverEvents = true);
 	void SetKeyHandler(LPKEYEVENTHANDLER handler) { keyHandler = handler; }
 
 

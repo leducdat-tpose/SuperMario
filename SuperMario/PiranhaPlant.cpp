@@ -40,6 +40,8 @@ void CPiranhaPlant::OnCollisionWith(LPCOLLISIONEVENT e)
 void CPiranhaPlant::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	if (!enable) return;
+	// TODO(Phase 2 movement): velocity is assigned from acceleration * dt, so it only matches the
+	// original tuning because dt is always UGameEngine::FixedStepMs. Convert with the movement component.
 	vy = ay * dt;
 	y += vy * dt;
 	CalPosPlayer();

@@ -36,6 +36,8 @@ void CSuperLeaf::OnCollisionWith(LPCOLLISIONEVENT e)
 void CSuperLeaf::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	if (!enable) return;
+	// TODO(Phase 2 movement): velocity is assigned from acceleration * dt, so it only matches the
+	// original tuning because dt is always UGameEngine::FixedStepMs. Convert with the movement component.
 	vy = ay * dt;
 	vx += ax * dt;
 	if ((FGameClock::NowMs() - fall_start > SUPERLEAF_TIME_TURN_STATE) && (state == SUPERLEAF_STATE_FALL_LEFT))

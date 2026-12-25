@@ -2,6 +2,9 @@
 
 #include <d3d10.h>
 #include <d3dx10.h>
+#include <timeapi.h>
+
+#pragma comment(lib, "winmm.lib")
 
 #include "debug.h"
 #include "Game.h"
@@ -150,28 +153,41 @@ void UGameEngine::Render()
 	pSwapChain->Present(0, 0);
 }
 
-// One simulation step. Input is processed only on the first step of a rendered frame; the other
-// steps are recorded as "no input" frames so a replay runs them the same way.
+// One simulation step. Held keys (KeyState) are processed on every step, key events only on the
+// first step of a rendered frame (they are recorded on that step, so a replay delivers them alike).
 // Game time (FGameClock) advances with the world and stops while the game is paused.
 void UGameEngine::RunStep(DWORD dt, bool bProcessInput, DWORD frameMs)
 {
+	// Paused is read before input: the step in which the pause key is pressed still advances the
+	// clock once (the world is already skipped in that step). Harmless, and keeps scripts identical.
 	if (CGame::GetInstance()->GetIsPauseGame() != 1) FGameClock::Advance(dt);
 	FInputRecorder::Get()->BeginFrame(dt);
 	FAutomationDriver::Get()->BeginFrame();
 	FDebugOverlay::Get()->OnFrame(dt, frameMs);
-	if (bProcessInput) CGame::GetInstance()->ProcessKeyboard();
-	else FInputRecorder::Get()->MarkNoInput();
+	// Held keys every step, key events on the first step of the frame only.
+	CGame::GetInstance()->ProcessKeyboard(bProcessInput);
 	FInputRecorder::Get()->EndFrame();
 	CGame::GetInstance()->GetCurrentScene()->Update(dt);
 	FStateLog::Get()->WriteFrame();
 }
 
+// Milliseconds from the high-resolution counter (GetTickCount64 only ticks every ~15.6 ms).
+static double NowMsPrecise()
+{
+	static LARGE_INTEGER frequency = []() { LARGE_INTEGER f; QueryPerformanceFrequency(&f); return f; }();
+	LARGE_INTEGER counter;
+	QueryPerformanceCounter(&counter);
+	return (double)counter.QuadPart * 1000.0 / (double)frequency.QuadPart;
+}
+
 int UGameEngine::Run()
 {
+	// 1 ms timer resolution so Sleep(1) really sleeps ~1 ms while waiting for the next step.
+	timeBeginPeriod(1);
 	MSG msg;
 	int done = 0;
-	ULONGLONG lastTime = GetTickCount64();
-	ULONGLONG accumulator = 0;
+	double lastTime = NowMsPrecise();
+	double accumulator = 0;
 	FAutomationDriver* automation = FAutomationDriver::Get();
 	bool bScripted = automation->IsActive();
 	CGame* game = CGame::GetInstance();
@@ -199,8 +215,8 @@ int UGameEngine::Run()
 		}
 
 		// Real time, or simulated frame lengths when a script tests this loop (--frame-ms).
-		ULONGLONG now = bScripted ? lastTime + automation->GetSimulatedFrameMs() : GetTickCount64();
-		DWORD frameMs = (DWORD)(now - lastTime);
+		double now = bScripted ? lastTime + automation->GetSimulatedFrameMs() : NowMsPrecise();
+		DWORD frameMs = (DWORD)(now - lastTime + 0.5);
 		accumulator += now - lastTime;
 		lastTime = now;
 		if (accumulator > FixedStepMs * MaxStepsPerFrame) accumulator = FixedStepMs * MaxStepsPerFrame;
@@ -224,6 +240,7 @@ int UGameEngine::Run()
 		game->SwitchScene();
 	}
 
+	timeEndPeriod(1);
 	return 1;
 }
 
