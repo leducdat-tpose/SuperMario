@@ -84,7 +84,8 @@ def main():
     if not options.names or "selftest" in options.names:
         log = OUT / "selftest.log"
         code = run_game(exe, ["--selftest", "--log", str(log)], options.timeout)
-        summary = log.read_text().strip().splitlines()[-1] if log.exists() else "no log"
+        results = [l for l in log.read_text().splitlines() if l.startswith(("PASS", "FAIL"))] if log.exists() else []
+        summary = "; ".join(results) if results else "no log"
         print(f"{'PASS' if code == 0 else 'FAIL':7} selftest ({summary})")
         if code != 0:
             failures += 1

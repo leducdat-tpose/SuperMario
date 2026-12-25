@@ -43,6 +43,7 @@
 		bbox <on|off>            bounding boxes
 		overlay <on|off>         debug overlay
 		spawnprobe <x> <y> [ms]  spawn an AAutomationProbe (new actor framework test) for ms (600)
+		spawnrunner <x> <y> [dir] spawn an ATestRunner (movement + collision with the legacy level)
 		(these also work in Release builds and are recorded into replays)
 		quit                     exit the game (also happens after the last command)
 

@@ -26,6 +26,7 @@
 
 #include "SampleKeyEventHandler.h"
 #include "World.h"
+#include "LegacyCollision.h"
 
 using namespace std;
 
@@ -335,6 +336,7 @@ CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr memb
 void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
+	world->SetExternalColliderSource([this](std::vector<ICollider*>& Out) { GatherLegacyColliders(Out); });
 	DebugOut(L"[INFO] Start loading scene from : %s \n", sceneFilePath);
 
 	ifstream f;
@@ -604,6 +606,17 @@ void CPlayScene::Render()
 	if (hud != nullptr) hud->Render();
 }
 
+void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
+{
+	// Same targets a legacy object would see in its coObjects (CCollision::Scan filters the rest).
+	legacyColliders.clear();
+	for (LPGAMEOBJECT obj : objects)
+	{
+		legacyColliders.emplace_back(new FLegacyCollider(obj));
+		Out.push_back(legacyColliders.back().get());
+	}
+}
+
 void CPlayScene::AddObject(LPGAMEOBJECT obj)
 {
 	objects.push_back(obj);
@@ -640,6 +653,7 @@ void CPlayScene::Unload()
 		world->TearDown();
 		world.reset();
 	}
+	legacyColliders.clear();
 	for (int i = 0; i < objects.size(); i++)
 		delete objects[i];
 	objects.clear();

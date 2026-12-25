@@ -5,7 +5,11 @@
 #include "Mario.h"
 #include "DataManager.h"
 
+#include <algorithm>
+#include <cctype>
+#include <string>
 #include <typeinfo>
+#include <vector>
 
 #include "World.h"
 
@@ -63,6 +67,50 @@ void FStateLog::WriteFrame()
 	vector<int> Gadgets;
 	CDataManager::getInstance()->GetData(World, Coin, Life, Point, Gadgets);
 
+	// Every legacy object and every actor as one kind of entry: the type name without its C/A prefix
+	// (a class moved from CCoin to ACoin keeps the name "Coin"), position, speed, state, enable,
+	// deleted. Entries are sorted, so moving a class from the legacy list to the world (another
+	// order) does not change the hash when its behaviour does not change.
+	std::vector<std::string> Entries;
+	char Item[200];
+	auto CleanName = [](const char* Raw) -> std::string
+	{
+		std::string Name = Raw;
+		if (Name.rfind("class ", 0) == 0) Name = Name.substr(6);
+		if (Name.size() > 1 && (Name[0] == 'C' || Name[0] == 'A') && isupper((unsigned char)Name[1])) Name = Name.substr(1);
+		return Name;
+	};
+	if (Scene != nullptr)
+	{
+		for (LPGAMEOBJECT Obj : Scene->GetObjects())
+		{
+			float X, Y, Vx, Vy;
+			Obj->GetPosition(X, Y);
+			Obj->GetSpeed(Vx, Vy);
+			sprintf_s(Item, "%s %.3f %.3f %.4f %.4f %d %d %d;", CleanName(typeid(*Obj).name()).c_str(), X, Y, Vx, Vy,
+				Obj->GetState(), (int)Obj->IsEnable(), (int)Obj->IsDeleted());
+			Entries.push_back(Item);
+		}
+		if (UWorld* ActorWorld = Scene->GetWorld())
+		{
+			ActorWorld->ForEachActor([&](AActor* Actor)
+			{
+				FVector2D Location = Actor->GetActorLocation();
+				FVector2D Velocity = Actor->GetDebugVelocity();
+				sprintf_s(Item, "%s %.3f %.3f %.4f %.4f %d %d %d;", CleanName(typeid(*Actor).name()).c_str(), Location.X, Location.Y,
+					Velocity.X, Velocity.Y, Actor->GetDebugState(), 1, 0);
+				Entries.push_back(Item);
+			});
+		}
+	}
+	std::sort(Entries.begin(), Entries.end());
+	unsigned int WorldHash = 2166136261u;
+	for (const std::string& Entry : Entries)
+	{
+		WorldHash = Fnv1a(Entry.c_str(), WorldHash);
+		if (bFullDump) fprintf(File, "  o %s\n", Entry.c_str());
+	}
+
 	char Line[512];
 	CMario* Mario = Scene != nullptr ? dynamic_cast<CMario*>(Scene->GetPlayer()) : nullptr;
 	if (Mario != nullptr)
@@ -72,52 +120,17 @@ void FStateLog::WriteFrame()
 		static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
 		sprintf_s(Line, "%d s=%d p=%.3f,%.3f v=%.4f,%.4f st=%d lv=%d g=%d c=%.2f,%.2f n=%d life=%d coin=%d pt=%d",
 			Frame, Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(), (int)Mario->GetIsOnPlatform(),
-			CamX, CamY, (int)Scene->GetObjectCount(), Life, Coin, Point);
+			CamX, CamY, (int)Entries.size(), Life, Coin, Point);
 	}
 	else
 	{
 		sprintf_s(Line, "%d s=%d p=- c=%.2f,%.2f n=%d life=%d coin=%d pt=%d",
 			Frame, Scene != nullptr ? Scene->GetId() : -1, CamX, CamY,
-			Scene != nullptr ? (int)Scene->GetObjectCount() : 0, Life, Coin, Point);
-	}
-
-	// Every object of the scene (type, position, state, enable) in one hash, so changes to enemies
-	// and items are caught too, not only the player.
-	unsigned int WorldHash = 2166136261u;
-	if (Scene != nullptr)
-	{
-		char Item[160];
-		for (LPGAMEOBJECT Obj : Scene->GetObjects())
-		{
-			float X, Y, Vx, Vy;
-			Obj->GetPosition(X, Y);
-			Obj->GetSpeed(Vx, Vy);
-			sprintf_s(Item, "%s %.3f %.3f %.4f %.4f %d %d %d;", typeid(*Obj).name(), X, Y, Vx, Vy,
-				Obj->GetState(), (int)Obj->IsEnable(), (int)Obj->IsDeleted());
-			WorldHash = Fnv1a(Item, WorldHash);
-			if (bFullDump) fprintf(File, "  o %s\n", Item);
-		}
+			(int)Entries.size(), Life, Coin, Point);
 	}
 
 	char Full[700];
 	sprintf_s(Full, "%s w=%08x", Line, WorldHash);
-
-	// Actors of the new framework, only when there are any (keeps older logs unchanged).
-	UWorld* ActorWorld = Scene != nullptr ? Scene->GetWorld() : nullptr;
-	if (ActorWorld != nullptr && ActorWorld->GetActorCount() > 0)
-	{
-		unsigned int ActorHash = 2166136261u;
-		char Item[160];
-		ActorWorld->ForEachActor([&](AActor* Actor)
-		{
-			FVector2D Location = Actor->GetActorLocation();
-			sprintf_s(Item, "%s %s %.3f %.3f;", typeid(*Actor).name(), Actor->GetName().c_str(), Location.X, Location.Y);
-			ActorHash = Fnv1a(Item, ActorHash);
-			if (bFullDump) fprintf(File, "  o %s\n", Item);
-		});
-		size_t Used = strlen(Full);
-		sprintf_s(Full + Used, sizeof(Full) - Used, " a=%d aw=%08x", (int)ActorWorld->GetActorCount(), ActorHash);
-	}
 	PreviousHash = Fnv1a(Full, PreviousHash);
 	fprintf(File, "%s h=%08x\n", Full, PreviousHash);
 }

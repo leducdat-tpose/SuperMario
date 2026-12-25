@@ -15,6 +15,7 @@
 #include "StateLog.h"
 #include "DebugOverlay.h"
 #include "AutomationProbe.h"
+#include "TestRunner.h"
 #include "Log.h"
 #include "World.h"
 
@@ -317,7 +318,7 @@ void FAutomationDriver::Execute(const FCommand& Command)
 bool FAutomationDriver::IsAction(const std::string& Name)
 {
 	return Name == "teleport" || Name == "kill" || Name == "setlevel" || Name == "bbox" || Name == "overlay"
-		|| Name == "spawnprobe";
+		|| Name == "spawnprobe" || Name == "spawnrunner";
 }
 
 // Commands that change the game directly instead of through input. They work in Release builds
@@ -340,6 +341,20 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 		return;
 	}
 
+	if (Command.Name == "spawnrunner")
+	{
+		UWorld* World = Scene != nullptr ? Scene->GetWorld() : nullptr;
+		if (World == nullptr)
+		{
+			Log("[ERROR] frame %d: spawnrunner needs a play scene", Frame);
+			return;
+		}
+		ATestRunner* Runner = World->SpawnActor<ATestRunner>(FVector2D((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str())));
+		Runner->SetName("runner");
+		if (!Arg(2).empty()) Runner->Direction = (float)atof(Arg(2).c_str());
+		Log("[INFO] frame %d spawnrunner %s %s %s", Frame, Arg(0).c_str(), Arg(1).c_str(), Arg(2).c_str());
+		return;
+	}
 	if (Command.Name == "spawnprobe")
 	{
 		UWorld* World = Scene != nullptr ? Scene->GetWorld() : nullptr;

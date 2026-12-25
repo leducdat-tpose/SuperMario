@@ -1,0 +1,23 @@
+# New-framework character in the legacy level: falls, lands on the ground, walks, jumps on a timer,
+# turns at walls. Collides with the legacy objects through the collision bridge.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 184 320    # put the player on the ? blocks, out of the enemy's way
+spawnrunner 120 340
+wait 40
+state landed
+shot ../Saved/Automation/runner/01_landed.png
+wait 120
+state walking
+shot ../Saved/Automation/runner/02_walking.png
+wait 200
+state later
+shot ../Saved/Automation/runner/03_later.png
+quit

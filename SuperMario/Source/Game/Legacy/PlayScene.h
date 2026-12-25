@@ -20,6 +20,8 @@
 #include <memory>
 
 class UWorld;
+class FLegacyCollider;
+class ICollider;
 
 class CPlayScene : public CScene
 {
@@ -43,6 +45,9 @@ class CPlayScene : public CScene
 	bool bStaticObjectsAdded = false;
 	// New-framework actors live here while the legacy objects are moved over class by class.
 	std::unique_ptr<UWorld> world;
+	// Legacy objects as colliders for new actors, rebuilt each time the world gathers colliders.
+	std::vector<std::unique_ptr<FLegacyCollider>> legacyColliders;
+	void GatherLegacyColliders(std::vector<ICollider*>& Out);
 
 protected:
 	// A play scene has to have player, right? 

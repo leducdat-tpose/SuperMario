@@ -21,10 +21,10 @@ void UPlatformerMovementComponent::SetMoveInput(float Direction, float Speed, fl
 {
 	if (Direction == 0.0f)
 	{
-		Acceleration = 0.0f;
-		MaxSpeed = 0.0f;
+		bHasInput = false;	// keep Acceleration and MaxSpeed, like the legacy idle state
 		return;
 	}
+	bHasInput = true;
 	float Sign = Direction > 0.0f ? 1.0f : -1.0f;
 	Acceleration = InAcceleration * Sign;
 	MaxSpeed = Speed * Sign;
@@ -46,10 +46,20 @@ void UPlatformerMovementComponent::TickComponent(float DeltaMs)
 	// Same order as CMario::Update.
 	Velocity.Y += Gravity * DeltaMs;
 	Velocity.X += Acceleration * DeltaMs;
-	if (Acceleration == 0.0f)
+	if (!bHasInput && Velocity.X != 0.0f)
 	{
-		// No input: slow down (the legacy code decelerates idle Mario; keep it simple here).
-		Velocity.X = 0.0f;
+		// CMario::MarioDecelerate: per step, not scaled by dt; stops (and drops the acceleration) at 0.
+		float Step = std::fabs(Acceleration) * DecelerationFactor;
+		if (Velocity.X > 0.0f)
+		{
+			Velocity.X -= Step;
+			if (Velocity.X < 0.0f) { Velocity.X = 0.0f; Acceleration = 0.0f; }
+		}
+		else
+		{
+			Velocity.X += Step;
+			if (Velocity.X > 0.0f) { Velocity.X = 0.0f; Acceleration = 0.0f; }
+		}
 	}
 	if (std::fabs(Velocity.X) > std::fabs(MaxSpeed)) Velocity.X = MaxSpeed;
 	bOnGround = false;

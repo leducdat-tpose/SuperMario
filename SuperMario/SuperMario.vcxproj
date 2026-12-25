@@ -99,6 +99,7 @@
     <ClInclude Include="Source\Game\Automation\DebugOverlay.h" />
     <ClInclude Include="Source\Game\Automation\InputRecorder.h" />
     <ClInclude Include="Source\Game\Automation\StateLog.h" />
+    <ClInclude Include="Source\Game\Automation\TestRunner.h" />
     <ClInclude Include="Source\Game\Bridge\LegacyCollision.h" />
     <ClInclude Include="Source\Game\Legacy\Animation.h" />
     <ClInclude Include="Source\Game\Legacy\AnimationFrame.h" />
@@ -162,6 +163,7 @@
     <ClCompile Include="Source\Game\Automation\DebugOverlay.cpp" />
     <ClCompile Include="Source\Game\Automation\InputRecorder.cpp" />
     <ClCompile Include="Source\Game\Automation\StateLog.cpp" />
+    <ClCompile Include="Source\Game\Automation\TestRunner.cpp" />
     <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animation.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animations.cpp" />

@@ -33,6 +33,11 @@ public:
 	// Draw the actor. Must not change gameplay state (it may run any number of times per step).
 	virtual void Render() const {}
 
+	// For state logs and debugging: a state code and velocity (a migrated legacy class reports the
+	// same values its legacy version did, so regression logs stay comparable).
+	virtual int GetDebugState() const { return -1; }
+	virtual FVector2D GetDebugVelocity() const { return FVector2D(); }
+
 	void Destroy();
 	bool HasBegunPlay() const { return bHasBegunPlay; }
 	// True once the actor entered the world (it ticks from then on until destroyed).
