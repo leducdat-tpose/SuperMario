@@ -18,6 +18,9 @@
 		4. boundary again (actors spawned or destroyed during the step)
 	Spawning and destroying are never immediate: a pointer stays valid until the next boundary, so
 	callers (including the legacy scene code, which runs before the world tick) can keep using it.
+
+	Rule: actor and component destructors must not use the world (no Resolve, Destroy, SpawnActor or
+	timers): during TearDown the world is half freed. Clean-up that needs the world goes in EndPlay.
 	Render draws actors sorted by (RenderLayer, spawn order).
 
 	During the move from the legacy scene code, CPlayScene keeps its own object list and owns a
@@ -49,8 +52,9 @@ public:
 	// Marks the actor; EndPlay and freeing happen at the next step boundary.
 	void DestroyActor(AActor* Actor);
 
-	// nullptr once the actor was destroyed (or the handle was never set). Resolves actors that were
-	// spawned but have not entered the world yet.
+	// nullptr once the actor was destroyed (or the handle was never set). Like Unreal, it also
+	// resolves actors that were spawned but have not entered the world yet (no BeginPlay yet: check
+	// HasBegunPlay() when that matters).
 	AActor* Resolve(const FActorHandle& Handle) const;
 	template <typename T>
 	T* ResolveAs(const FActorHandle& Handle) const { return dynamic_cast<T*>(Resolve(Handle)); }

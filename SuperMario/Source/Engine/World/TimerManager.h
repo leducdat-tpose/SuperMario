@@ -35,6 +35,7 @@ public:
 	void SetTimer(FTimerHandle& Handle, FCallback Callback, float DelayMs, bool bLoop = false, const UObject* Owner = nullptr);
 	void ClearTimer(FTimerHandle& Handle);
 	void ClearAllTimersForOwner(const UObject* Owner);
+	void ClearAll() { Timers.clear(); }
 
 	bool IsTimerActive(const FTimerHandle& Handle) const;
 	// Milliseconds until the timer fires, or -1 when it is not active.

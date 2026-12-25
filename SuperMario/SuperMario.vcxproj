@@ -45,7 +45,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Legacy;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -59,7 +59,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Legacy;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -88,6 +88,7 @@
     <ClInclude Include="Source\Engine\GameFramework\ActorComponent.h" />
     <ClInclude Include="Source\Engine\GameFramework\EngineTypes.h" />
     <ClInclude Include="Source\Engine\GameFramework\Object.h" />
+    <ClInclude Include="Source\Engine\Physics\CollisionSystem.h" />
     <ClInclude Include="Source\Engine\Tests\EngineTests.h" />
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
@@ -96,6 +97,7 @@
     <ClInclude Include="Source\Game\Automation\DebugOverlay.h" />
     <ClInclude Include="Source\Game\Automation\InputRecorder.h" />
     <ClInclude Include="Source\Game\Automation\StateLog.h" />
+    <ClInclude Include="Source\Game\Bridge\LegacyCollision.h" />
     <ClInclude Include="Source\Game\Legacy\Animation.h" />
     <ClInclude Include="Source\Game\Legacy\AnimationFrame.h" />
     <ClInclude Include="Source\Game\Legacy\Animations.h" />
@@ -140,6 +142,7 @@
     <ClInclude Include="Source\Game\Legacy\TileMap.h" />
     <ClInclude Include="Source\Game\Legacy\TileMaps.h" />
     <ClInclude Include="Source\Game\Legacy\Utils.h" />
+    <ClInclude Include="Source\Game\Tests\GameTests.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Engine\Core\Log.cpp" />
@@ -147,6 +150,7 @@
     <ClCompile Include="Source\Engine\GameFramework\Actor.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp" />
     <ClCompile Include="Source\Engine\Launch\main.cpp" />
+    <ClCompile Include="Source\Engine\Physics\CollisionSystem.cpp" />
     <ClCompile Include="Source\Engine\Tests\EngineTests.cpp" />
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
@@ -155,6 +159,7 @@
     <ClCompile Include="Source\Game\Automation\DebugOverlay.cpp" />
     <ClCompile Include="Source\Game\Automation\InputRecorder.cpp" />
     <ClCompile Include="Source\Game\Automation\StateLog.cpp" />
+    <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animation.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animations.cpp" />
     <ClCompile Include="Source\Game\Legacy\Brick.cpp" />
@@ -193,6 +198,7 @@
     <ClCompile Include="Source\Game\Legacy\TileMap.cpp" />
     <ClCompile Include="Source\Game\Legacy\TileMaps.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
+    <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

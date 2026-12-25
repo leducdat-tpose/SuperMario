@@ -154,6 +154,7 @@ void UWorld::TearDown()
 	Order.clear();
 	PendingSpawns.clear();
 	PendingDestroys.clear();
+	TimerManager.ClearAll();	// their owners are about to be freed
 	Slots.clear();
 	FreeSlots.clear();
 }

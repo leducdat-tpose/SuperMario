@@ -19,6 +19,9 @@
     <Filter Include="Source\Engine\Launch">
       <UniqueIdentifier>{04293aa2-45a8-5756-afe3-c85cc962a928}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Physics">
+      <UniqueIdentifier>{fc9d7a9a-10ae-54d1-bb57-a5b3401685b5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Tests">
       <UniqueIdentifier>{e0700e80-2726-51cc-a327-c39b345af4e8}</UniqueIdentifier>
     </Filter>
@@ -31,8 +34,14 @@
     <Filter Include="Source\Game\Automation">
       <UniqueIdentifier>{e3238975-0a49-52ef-bb12-91787e7b51d0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Bridge">
+      <UniqueIdentifier>{b12a8f79-1d2d-5ce9-8f64-60d15d0ce087}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Legacy">
       <UniqueIdentifier>{646484b9-aab1-5ab9-bd33-8dbb0d9cb227}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Game\Tests">
+      <UniqueIdentifier>{19d0510f-ab59-5272-8bd1-c6b2ea35f06f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -63,6 +72,9 @@
     <ClInclude Include="Source\Engine\GameFramework\Object.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Physics\CollisionSystem.h">
+      <Filter>Source\Engine\Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Tests\EngineTests.h">
       <Filter>Source\Engine\Tests</Filter>
     </ClInclude>
@@ -86,6 +98,9 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Automation\StateLog.h">
       <Filter>Source\Game\Automation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Bridge\LegacyCollision.h">
+      <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Animation.h">
       <Filter>Source\Game\Legacy</Filter>
@@ -219,6 +234,9 @@
     <ClInclude Include="Source\Game\Legacy\Utils.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Tests\GameTests.h">
+      <Filter>Source\Game\Tests</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Engine\Core\Log.cpp">
@@ -235,6 +253,9 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Launch\main.cpp">
       <Filter>Source\Engine\Launch</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Physics\CollisionSystem.cpp">
+      <Filter>Source\Engine\Physics</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Tests\EngineTests.cpp">
       <Filter>Source\Engine\Tests</Filter>
@@ -259,6 +280,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\StateLog.cpp">
       <Filter>Source\Game\Automation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp">
+      <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Animation.cpp">
       <Filter>Source\Game\Legacy</Filter>
@@ -373,6 +397,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Utils.cpp">
       <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp">
+      <Filter>Source\Game\Tests</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
