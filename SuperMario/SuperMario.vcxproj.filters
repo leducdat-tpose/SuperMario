@@ -150,6 +150,9 @@
     <ClInclude Include="Source\Game\Enemies\Goomba.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Enemies\Koopas.h">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
@@ -217,9 +220,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Koopas.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\LuckyBox.h">
@@ -353,6 +353,9 @@
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Enemies\Koopas.cpp">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
@@ -405,9 +408,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Koopas.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp">

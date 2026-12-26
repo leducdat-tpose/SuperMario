@@ -228,8 +228,11 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		world->SpawnActor<ACoin>(FVector2D(x, y));
 		return;
 	case OBJECT_TYPE_LUCKYBOX: obj = new CLuckyBox(x, y); break;
-	case OBJECT_TYPE_KOOPAS: obj = new CKoopas(x, y, false); break;
-	case OBJECT_TYPE_PARAKOOPAS: obj = new CKoopas(x, y, true); break;
+	case OBJECT_TYPE_KOOPAS:
+	case OBJECT_TYPE_PARAKOOPAS:
+		// An actor: it takes its creation id here (its sensor the next one), in file order.
+		world->SpawnActor<AKoopas>(FVector2D(x, y))->Init(object_type == OBJECT_TYPE_PARAKOOPAS);
+		return;
 	case OBJECT_TYPE_MUSHROOM:
 		world->SpawnActor<AMushroom>(FVector2D(x, y))->Init(false);
 		return;

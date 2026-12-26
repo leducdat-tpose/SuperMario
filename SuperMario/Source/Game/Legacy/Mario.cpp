@@ -6,6 +6,8 @@
 #include "debug.h"
 
 #include "Mario.h"
+#include "World.h"
+#include "ItemFactory.h"
 #include "Game.h"
 
 #include "Mushroom.h"
@@ -55,9 +57,9 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		MarioDecelerate();
 		if (abs(vx) > abs(maxVx)) vx = maxVx;
 		CheckingNextToWall();
-		// Drop a held shell that was deleted or disabled (paused) instead of using a stale pointer.
-		if (heldKoopas != nullptr && (heldKoopas->IsDeleted() || !heldKoopas->IsEnable())) heldKoopas = nullptr;
-		if (heldKoopas != nullptr) HoldKoopas();
+		// Drop a held shell that is gone instead of using a stale reference.
+		if (heldKoopas.IsSet() && GetHeldKoopas() == nullptr) heldKoopas = FActorHandle();
+		if (GetHeldKoopas() != nullptr) HoldKoopas();
 		// reset untouchable timer if untouchable time has passed
 		if (FGameClock::NowMs() - untouchable_start > MARIO_UNTOUCHABLE_TIME)
 		{
@@ -681,11 +683,17 @@ void CMario::StopKick()
 	kick_start = -1;
 }
 
+IHoldable* CMario::GetHeldKoopas() const
+{
+	UWorld* World = FItemFactory::GetPlayWorld();
+	return World != nullptr ? dynamic_cast<IHoldable*>(World->Resolve(heldKoopas)) : nullptr;
+}
+
 void CMario::HoldKoopas()
 {
 	if (level == MARIO_LEVEL_RACCOON) return;
 	if (keyRunDown == false) return;
-	IHoldable* shell = heldKoopas->AsHoldable();
+	IHoldable* shell = GetHeldKoopas();
 	if (shell->IsHeld())
 	{
 		if (nx > 0)
@@ -697,13 +705,13 @@ void CMario::ReleaseKoopas()
 {
 	if (level == MARIO_LEVEL_RACCOON) return;
 	if (keyRunDown == true) return;
-	IHoldable* shell = heldKoopas->AsHoldable();
-	if (shell->IsHeld())
+	IHoldable* shell = GetHeldKoopas();
+	if (shell != nullptr && shell->IsHeld())
 	{
 		this->SetState(MARIO_STATE_KICK);
 		shell->Kick(this->nx > 0 ? 1 : -1);
 	}
-	heldKoopas = nullptr;
+	heldKoopas = FActorHandle();
 }
 
 void CMario:: StartFly()

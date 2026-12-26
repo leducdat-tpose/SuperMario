@@ -112,6 +112,7 @@
     <ClInclude Include="Source\Game\Enemies\CheckFall.h" />
     <ClInclude Include="Source\Game\Enemies\FireBall.h" />
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
+    <ClInclude Include="Source\Game\Enemies\Koopas.h" />
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h" />
     <ClInclude Include="Source\Game\Items\Coin.h" />
     <ClInclude Include="Source\Game\Items\Mushroom.h" />
@@ -135,7 +136,6 @@
     <ClInclude Include="Source\Game\Legacy\IntroScene.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\Koopas.h" />
     <ClInclude Include="Source\Game\Legacy\LuckyBox.h" />
     <ClInclude Include="Source\Game\Legacy\Mario.h" />
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h" />
@@ -181,6 +181,7 @@
     <ClCompile Include="Source\Game\Enemies\CheckFall.cpp" />
     <ClCompile Include="Source\Game\Enemies\FireBall.cpp" />
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
+    <ClCompile Include="Source\Game\Enemies\Koopas.cpp" />
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
     <ClCompile Include="Source\Game\Items\Mushroom.cpp" />
@@ -199,7 +200,6 @@
     <ClCompile Include="Source\Game\Legacy\HitBox.cpp" />
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Koopas.cpp" />
     <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Legacy\Mario.cpp" />
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp" />

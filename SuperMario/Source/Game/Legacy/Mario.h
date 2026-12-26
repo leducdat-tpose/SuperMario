@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "EngineTypes.h"
 #include "PlayScene.h"
 #include "Animation.h"
 #include "Animations.h"
@@ -187,7 +188,7 @@
 class CMario : public CGameObject
 {
 	LPGAMEOBJECT hitbox;
-	LPGAMEOBJECT heldKoopas;
+	FActorHandle heldKoopas;	// the carried shell (an AKoopas)
 	BOOLEAN isFinishScene;
 	BOOLEAN isInSecret;
 	BOOLEAN isSitting;
@@ -234,7 +235,6 @@ public:
 	bool keyJumpDown;
 	CMario(float x, float y, bool isInIntroScene = false) : CGameObject(x, y)
 	{
-		heldKoopas = nullptr;
 		hitbox = nullptr;
 		isSitting = false;
 		isAttack = false;
@@ -310,7 +310,7 @@ public:
 	void FinishLevel() { isFinishScene = true; autoMoving = 1; }
 	int GetFacing() const { return nx; }
 	bool IsRunKeyHeld() const { return keyRunDown; }
-	void HoldShell(LPGAMEOBJECT Shell) { heldKoopas = Shell; }
+	void HoldShell(FActorHandle Shell) { heldKoopas = Shell; }
 	bool IsSitting() const { return isSitting; }
 	void SetInSecretRoom(bool bInSecret) { isInSecret = bInSecret; }
 	bool HasFinishedLevel() const { return isFinishScene; }
@@ -321,7 +321,8 @@ public:
 	void CheckingNextToWall();
 	void AllowToFly();
 	void Fly();
-	LPGAMEOBJECT GetHeldKoopas() const { return heldKoopas; }
+	// The carried shell, or nullptr (none, or it is gone).
+	IHoldable* GetHeldKoopas() const;
 	BOOLEAN GetIsOnPlatform() const { return isOnPlatform; }
 	BOOLEAN GetIsFly() const { return isFly; }
 	BOOLEAN GetAllowFly() const { return allowFly; }
