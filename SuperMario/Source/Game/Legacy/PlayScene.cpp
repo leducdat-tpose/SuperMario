@@ -1,3 +1,6 @@
+#include "ObjectPool.h"
+#include <algorithm>
+#include "Log.h"
 #include "DebugIds.h"
 #include <cmath>
 #include <iostream>
@@ -619,10 +622,15 @@ void CPlayScene::Render()
 	{
 		RenderMap();
 	}
-	// Actors are drawn among the legacy objects where the legacy list would have had them (by order
-	// key, see FDebugIds), so a migrated class keeps its place in the draw order.
+	// Gameplay actors (layers below Effects) are drawn among the legacy objects where the legacy list
+	// would have had them (by order key, see FDebugIds), so a migrated class keeps its place in the
+	// draw order. Effects and debug actors (Effects layer and above) are drawn over the world, by layer.
 	std::vector<const AActor*> actors;
-	if (world) world->ForEachActor([&actors](const AActor* actor) { actors.push_back(actor); });
+	std::vector<const AActor*> overlays;
+	if (world) world->ForEachActor([&](const AActor* actor)
+	{
+		(actor->RenderLayer >= ERenderLayer::Effects ? overlays : actors).push_back(actor);
+	});
 	std::stable_sort(actors.begin(), actors.end(),
 		[](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
 	size_t next = 0;
@@ -634,6 +642,9 @@ void CPlayScene::Render()
 		objects[i]->Render();
 	}
 	while (next < actors.size()) actors[next++]->Render();
+	std::stable_sort(overlays.begin(), overlays.end(),
+		[](const AActor* a, const AActor* b) { return a->RenderLayer < b->RenderLayer; });
+	for (const AActor* actor : overlays) actor->Render();
 	if (hud != nullptr) hud->Render();
 }
 
@@ -676,6 +687,15 @@ void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
 {
 	out.reserve(objects.size() + actorProxies.size());
 	size_t next = 0;
+#ifdef _DEBUG
+	// The merge needs the list keys in non-decreasing order (objects are only appended, Purge keeps
+	// order; objects added together, like the static map objects, share a key: no actor is between them).
+	for (size_t i = 1; i < objects.size(); i++)
+	{
+		if (objects[i]->GetListOrderKey() < objects[i - 1]->GetListOrderKey())
+			LOG(LogScene, Error, "list order keys decreasing at %d (object %d)", (int)i, objects[i]->GetDebugId());
+	}
+#endif
 	for (LPGAMEOBJECT obj : objects)
 	{
 		// Proxies go before the first legacy object added to the list after their actor was created.
@@ -698,6 +718,14 @@ void CPlayScene::AddObject(LPGAMEOBJECT obj)
 
 void CPlayScene::PushObject(LPGAMEOBJECT obj)
 {
+#ifdef _DEBUG
+	// Re-adding an object would re-stamp its key (breaking the merge order) and list it twice.
+	if (std::find(objects.begin(), objects.end(), obj) != objects.end())
+	{
+		LOG(LogScene, Error, "object %d added to the scene twice", obj->GetDebugId());
+		return;
+	}
+#endif
 	obj->SetListOrderKey(FDebugIds::ListOrderKeyNow());
 	objects.push_back(obj);
 }
@@ -739,6 +767,9 @@ void CPlayScene::Unload()
 	for (int i = 0; i < objects.size(); i++)
 		delete objects[i];
 	objects.clear();
+	// The effect pool's effects were objects of this scene: forget them, the next scene makes its own
+	// (the pool used to keep the deleted effects and reuse them after a reload).
+	CObjectPool::getInstance()->Unload();
 	// Static map objects were deleted with the objects above (they are always added to them).
 	listStaticObjects.clear();
 	bStaticObjectsAdded = false;
