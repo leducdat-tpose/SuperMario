@@ -70,7 +70,7 @@ protected:
 	// A play scene has to have player, right? 
 	LPGAMEOBJECT player;
 	// A hidden button
-	LPGAMEOBJECT hiddenbutton;
+	FActorHandle hiddenbutton;	// the level's AHiddenButton
 	//Player information or player status
 	LPGAMEOBJECT hud;
 	//Game over menu
@@ -102,7 +102,7 @@ public:
 	IPlayer* GetPlayerFacade() const;
 	// The current play scene's player facade, or nullptr.
 	static IPlayer* GetCurrentPlayer();
-	LPGAMEOBJECT GetHiddenButton() const { return hiddenbutton; }
+	class AHiddenButton* GetHiddenButton() const;
 	LPGAMEOBJECT GetGameOverMenu() const { return gameOverMenu; }
 	void SetIsDone(bool isDoneScene) { this->isDoneScene = isDoneScene; }
 	bool GetIsDone() const { return isDoneScene; }

@@ -22,6 +22,8 @@ public:
 	// Placed by its left/top edge instead of its centre: Min = location + MinOffset, Max = Min + BoxSize
 	// (a legacy box that was not centred on the object, like the platform's).
 	bool bUseMinOffset = false;
+	// Symmetric float edges: Min = centre - size / 2, Max = centre + size / 2 (the legacy portal).
+	bool bSymmetric = false;
 	FVector2D MinOffset;
 	// One-way from above: only a hit with normal (0, -1) counts (something landing on it), like the
 	// legacy soft platform.
@@ -41,6 +43,7 @@ public:
 	FBox2D GetCollisionBox() const override
 	{
 		FVector2D Center = GetWorldLocation();
+		if (bSymmetric) return FBox2D(FVector2D(Center.X - BoxSize.X / 2, Center.Y - BoxSize.Y / 2), FVector2D(Center.X + BoxSize.X / 2, Center.Y + BoxSize.Y / 2));
 		if (bUseMinOffset)
 		{
 			FVector2D Min(Center.X + MinOffset.X, Center.Y + MinOffset.Y);

@@ -44,7 +44,7 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 	CScene(id, filePath)
 {
 	player = NULL;
-	hiddenbutton = NULL;
+	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;
 	cameraIndexFollowY = 0;
@@ -258,11 +258,14 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_PIRANHAPLANT_NOT_SHOOT:
 		world->SpawnActor<APiranhaPlant>(FVector2D(x, y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT);
 		return;
-	case OBJECT_TYPE_TELEPORT: obj = new CTeleport(x, y); break;
+	case OBJECT_TYPE_TELEPORT: world->SpawnActor<ATeleport>(FVector2D(x, y)); return;
 	case OBJECT_TYPE_HIDDENBUTTON:
-		obj = new CHiddenButton(x, y);
-		hiddenbutton = (CHiddenButton*)obj;
-		break;
+	{
+		AHiddenButton* button = world->SpawnActor<AHiddenButton>(FVector2D(x, y));
+		button->Init();
+		hiddenbutton = button->GetHandle();
+		return;
+	}
 	case OBJECT_TYPE_GOLDBRICK: world->SpawnActor<ABrick>(FVector2D(x, y))->Init(TYPE_GOLD_BRICK); return;
 	case OBJECT_TYPE_PIPE:
 	{
@@ -271,7 +274,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		AddStaticObjects();
 		return;
 	}
-	case OBJECT_TYPE_RANDOMGADGET: obj = new CRandomGadget(x, y); break;
+	case OBJECT_TYPE_RANDOMGADGET: world->SpawnActor<ARandomGadget>(FVector2D(x, y)); return;
 	case OBJECT_TYPE_PLATFORM:
 	{
 		float cell_width = (float)atof(tokens[3].c_str());
@@ -290,8 +293,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		float r = (float)atof(tokens[3].c_str());
 		float b = (float)atof(tokens[4].c_str());
 		int scene_id = atoi(tokens[5].c_str());
-		obj = new CPortal(x, y, r, b, 0);
-		break;
+		// The legacy portal: positioned at (left, top), its box centred there, size right - left by bottom - top.
+		world->SpawnActor<APortal>(FVector2D(x, y))->Init(r - x, b - y);
+		return;
 	}
 	case OBJECT_TYPE_MAP:
 	{
@@ -793,6 +797,11 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	while (next < actors.size()) AddBoxes(actors[next++]);
 }
 
+AHiddenButton* CPlayScene::GetHiddenButton() const
+{
+	return world ? world->ResolveAs<AHiddenButton>(hiddenbutton) : nullptr;
+}
+
 IPlayer* CPlayScene::GetPlayerFacade() const { return dynamic_cast<IPlayer*>(player); }
 
 IPlayer* CPlayScene::GetCurrentPlayer()
@@ -872,7 +881,7 @@ void CPlayScene::Unload()
 	listPaths.clear();
 	// These pointed into the deleted objects.
 	player = NULL;
-	hiddenbutton = NULL;
+	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;
 	DebugOut(L"[INFO] Scene %d unloaded! \n", id);

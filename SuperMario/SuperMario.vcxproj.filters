@@ -207,9 +207,6 @@
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\HiddenButton.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\IntroScene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -237,12 +234,6 @@
     <ClInclude Include="Source\Game\Legacy\PlayScene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Portal.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\RandomGadget.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\SampleKeyEventHandler.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -253,9 +244,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Sprites.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Teleport.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Texture.h">
@@ -279,10 +267,22 @@
     <ClInclude Include="Source\Game\Level\Ground.h">
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Level\HiddenButton.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Level\LuckyBox.h">
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Level\Platform.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\Portal.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\RandomGadget.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\Teleport.h">
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Player\HitBox.h">
@@ -401,9 +401,6 @@
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -425,12 +422,6 @@
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Portal.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\RandomGadget.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\SampleKeyEventHandler.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -438,9 +429,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Sprites.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Teleport.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Textures.cpp">
@@ -461,10 +449,22 @@
     <ClCompile Include="Source\Game\Level\Ground.cpp">
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Level\HiddenButton.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Level\LuckyBox.cpp">
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Level\Platform.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\Portal.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\RandomGadget.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\Teleport.cpp">
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Player\HitBox.cpp">

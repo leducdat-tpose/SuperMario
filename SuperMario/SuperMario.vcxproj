@@ -129,7 +129,6 @@
     <ClInclude Include="Source\Game\Legacy\Game.h" />
     <ClInclude Include="Source\Game\Legacy\GameObject.h" />
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
-    <ClInclude Include="Source\Game\Legacy\HiddenButton.h" />
     <ClInclude Include="Source\Game\Legacy\IntroScene.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
@@ -139,13 +138,10 @@
     <ClInclude Include="Source\Game\Legacy\Player.h" />
     <ClInclude Include="Source\Game\Legacy\PlayerTypes.h" />
     <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
-    <ClInclude Include="Source\Game\Legacy\Portal.h" />
-    <ClInclude Include="Source\Game\Legacy\RandomGadget.h" />
     <ClInclude Include="Source\Game\Legacy\SampleKeyEventHandler.h" />
     <ClInclude Include="Source\Game\Legacy\Scene.h" />
     <ClInclude Include="Source\Game\Legacy\Sprite.h" />
     <ClInclude Include="Source\Game\Legacy\Sprites.h" />
-    <ClInclude Include="Source\Game\Legacy\Teleport.h" />
     <ClInclude Include="Source\Game\Legacy\Texture.h" />
     <ClInclude Include="Source\Game\Legacy\Textures.h" />
     <ClInclude Include="Source\Game\Legacy\TileMap.h" />
@@ -153,8 +149,12 @@
     <ClInclude Include="Source\Game\Legacy\Utils.h" />
     <ClInclude Include="Source\Game\Level\Brick.h" />
     <ClInclude Include="Source\Game\Level\Ground.h" />
+    <ClInclude Include="Source\Game\Level\HiddenButton.h" />
     <ClInclude Include="Source\Game\Level\LuckyBox.h" />
     <ClInclude Include="Source\Game\Level\Platform.h" />
+    <ClInclude Include="Source\Game\Level\Portal.h" />
+    <ClInclude Include="Source\Game\Level\RandomGadget.h" />
+    <ClInclude Include="Source\Game\Level\Teleport.h" />
     <ClInclude Include="Source\Game\Player\HitBox.h" />
     <ClInclude Include="Source\Game\Tests\GameTests.h" />
   </ItemGroup>
@@ -195,7 +195,6 @@
     <ClCompile Include="Source\Game\Legacy\Effects.cpp" />
     <ClCompile Include="Source\Game\Legacy\Game.cpp" />
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp" />
-    <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp" />
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
     <ClCompile Include="Source\Game\Legacy\Mario.cpp" />
@@ -203,20 +202,21 @@
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\Legacy\Player.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Portal.cpp" />
-    <ClCompile Include="Source\Game\Legacy\RandomGadget.cpp" />
     <ClCompile Include="Source\Game\Legacy\SampleKeyEventHandler.cpp" />
     <ClCompile Include="Source\Game\Legacy\Sprite.cpp" />
     <ClCompile Include="Source\Game\Legacy\Sprites.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Teleport.cpp" />
     <ClCompile Include="Source\Game\Legacy\Textures.cpp" />
     <ClCompile Include="Source\Game\Legacy\TileMap.cpp" />
     <ClCompile Include="Source\Game\Legacy\TileMaps.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
     <ClCompile Include="Source\Game\Level\Brick.cpp" />
     <ClCompile Include="Source\Game\Level\Ground.cpp" />
+    <ClCompile Include="Source\Game\Level\HiddenButton.cpp" />
     <ClCompile Include="Source\Game\Level\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Level\Platform.cpp" />
+    <ClCompile Include="Source\Game\Level\Portal.cpp" />
+    <ClCompile Include="Source\Game\Level\RandomGadget.cpp" />
+    <ClCompile Include="Source\Game\Level\Teleport.cpp" />
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp" />
   </ItemGroup>
