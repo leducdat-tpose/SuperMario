@@ -35,12 +35,19 @@ enum class EDamageType
 	Shell	// a koopa shell; it only hurts while sliding, which the target checks on the causer
 };
 
+// Everything a target needs about the hit, by value (filled by the source when it hits), so the
+// source can be a legacy object or an actor and the target never touches the source itself.
 struct FDamageEvent
 {
 	EDamageType Type;
-	CGameObject* Causer;		// the hit box or the shell
-	CCollisionEvent* Event;		// the collision that delivered it
+	int CauserState = 0;		// the shell's state (a shell only hurts while sliding)
+	float CauserX = 0, CauserY = 0;	// the causer's position when it hit
+	int CauserDirection = 1;	// the causer's facing (legacy nx)
+	float NormalX = 0, NormalY = 0;	// the collision normal as the causer saw it
 };
+
+// The damage event a legacy causer delivers with a collision.
+FDamageEvent MakeDamageEvent(EDamageType Type, CGameObject* Causer, const CCollisionEvent* Event);
 
 // Something a tail swing or a shell can hit. Each class reacts only to the damage types the legacy
 // handlers handled; other types do nothing.
@@ -92,4 +99,16 @@ class IPickup
 public:
 	virtual ~IPickup() = default;
 	virtual void OnPickedUp(CMario* Player, CCollisionEvent* Event) = 0;
+};
+
+// A shell the player can carry (not a dispatch role: the player takes it in IStompable's handler
+// and then talks to it through this). IsHeld: it is in the held state; SetHeldPosition: follow the
+// player's hands; Kick: let go of it, sliding in direction Dir (+1/-1).
+class IHoldable
+{
+public:
+	virtual ~IHoldable() = default;
+	virtual bool IsHeld() const = 0;
+	virtual void SetHeldPosition(float X, float Y) = 0;
+	virtual void Kick(int Dir) = 0;
 };

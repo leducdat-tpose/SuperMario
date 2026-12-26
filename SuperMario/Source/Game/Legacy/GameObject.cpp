@@ -1,3 +1,4 @@
+#include "GameplayInterfaces.h"
 #include <d3dx9.h>
 #include <algorithm>
 
@@ -58,4 +59,15 @@ CGameObject::CGameObject(ENoDebugId)
 CGameObject::~CGameObject()
 {
 
+}
+FDamageEvent MakeDamageEvent(EDamageType Type, CGameObject* Causer, const CCollisionEvent* Event)
+{
+	FDamageEvent Damage;
+	Damage.Type = Type;
+	Damage.CauserState = Causer->GetState();
+	Causer->GetPosition(Damage.CauserX, Damage.CauserY);
+	Damage.CauserDirection = Causer->GetDirection();
+	Damage.NormalX = Event->nx;
+	Damage.NormalY = Event->ny;
+	return Damage;
 }

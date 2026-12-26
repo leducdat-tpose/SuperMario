@@ -35,7 +35,7 @@ void CHitBox::OnNoCollision(DWORD dt)
 void CHitBox::OnCollisionWith(LPCOLLISIONEVENT e)
 {
 	if (IDamageable* damageable = e->obj->AsDamageable())
-		damageable->TakeDamage(FDamageEvent{ EDamageType::Tail, this, e });
+		damageable->TakeDamage(MakeDamageEvent(EDamageType::Tail, this, e));
 	SetEnable(false);
 }
 

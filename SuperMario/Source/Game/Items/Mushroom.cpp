@@ -3,6 +3,7 @@
 #include "Animations.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
+#include "RoleLookup.h"
 #include "LegacyDraw.h"
 #include "Mario.h"
 #include "ObjectPool.h"
@@ -31,17 +32,11 @@ void AMushroom::Tick(float DeltaMs)
 	MoveAndCollide(DeltaMs);
 }
 
-static bool IsMushroom(const ICollider* Other)
-{
-	const UBoxComponent* OtherBox = dynamic_cast<const UBoxComponent*>(Other);
-	return OtherBox != nullptr && dynamic_cast<AMushroom*>(OtherBox->GetOwner()) != nullptr;
-}
-
 void AMushroom::OnCollisionHit(const FHitResult& Hit)
 {
 	COVERAGE("Mushroom.Hit");
 	if (!Hit.Other->IsBlockingCollider()) return;
-	if (IsMushroom(Hit.Other)) return;
+	if (IsBoxOf<AMushroom>(Hit.Other)) return;
 	if (Hit.NormalY != 0) Velocity().Y = 0;
 	else if (Hit.NormalX != 0) Velocity().X = -Velocity().X;
 }

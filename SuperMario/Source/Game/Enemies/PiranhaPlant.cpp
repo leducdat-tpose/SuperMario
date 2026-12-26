@@ -139,7 +139,7 @@ void APiranhaPlant::TakeDamage(const FDamageEvent& Damage)
 	else
 	{
 		COVERAGE("Koopas.PiranhaPlant");
-		if (Damage.Causer->GetState() != KOOPAS_STATE_HIDE_MOVING) return;
+		if (Damage.CauserState != KOOPAS_STATE_HIDE_MOVING) return;
 		if (bHibernate) COVERAGE("Koopas.PiranhaPlant.Sinking");
 	}
 	FVector2D Location = GetActorLocation();

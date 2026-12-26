@@ -3,6 +3,7 @@
 #include "Animations.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
+#include "RoleLookup.h"
 #include "GameClock.h"
 #include "Koopas.h"
 #include "LegacyDraw.h"
@@ -58,17 +59,11 @@ void AGoomba::Tick(float DeltaMs)
 	MoveAndCollide(DeltaMs);
 }
 
-static bool IsGoomba(const ICollider* Other)
-{
-	const UBoxComponent* OtherBox = dynamic_cast<const UBoxComponent*>(Other);
-	return OtherBox != nullptr && dynamic_cast<AGoomba*>(OtherBox->GetOwner()) != nullptr;
-}
-
 void AGoomba::OnCollisionHit(const FHitResult& Hit)
 {
 	COVERAGE("Goomba.Hit");
 	if (!Hit.Other->IsBlockingCollider()) return;
-	if (IsGoomba(Hit.Other)) return;
+	if (IsBoxOf<AGoomba>(Hit.Other)) return;
 	if (Hit.NormalY < 0 && State == PARAGOOMBA_STATE_FLY)
 	{
 		COVERAGE("Goomba.ParaLand");
@@ -191,7 +186,7 @@ void AGoomba::TakeDamage(const FDamageEvent& Damage)
 	else if (Damage.Type == EDamageType::Shell)
 	{
 		COVERAGE("Koopas.Goomba");
-		if (Damage.Causer->GetState() == KOOPAS_STATE_HIDE_MOVING)
+		if (Damage.CauserState == KOOPAS_STATE_HIDE_MOVING)
 		{
 			if (State == PARAGOOMBA_STATE_WALKING || State == PARAGOOMBA_STATE_FLY)
 			{

@@ -10,7 +10,6 @@
 
 #include "Mushroom.h"
 #include "Portal.h"
-#include "Koopas.h"
 #include "LuckyBox.h"
 #include "SuperLeaf.h"
 #include "FireBall.h"
@@ -686,25 +685,23 @@ void CMario::HoldKoopas()
 {
 	if (level == MARIO_LEVEL_RACCOON) return;
 	if (keyRunDown == false) return;
-	CKoopas* koopas = dynamic_cast<CKoopas*>(heldKoopas);
-	if (koopas->GetState() == KOOPAS_STATE_HELD)
+	IHoldable* shell = heldKoopas->AsHoldable();
+	if (shell->IsHeld())
 	{
 		if (nx > 0)
-			koopas->SetPosition(this->x + 13, this->y - 2);
-		else koopas->SetPosition(this->x - 13, this->y - 2);
+			shell->SetHeldPosition(this->x + 13, this->y - 2);
+		else shell->SetHeldPosition(this->x - 13, this->y - 2);
 	}
 }
 void CMario::ReleaseKoopas()
 {
 	if (level == MARIO_LEVEL_RACCOON) return;
 	if (keyRunDown == true) return;
-	CKoopas* koopas = dynamic_cast<CKoopas*>(heldKoopas);
-	if (heldKoopas->GetState() == KOOPAS_STATE_HELD)
+	IHoldable* shell = heldKoopas->AsHoldable();
+	if (shell->IsHeld())
 	{
 		this->SetState(MARIO_STATE_KICK);
-		if (this->nx > 0)koopas->SetDirKicked(1);
-		else koopas->SetDirKicked(-1);
-		koopas->SetState(KOOPAS_STATE_HIDE_MOVING);
+		shell->Kick(this->nx > 0 ? 1 : -1);
 	}
 	heldKoopas = nullptr;
 }

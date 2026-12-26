@@ -4,7 +4,7 @@
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "GameClock.h"
-#include "LegacyCollision.h"
+#include "RoleLookup.h"
 #include "Mario.h"
 #include "ObjectPool.h"
 #include "World.h"
@@ -39,20 +39,10 @@ void ACoin::Tick(float DeltaMs)
 }
 
 
-// The lucky box is the only IBumpable (a legacy object, or a migrated actor implementing the role).
-static bool IsBumpable(const ICollider* Other)
-{
-	if (const FLegacyCollider* Legacy = dynamic_cast<const FLegacyCollider*>(Other))
-		return Legacy->GetLegacyObject()->AsBumpable() != nullptr;
-	if (const UBoxComponent* OtherBox = dynamic_cast<const UBoxComponent*>(Other))
-		return dynamic_cast<IBumpable*>(OtherBox->GetOwner()) != nullptr;
-	return false;
-}
-
 void ACoin::OnCollisionHit(const FHitResult& Hit)
 {
 	COVERAGE("Coin.Hit");
-	if (!IsBumpable(Hit.Other)) return;
+	if (FindRole<IBumpable>(Hit.Other) == nullptr) return;	// the lucky box is the only IBumpable
 	// A coin from a box vanishes when it falls back onto one.
 	COVERAGE("Coin.Luckybox");
 	if (Hit.NormalY < 0)

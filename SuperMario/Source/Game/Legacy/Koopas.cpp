@@ -46,7 +46,7 @@ void CKoopas::OnCollisionWith(LPCOLLISIONEVENT e)
 {
 	// Every koopa delivers shell hits; the targets only react while this koopa is a sliding shell.
 	if (IDamageable* damageable = e->obj->AsDamageable())
-		damageable->TakeDamage(FDamageEvent{ EDamageType::Shell, this, e });
+		damageable->TakeDamage(MakeDamageEvent(EDamageType::Shell, this, e));
 	if (!e->obj->IsBlocking()) return;
 	if (dynamic_cast<CKoopas*>(e->obj)) return;
 	if (e->ny < 0 && (state == PARAKOOPAS_STATE_FLY_LEFT|| state == PARAKOOPAS_STATE_FLY_RIGHT))
@@ -334,7 +334,7 @@ void CKoopas::TakeDamage(const FDamageEvent& Damage)
 	if (koopasState == KOOPAS_STATE_HIDE || koopasState == KOOPAS_STATE_HIDE_FLIP)
 	{
 		// A resting shell is knocked away in the direction of the swing.
-		SetDirKicked(Damage.Causer->GetDirection() >= 0 ? 1 : -1);
+		SetDirKicked(Damage.CauserDirection >= 0 ? 1 : -1);
 		SetState(KOOPAS_STATE_HIDE_MOVING);
 	}
 	else

@@ -3,6 +3,7 @@
 #include "Animations.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
+#include "RoleLookup.h"
 #include "GameClock.h"
 #include "LegacyDraw.h"
 #include "Mario.h"
@@ -37,17 +38,11 @@ void ASuperLeaf::Tick(float DeltaMs)
 	MoveAndCollide(DeltaMs);
 }
 
-static bool IsSuperLeaf(const ICollider* Other)
-{
-	const UBoxComponent* OtherBox = dynamic_cast<const UBoxComponent*>(Other);
-	return OtherBox != nullptr && dynamic_cast<ASuperLeaf*>(OtherBox->GetOwner()) != nullptr;
-}
-
 void ASuperLeaf::OnCollisionHit(const FHitResult& Hit)
 {
 	COVERAGE("SuperLeaf.Hit");
 	if (!Hit.Other->IsBlockingCollider()) return;
-	if (IsSuperLeaf(Hit.Other)) return;
+	if (IsBoxOf<ASuperLeaf>(Hit.Other)) return;
 	if (Hit.NormalY != 0)
 	{
 		COVERAGE("SuperLeaf.Landed");

@@ -138,6 +138,9 @@
     <ClInclude Include="Source\Game\Bridge\LegacyDraw.h">
       <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Bridge\RoleLookup.h">
+      <Filter>Source\Game\Bridge</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Enemies\FireBall.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>

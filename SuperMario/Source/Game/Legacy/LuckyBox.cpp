@@ -82,7 +82,7 @@ void CLuckyBox::TakeDamage(const FDamageEvent& Damage)
 {
 	if (Damage.Type != EDamageType::Shell) return;
 	COVERAGE("Koopas.LuckyBox");
-	if (Damage.Causer->GetState() == KOOPAS_STATE_HIDE_MOVING)
+	if (Damage.CauserState == KOOPAS_STATE_HIDE_MOVING)
 	{
 		Bump();
 		if (!GetIsCollected())

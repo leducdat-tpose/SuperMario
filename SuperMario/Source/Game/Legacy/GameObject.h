@@ -20,6 +20,7 @@ class IBumpable;
 class IHarmful;
 class ITrigger;
 class IPressable;
+class IHoldable;
 
 #define ID_TEX_BBOX -100		// special texture to draw object bounding box
 #define BBOX_ALPHA 0.25f		// Bounding box transparency
@@ -116,6 +117,7 @@ public:
 	virtual IHarmful* AsHarmful() { return nullptr; }
 	virtual ITrigger* AsTrigger() { return nullptr; }
 	virtual IPressable* AsPressable() { return nullptr; }
+	virtual IHoldable* AsHoldable() { return nullptr; }
 
 	virtual ~CGameObject();
 

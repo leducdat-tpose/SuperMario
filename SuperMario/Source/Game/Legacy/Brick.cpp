@@ -78,10 +78,10 @@ void CBrick::TakeDamage(const FDamageEvent& Damage)
 		COVERAGE("Koopas.Brick");
 		if (GetType() != TYPE_GOLD_BRICK)
 			return;
-		if (Damage.Causer->GetState() == KOOPAS_STATE_HIDE_MOVING)
+		if (Damage.CauserState == KOOPAS_STATE_HIDE_MOVING)
 		{
-			if (Damage.Event->nx != 0) Delete();
-			CObjectPool::getInstance()->getEffectBreakBrick(Damage.Causer->GetPositionX(), Damage.Causer->GetPositionY());
+			if (Damage.NormalX != 0) Delete();
+			CObjectPool::getInstance()->getEffectBreakBrick(Damage.CauserX, Damage.CauserY);
 		}
 	}
 }

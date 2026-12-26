@@ -49,7 +49,7 @@
 
 #pragma endregion
 
-class CKoopas : public CGameObject, public IStompable, public IDamageable
+class CKoopas : public CGameObject, public IStompable, public IDamageable, public IHoldable
 {
 protected:
 	float ax;
@@ -74,6 +74,10 @@ public:
 	IDamageable* AsDamageable() override { return this; }
 	void TakeDamage(const FDamageEvent& Damage) override;
 	IStompable* AsStompable() override { return this; }
+	IHoldable* AsHoldable() override { return this; }
+	bool IsHeld() const override { return state == KOOPAS_STATE_HELD; }
+	void SetHeldPosition(float X, float Y) override { SetPosition(X, Y); }
+	void Kick(int Dir) override { SetDirKicked(Dir); SetState(KOOPAS_STATE_HIDE_MOVING); }
 	void OnStomped(CMario* Player, CCollisionEvent* e) override;
 	void OnTouchedFromSide(CMario* Player, CCollisionEvent* e) override;
 	CKoopas(float x, float y, bool specialAbility);

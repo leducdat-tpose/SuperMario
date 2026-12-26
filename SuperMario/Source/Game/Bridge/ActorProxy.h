@@ -56,6 +56,7 @@ public:
 	IHarmful* AsHarmful() override;
 	ITrigger* AsTrigger() override;
 	IDamageable* AsDamageable() override;
+	IHoldable* AsHoldable() override;
 
 private:
 	template <typename TRole> TRole* RoleOfActor() const { return dynamic_cast<TRole*>(GetActor()); }

@@ -78,3 +78,4 @@ IBumpable* CActorProxy::AsBumpable() { return RoleOfActor<IBumpable>(); }
 IHarmful* CActorProxy::AsHarmful() { return RoleOfActor<IHarmful>(); }
 ITrigger* CActorProxy::AsTrigger() { return RoleOfActor<ITrigger>(); }
 IDamageable* CActorProxy::AsDamageable() { return RoleOfActor<IDamageable>(); }
+IHoldable* CActorProxy::AsHoldable() { return RoleOfActor<IHoldable>(); }
