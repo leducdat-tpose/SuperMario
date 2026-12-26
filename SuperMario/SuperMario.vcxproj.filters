@@ -183,9 +183,6 @@
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Brick.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Collision.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -220,9 +217,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\LuckyBox.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Mario.h">
@@ -279,7 +273,13 @@
     <ClInclude Include="Source\Game\Legacy\Utils.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Level\Brick.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Level\Ground.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\LuckyBox.h">
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Level\Platform.h">
@@ -383,9 +383,6 @@
     <ClCompile Include="Source\Game\Legacy\Animations.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Brick.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Collision.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -411,9 +408,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Mario.cpp">
@@ -461,7 +455,13 @@
     <ClCompile Include="Source\Game\Legacy\Utils.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Level\Brick.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Level\Ground.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\LuckyBox.cpp">
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Level\Platform.cpp">

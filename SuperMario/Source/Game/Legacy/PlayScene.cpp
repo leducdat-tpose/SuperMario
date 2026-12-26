@@ -20,6 +20,7 @@
 #include "Mushroom.h"
 #include "Platform.h"
 #include "LuckyBox.h"
+#include "Brick.h"
 #include "Koopas.h"
 #include "Ground.h"
 #include "PiranhaPlant.h"
@@ -230,12 +231,12 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		// An actor: it takes its creation id here, in file order, like the legacy object did.
 		world->SpawnActor<AGoomba>(FVector2D(x, y))->Init(object_type == OBJECT_TYPE_PARAGOOMBA);
 		return;
-	case OBJECT_TYPE_BRICK: obj = new CBrick(x, y); break;
+	case OBJECT_TYPE_BRICK: world->SpawnActor<ABrick>(FVector2D(x, y))->Init(TYPE_NORMAL_BRICK); return;
 	case OBJECT_TYPE_COIN:
 		// An actor: it takes its creation id here, in file order, like the legacy object did.
 		world->SpawnActor<ACoin>(FVector2D(x, y));
 		return;
-	case OBJECT_TYPE_LUCKYBOX: obj = new CLuckyBox(x, y); break;
+	case OBJECT_TYPE_LUCKYBOX: world->SpawnActor<ALuckyBox>(FVector2D(x, y))->Init(OBJECT_TYPE_COIN); return;
 	case OBJECT_TYPE_KOOPAS:
 	case OBJECT_TYPE_PARAKOOPAS:
 		// An actor: it takes its creation id here (its sensor the next one), in file order.
@@ -253,7 +254,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_SUPERLEAF:
 		world->SpawnActor<ASuperLeaf>(FVector2D(x, y))->Init();
 		return;
-	case OBJECT_TYPE_LUCKYBOX_MUSHROOM: obj = new CLuckyBox(x, y, OBJECT_TYPE_MUSHROOM); break;
+	case OBJECT_TYPE_LUCKYBOX_MUSHROOM: world->SpawnActor<ALuckyBox>(FVector2D(x, y))->Init(OBJECT_TYPE_MUSHROOM); return;
 	case OBJECT_TYPE_PIRANHAPLANT_NOT_SHOOT:
 		world->SpawnActor<APiranhaPlant>(FVector2D(x, y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT);
 		return;
@@ -262,7 +263,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		obj = new CHiddenButton(x, y);
 		hiddenbutton = (CHiddenButton*)obj;
 		break;
-	case OBJECT_TYPE_GOLDBRICK: obj = new CBrick(x, y, TYPE_GOLD_BRICK); break;
+	case OBJECT_TYPE_GOLDBRICK: world->SpawnActor<ABrick>(FVector2D(x, y))->Init(TYPE_GOLD_BRICK); return;
 	case OBJECT_TYPE_PIPE:
 	{
 		// Marks where the static map objects go in the draw order. They are added once; if the scene

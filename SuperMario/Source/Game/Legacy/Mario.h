@@ -1,4 +1,5 @@
 #pragma once
+#include "GameplayInterfaces.h"
 #include "GameObject.h"
 #include "PlayerTypes.h"
 #include "EngineTypes.h"

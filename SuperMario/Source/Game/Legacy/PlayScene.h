@@ -1,4 +1,5 @@
 #pragma once
+#include "GameplayInterfaces.h"
 
 
 #include <vector>
@@ -7,7 +8,6 @@
 #include "Textures.h"
 #include "Scene.h"
 #include "GameObject.h"
-#include "Brick.h"
 #include "Mario.h"
 #include "TileMaps.h"
 #include "Define.h"

@@ -121,7 +121,6 @@
     <ClInclude Include="Source\Game\Legacy\AnimationFrame.h" />
     <ClInclude Include="Source\Game\Legacy\Animations.h" />
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h" />
-    <ClInclude Include="Source\Game\Legacy\Brick.h" />
     <ClInclude Include="Source\Game\Legacy\Collision.h" />
     <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
@@ -134,7 +133,6 @@
     <ClInclude Include="Source\Game\Legacy\IntroScene.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\LuckyBox.h" />
     <ClInclude Include="Source\Game\Legacy\Mario.h" />
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h" />
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h" />
@@ -153,7 +151,9 @@
     <ClInclude Include="Source\Game\Legacy\TileMap.h" />
     <ClInclude Include="Source\Game\Legacy\TileMaps.h" />
     <ClInclude Include="Source\Game\Legacy\Utils.h" />
+    <ClInclude Include="Source\Game\Level\Brick.h" />
     <ClInclude Include="Source\Game\Level\Ground.h" />
+    <ClInclude Include="Source\Game\Level\LuckyBox.h" />
     <ClInclude Include="Source\Game\Level\Platform.h" />
     <ClInclude Include="Source\Game\Player\HitBox.h" />
     <ClInclude Include="Source\Game\Tests\GameTests.h" />
@@ -189,7 +189,6 @@
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animation.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animations.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Brick.cpp" />
     <ClCompile Include="Source\Game\Legacy\Collision.cpp" />
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
@@ -199,7 +198,6 @@
     <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp" />
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
-    <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Legacy\Mario.cpp" />
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp" />
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp" />
@@ -215,7 +213,9 @@
     <ClCompile Include="Source\Game\Legacy\TileMap.cpp" />
     <ClCompile Include="Source\Game\Legacy\TileMaps.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
+    <ClCompile Include="Source\Game\Level\Brick.cpp" />
     <ClCompile Include="Source\Game\Level\Ground.cpp" />
+    <ClCompile Include="Source\Game\Level\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Level\Platform.cpp" />
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp" />

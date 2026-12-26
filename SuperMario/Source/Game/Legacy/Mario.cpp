@@ -12,7 +12,6 @@
 
 #include "Mushroom.h"
 #include "Portal.h"
-#include "LuckyBox.h"
 #include "SuperLeaf.h"
 #include "FireBall.h"
 #include "PiranhaPlant.h"
