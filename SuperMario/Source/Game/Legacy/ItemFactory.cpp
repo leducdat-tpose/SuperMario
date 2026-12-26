@@ -56,7 +56,9 @@ void FItemFactory::SpawnSuperLeaf(float X, float Y)
 
 void FItemFactory::SpawnFireBall(float X, float Y, float DistanceX, float DistanceY)
 {
-	AddToScene(new CFireBall(X, Y, DistanceX, DistanceY), L"fireball");
+	UWorld* World = GetPlayWorld();
+	if (World == nullptr) { DebugOut(L"[ERROR] Can't spawn fireball: no play scene\n"); return; }
+	World->SpawnActor<AFireBall>(FVector2D(X, Y))->Init(DistanceX, DistanceY);
 }
 
 FActorHandle FItemFactory::SpawnBrickCoin(float X, float Y)

@@ -1,0 +1,63 @@
+#include "FireBall.h"
+
+#include "Animations.h"
+#include "BoxComponent.h"
+#include "Coverage.h"
+#include "GameClock.h"
+#include "LegacyDraw.h"
+#include "Mario.h"
+
+AFireBall::AFireBall()
+{
+	RenderLayer = ERenderLayer::Enemies;
+	Box->BoxSize = FVector2D(FIREBALL_BBOX_WIDTH, FIREBALL_BBOX_HEIGHT);
+	bCanScan = false;
+}
+
+void AFireBall::Init(float DistanceX, float DistanceY)
+{
+	if (DistanceX < 0 && DistanceY > 0)
+	{
+		Accel = FVector2D(-FIREBALL_SPEED, FIREBALL_GRAVITY);
+	}
+	else if (DistanceX > 0 && DistanceY > 0)
+	{
+		Accel = FVector2D(FIREBALL_SPEED, FIREBALL_GRAVITY);
+	}
+	else if (DistanceX < 0 && DistanceY < 0)
+	{
+		Accel = FVector2D(-FIREBALL_SPEED, -FIREBALL_GRAVITY);
+	}
+	else if (DistanceX > 0 && DistanceY < 0)
+	{
+		Accel = FVector2D(FIREBALL_SPEED, -FIREBALL_GRAVITY);
+	}
+	DisableStartMs = FGameClock::NowMs();
+}
+
+void AFireBall::Tick(float DeltaMs)
+{
+	// Assigned, not integrated (velocity = accel * dt), as the legacy fireball did.
+	// TODO(movement): only matches the original tuning because the step is fixed.
+	Velocity().Y = Accel.Y * DeltaMs;
+	Velocity().X = Accel.X * DeltaMs;
+	if (FGameClock::NowMs() - DisableStartMs > FIREBALL_TIME_ENABLE)
+	{
+		Destroy();	// like the legacy Delete(): Process below then does nothing (inactive source)
+	}
+	MoveAndCollide(DeltaMs);
+}
+
+void AFireBall::Render() const
+{
+	FVector2D Location = GetActorLocation();
+	CAnimations::GetInstance()->Get(ID_ANI_FIREBALL)->Render(Location.X, Location.Y);
+	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+}
+
+// Moved from CMario::OnCollisionWithFireBall, by way of CFireBall.
+void AFireBall::OnTouchedPlayer(CMario* Player, CCollisionEvent* Event)
+{
+	COVERAGE("Mario.FireBall");
+	Player->DamagedMario();
+}

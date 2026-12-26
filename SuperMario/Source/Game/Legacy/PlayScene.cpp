@@ -234,7 +234,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		world->SpawnActor<AMushroom>(FVector2D(x, y))->Init(false);
 		return;
 	case OBJECT_TYPE_PIRANHAPLANT: obj = new CPiranhaPlant(x, y); break;
-	case OBJECT_TYPE_FIREBALL: obj = new CFireBall(x, y, 0, 0); break;
+	case OBJECT_TYPE_FIREBALL:
+		world->SpawnActor<AFireBall>(FVector2D(x, y))->Init(0, 0);
+		return;
 	case OBJECT_TYPE_SUPERLEAF:
 		world->SpawnActor<ASuperLeaf>(FVector2D(x, y))->Init();
 		return;

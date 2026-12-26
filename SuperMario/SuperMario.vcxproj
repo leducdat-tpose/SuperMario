@@ -108,6 +108,7 @@
     <ClInclude Include="Source\Game\Bridge\ActorProxy.h" />
     <ClInclude Include="Source\Game\Bridge\LegacyCollision.h" />
     <ClInclude Include="Source\Game\Bridge\LegacyDraw.h" />
+    <ClInclude Include="Source\Game\Enemies\FireBall.h" />
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
     <ClInclude Include="Source\Game\Items\Coin.h" />
     <ClInclude Include="Source\Game\Items\Mushroom.h" />
@@ -123,7 +124,6 @@
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
     <ClInclude Include="Source\Game\Legacy\Effects.h" />
-    <ClInclude Include="Source\Game\Legacy\FireBall.h" />
     <ClInclude Include="Source\Game\Legacy\Game.h" />
     <ClInclude Include="Source\Game\Legacy\GameObject.h" />
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
@@ -177,6 +177,7 @@
     <ClCompile Include="Source\Game\Bridge\ActorProxy.cpp" />
     <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp" />
     <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp" />
+    <ClCompile Include="Source\Game\Enemies\FireBall.cpp" />
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
     <ClCompile Include="Source\Game\Items\Mushroom.cpp" />
@@ -189,7 +190,6 @@
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
     <ClCompile Include="Source\Game\Legacy\Effects.cpp" />
-    <ClCompile Include="Source\Game\Legacy\FireBall.cpp" />
     <ClCompile Include="Source\Game\Legacy\Game.cpp" />
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp" />
     <ClCompile Include="Source\Game\Legacy\Ground.cpp" />
