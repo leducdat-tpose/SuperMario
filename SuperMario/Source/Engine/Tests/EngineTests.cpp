@@ -453,6 +453,12 @@ namespace
 				CHECK(B.Min.X == l && B.Min.Y == t && B.Max.X == r && B.Max.Y == b);
 			}
 		}
+		UBoxComponent Live;
+		bool bAlive = true;
+		Live.BlockingQuery = [&bAlive]() { return bAlive; };
+		CHECK(Live.IsBlockingCollider());
+		bAlive = false;
+		CHECK(!Live.IsBlockingCollider());
 		UBoxComponent OneWay;
 		OneWay.bOneWayTop = true;
 		CHECK(OneWay.AcceptsHit(0, -1) && !OneWay.AcceptsHit(0, 1) && !OneWay.AcceptsHit(1, 0));

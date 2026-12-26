@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include "ActorComponent.h"
 #include "CollisionSystem.h"
 #include "Delegate.h"
@@ -29,6 +31,9 @@ public:
 	// legacy soft platform.
 	bool bOneWayTop = false;
 	bool bBlocking = true;
+	// Optional: decides blocking live instead of bBlocking (an owner whose blocking depends on its
+	// state, like the player: blocking while alive and not untouchable).
+	std::function<bool()> BlockingQuery;
 	bool bCollisionEnabled = true;
 	// Velocity of the box this step (px/ms), used by other movers' relative sweeps like the legacy vx/vy
 	// fields, which keep their value from step to step. Set by the movement component that moves the
@@ -55,7 +60,7 @@ public:
 		return FBox2D(Min, FVector2D(Min.X + BoxSize.X, Min.Y + BoxSize.Y));
 	}
 	FVector2D GetCollisionVelocity() const override { return Velocity; }
-	bool IsBlockingCollider() const override { return bBlocking; }
+	bool IsBlockingCollider() const override { return BlockingQuery ? BlockingQuery() : bBlocking; }
 	bool IsColliderActive() const override { return bCollisionEnabled && !IsPendingKill(); }
 	bool IsColliderDeleted() const override { return IsPendingKill(); }
 	bool AcceptsHit(float NormalX, float NormalY) const override { return !bOneWayTop || (NormalX == 0 && NormalY == -1); }
