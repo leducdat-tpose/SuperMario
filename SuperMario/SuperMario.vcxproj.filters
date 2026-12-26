@@ -40,6 +40,9 @@
     <Filter Include="Source\Game\Bridge">
       <UniqueIdentifier>{b12a8f79-1d2d-5ce9-8f64-60d15d0ce087}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Enemies">
+      <UniqueIdentifier>{83e522e5-c6d1-5337-8c40-2733f1d888e3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Items">
       <UniqueIdentifier>{aef18b03-8859-5971-823a-bd5940c0264a}</UniqueIdentifier>
     </Filter>
@@ -126,6 +129,12 @@
     <ClInclude Include="Source\Game\Bridge\LegacyCollision.h">
       <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Bridge\LegacyDraw.h">
+      <Filter>Source\Game\Bridge</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Enemies\Goomba.h">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Items\Coin.h">
       <Filter>Source\Game\Items</Filter>
     </ClInclude>
@@ -172,9 +181,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Goomba.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Ground.h">
@@ -323,6 +329,12 @@
     <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp">
       <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp">
+      <Filter>Source\Game\Bridge</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Enemies\Goomba.cpp">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Items\Coin.cpp">
       <Filter>Source\Game\Items</Filter>
     </ClCompile>
@@ -357,9 +369,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Goomba.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Ground.cpp">

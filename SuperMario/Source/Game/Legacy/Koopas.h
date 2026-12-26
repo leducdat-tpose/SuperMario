@@ -3,7 +3,6 @@
 #include "GameObject.h"
 #include "PlayScene.h"
 #include "CheckFall.h"
-#include "Goomba.h"
 #include "LuckyBox.h"
 #include "Brick.h"
 

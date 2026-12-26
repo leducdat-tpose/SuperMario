@@ -9,7 +9,6 @@
 #include "Game.h"
 
 #include "Mushroom.h"
-#include "Goomba.h"
 #include "Portal.h"
 #include "Koopas.h"
 #include "LuckyBox.h"

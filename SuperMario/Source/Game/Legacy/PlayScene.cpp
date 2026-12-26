@@ -15,6 +15,7 @@
 #include "Sprites.h"
 #include "Portal.h"
 #include "Coin.h"
+#include "Goomba.h"
 #include "Mushroom.h"
 #include "Platform.h"
 #include "LuckyBox.h"
@@ -216,8 +217,11 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 
 		DebugOut(L"[INFO] Player object has been created!\n");
 		break;
-	case OBJECT_TYPE_GOOMBA: obj = new CGoomba(x, y, false); break;
-	case OBJECT_TYPE_PARAGOOMBA: obj = new CGoomba(x, y, true); break;
+	case OBJECT_TYPE_GOOMBA:
+	case OBJECT_TYPE_PARAGOOMBA:
+		// An actor: it takes its creation id here, in file order, like the legacy object did.
+		world->SpawnActor<AGoomba>(FVector2D(x, y))->Init(object_type == OBJECT_TYPE_PARAGOOMBA);
+		return;
 	case OBJECT_TYPE_BRICK: obj = new CBrick(x, y); break;
 	case OBJECT_TYPE_COIN:
 		// An actor: it takes its creation id here, in file order, like the legacy object did.

@@ -427,4 +427,6 @@ Bước 2 (tuỳ chọn): Tiled.
   - `IPressable` cho nút ẩn; bản Debug báo lỗi khi một object có hơn một vai trò mà Mario xử lý.
   - Object cũ va chạm với actor qua `CActorProxy` (`Source/Game/Bridge`): mỗi box của actor có một proxy sống cùng actor, đọc live box/vận tốc/xoá, chèn vào coObjects theo id tạo, vai trò chuyển tiếp sang actor. `FItemFactory` là nơi duy nhất tạo item trong lúc chơi.
   - **Coin đã chuyển:** `ACoin` (`Source/Game/Items`) thay `CCoin` (coin đặt sẵn, coin từ LuckyBox, coin của gạch vàng qua `FActorHandle`). Loader tạo actor theo thứ tự file rồi `FlushPending`; `FBox2D::FromCenter` làm tròn như `GetBoundingBox` cũ. Golden chỉ đổi `o=` (coin rời danh sách cũ).
-  - **Còn lại:** component sprite/flipbook, input, pawn, controller; chuyển Goomba, cuối cùng là Mario.
+  - Object cũ và actor update trong một vòng theo order key (actor: id tạo; object cũ: lúc vào danh sách), nên class đã chuyển giữ đúng chỗ trong thứ tự update, va chạm và vẽ. Actor vào world giữa bước thì tick trong bước đó nhưng chưa làm mục tiêu va chạm. Timer chạy đầu bước.
+  - **Goomba đã chuyển:** `AGoomba` (`Source/Game/Enemies`) thay `CGoomba` (Goomba, Paragoomba; `IStompable`, `IDamageable` qua proxy; box làm tròn như code cũ cho kích thước lẻ). Golden chỉ đổi `o=`.
+  - **Còn lại:** component sprite/flipbook (+ tool animation), input, pawn, controller; Koopa, các item còn lại; cuối cùng là Mario.
