@@ -1,0 +1,28 @@
+# A sliding shell hits the piranha plant while it sinks back into its pipe (Koopas.PiranhaPlant.Sinking).
+# As in koopa_plant, the kicked shell is placed level with the plant (no natural route in level 1).
+# Timing: the plant rises (~55 steps), waits PIRANHAPLANT_SHOOT_DELAY_TIME, then sinks.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 578 320    # stomp the first koopa into its shell
+wait_until state Koopas 300 60
+teleport 552 360    # left of the resting shell
+wait 10
+press RIGHT         # side kick: the shell slides
+wait_until state Koopas 900 40
+release RIGHT
+objects 120
+teleport 120 390    # within range of the plant at x=360, out of its fireball's way
+wait 147            # the plant rose, waited and has started to sink
+place 318 334 343 0.21 0  # the sliding shell level with the sinking plant, above the pipe top
+wait 20
+objects 120
+state after
+expect_coverage Koopas.PiranhaPlant Koopas.PiranhaPlant.Sinking PiranhaPlant.Shoot
+quit

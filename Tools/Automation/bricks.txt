@@ -35,4 +35,5 @@ objects 150
 state bricks_back
 shot ../Saved/Automation/bricks/03_back.png
 expect_coverage HitBox.Brick Mario.HiddenButton Brick.ChangeToCoin Mario.Coin Brick.ChangeBackToBrick
+expect_coverage PiranhaPlant.NoShoot   # the non-shooting plant near the bricks rises and sinks
 quit

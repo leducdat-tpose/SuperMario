@@ -233,7 +233,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_MUSHROOM:
 		world->SpawnActor<AMushroom>(FVector2D(x, y))->Init(false);
 		return;
-	case OBJECT_TYPE_PIRANHAPLANT: obj = new CPiranhaPlant(x, y); break;
+	case OBJECT_TYPE_PIRANHAPLANT:
+		world->SpawnActor<APiranhaPlant>(FVector2D(x, y))->Init(PIRANHAPLANT_TYPE_SHOOT);
+		return;
 	case OBJECT_TYPE_FIREBALL:
 		world->SpawnActor<AFireBall>(FVector2D(x, y))->Init(0, 0);
 		return;
@@ -241,7 +243,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		world->SpawnActor<ASuperLeaf>(FVector2D(x, y))->Init();
 		return;
 	case OBJECT_TYPE_LUCKYBOX_MUSHROOM: obj = new CLuckyBox(x, y, OBJECT_TYPE_MUSHROOM); break;
-	case OBJECT_TYPE_PIRANHAPLANT_NOT_SHOOT: obj = new CPiranhaPlant(x, y, PIRANHAPLANT_TYPE_NOT_SHOOT); break;
+	case OBJECT_TYPE_PIRANHAPLANT_NOT_SHOOT:
+		world->SpawnActor<APiranhaPlant>(FVector2D(x, y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT);
+		return;
 	case OBJECT_TYPE_TELEPORT: obj = new CTeleport(x, y); break;
 	case OBJECT_TYPE_HIDDENBUTTON:
 		obj = new CHiddenButton(x, y);

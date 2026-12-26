@@ -110,6 +110,7 @@
     <ClInclude Include="Source\Game\Bridge\LegacyDraw.h" />
     <ClInclude Include="Source\Game\Enemies\FireBall.h" />
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
+    <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h" />
     <ClInclude Include="Source\Game\Items\Coin.h" />
     <ClInclude Include="Source\Game\Items\Mushroom.h" />
     <ClInclude Include="Source\Game\Items\SuperLeaf.h" />
@@ -138,7 +139,6 @@
     <ClInclude Include="Source\Game\Legacy\Mario.h" />
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h" />
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h" />
-    <ClInclude Include="Source\Game\Legacy\PiranhaPlant.h" />
     <ClInclude Include="Source\Game\Legacy\Platform.h" />
     <ClInclude Include="Source\Game\Legacy\Player.h" />
     <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
@@ -179,6 +179,7 @@
     <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp" />
     <ClCompile Include="Source\Game\Enemies\FireBall.cpp" />
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
+    <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
     <ClCompile Include="Source\Game\Items\Mushroom.cpp" />
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
@@ -202,7 +203,6 @@
     <ClCompile Include="Source\Game\Legacy\Mario.cpp" />
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp" />
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp" />
-    <ClCompile Include="Source\Game\Legacy\PiranhaPlant.cpp" />
     <ClCompile Include="Source\Game\Legacy\Platform.cpp" />
     <ClCompile Include="Source\Game\Legacy\Player.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />

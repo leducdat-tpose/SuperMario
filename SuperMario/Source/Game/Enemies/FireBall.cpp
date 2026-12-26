@@ -32,6 +32,7 @@ void AFireBall::Init(float DistanceX, float DistanceY)
 	{
 		Accel = FVector2D(FIREBALL_SPEED, -FIREBALL_GRAVITY);
 	}
+	// No match (a zero distance): Accel stays zero (FVector2D default), the ball stands still.
 	DisableStartMs = FGameClock::NowMs();
 }
 

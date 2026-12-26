@@ -20,5 +20,5 @@ wait 170            # untouchable time is over
 teleport 360 310 0 0.2   # drop onto the plant (it is up out of the pipe again later)
 wait 200
 state after_plant
-expect_coverage Mario.FireBall Mario.PiranhaPlant
+expect_coverage Mario.FireBall Mario.PiranhaPlant PiranhaPlant.Shoot
 quit
