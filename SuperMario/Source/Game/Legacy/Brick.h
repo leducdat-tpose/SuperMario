@@ -18,13 +18,12 @@
 #define TYPE_NORMAL_BRICK 0
 #define TYPE_GOLD_BRICK 100
 
-class CCoin;
 
 class CBrick : public CGameObject , public IDamageable {
 	int type;
 	bool isChangeToCoin;
 	ULONGLONG change_to_coin_start;
-	CCoin* coin;
+	FActorHandle coin;	// the ACoin shown while changed to a coin
 public:
 	IDamageable* AsDamageable() override { return this; }
 	void TakeDamage(const FDamageEvent& Damage) override;
@@ -33,7 +32,6 @@ public:
 		this->type = type;
 		this->change_to_coin_start = -1;
 		this->isChangeToCoin = false;
-		this->coin = NULL;
 	}
 	void Render();
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);

@@ -4,12 +4,18 @@
 #include "Mushroom.h"
 #include "SuperLeaf.h"
 #include "PlayScene.h"
+#include "World.h"
 #include "debug.h"
+
+static CPlayScene* GetPlayScene()
+{
+	return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+}
 
 // Adds Item to the current play scene; logs and frees it when there is none.
 static CGameObject* AddToScene(CGameObject* Item, const wchar_t* What)
 {
-	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	CPlayScene* playScene = GetPlayScene();
 	if (playScene == nullptr)
 	{
 		DebugOut(L"[ERROR] Can't spawn %s: no play scene\n", What);
@@ -20,13 +26,27 @@ static CGameObject* AddToScene(CGameObject* Item, const wchar_t* What)
 	return Item;
 }
 
-CGameObject* FItemFactory::SpawnBoxCoin(float X, float Y) { return AddToScene(new CCoin(X, Y, true), L"coin"); }
+UWorld* FItemFactory::GetPlayWorld()
+{
+	CPlayScene* playScene = GetPlayScene();
+	return playScene != nullptr ? playScene->GetWorld() : nullptr;
+}
+
+void FItemFactory::SpawnBoxCoin(float X, float Y)
+{
+	UWorld* World = GetPlayWorld();
+	if (World == nullptr) { DebugOut(L"[ERROR] Can't spawn coin: no play scene\n"); return; }
+	World->SpawnActor<ACoin>(FVector2D(X, Y))->InitFromLuckyBox();
+}
+
 CGameObject* FItemFactory::SpawnMushroom(float X, float Y, bool bGreen) { return AddToScene(new CMushroom(X, Y, bGreen), L"mushroom"); }
 CGameObject* FItemFactory::SpawnSuperLeaf(float X, float Y) { return AddToScene(new CSuperLeaf(X, Y), L"superleaf"); }
 
-CCoin* FItemFactory::SpawnBrickCoin(float X, float Y)
+FActorHandle FItemFactory::SpawnBrickCoin(float X, float Y)
 {
-	CCoin* Coin = new CCoin(X, Y);
+	UWorld* World = GetPlayWorld();
+	if (World == nullptr) { DebugOut(L"[ERROR] Can't spawn brick coin: no play scene\n"); return FActorHandle(); }
+	ACoin* Coin = World->SpawnActor<ACoin>(FVector2D(X, Y));
 	Coin->SetOwnedByBrick();
-	return static_cast<CCoin*>(AddToScene(Coin, L"brick coin"));
+	return Coin->GetHandle();
 }

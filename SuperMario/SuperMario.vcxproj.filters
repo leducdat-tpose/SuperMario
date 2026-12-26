@@ -40,6 +40,9 @@
     <Filter Include="Source\Game\Bridge">
       <UniqueIdentifier>{b12a8f79-1d2d-5ce9-8f64-60d15d0ce087}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Items">
+      <UniqueIdentifier>{aef18b03-8859-5971-823a-bd5940c0264a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Legacy">
       <UniqueIdentifier>{646484b9-aab1-5ab9-bd33-8dbb0d9cb227}</UniqueIdentifier>
     </Filter>
@@ -123,6 +126,9 @@
     <ClInclude Include="Source\Game\Bridge\LegacyCollision.h">
       <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Items\Coin.h">
+      <Filter>Source\Game\Items</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Animation.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -139,9 +145,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\CheckFall.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Coin.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Collision.h">
@@ -320,6 +323,9 @@
     <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp">
       <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Items\Coin.cpp">
+      <Filter>Source\Game\Items</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Animation.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -330,9 +336,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\CheckFall.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Coin.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Collision.cpp">

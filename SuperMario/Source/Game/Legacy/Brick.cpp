@@ -1,4 +1,6 @@
 #include "ItemFactory.h"
+#include "Coin.h"
+#include "World.h"
 #include "ObjectPool.h"
 #include "Koopas.h"
 #include "Coverage.h"
@@ -31,10 +33,12 @@ void CBrick::ChangeToCoin()
 void CBrick::ChangeBackToBrick()
 {
 	COVERAGE("Brick.ChangeBackToBrick");
-	// The coin is never freed while the brick shows it, so this pointer is valid here.
-	bool bCoinTaken = coin->IsCollected();
-	coin->ForceDelete();
-	coin = nullptr;
+	// The coin stays in the world while the brick shows it (collecting it only hides it).
+	UWorld* World = FItemFactory::GetPlayWorld();
+	ACoin* Coin = World != nullptr ? World->ResolveAs<ACoin>(coin) : nullptr;
+	bool bCoinTaken = Coin != nullptr && Coin->IsCollected();
+	if (Coin != nullptr) Coin->Destroy();
+	coin = FActorHandle();
 	if (bCoinTaken) this->Delete();
 	isChangeToCoin = false;
 	change_to_coin_start = -1;

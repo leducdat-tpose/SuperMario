@@ -10,7 +10,6 @@
 
 #include "Mushroom.h"
 #include "Goomba.h"
-#include "Coin.h"
 #include "Portal.h"
 #include "Koopas.h"
 #include "LuckyBox.h"

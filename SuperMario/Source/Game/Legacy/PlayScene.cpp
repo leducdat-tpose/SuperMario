@@ -214,7 +214,10 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_GOOMBA: obj = new CGoomba(x, y, false); break;
 	case OBJECT_TYPE_PARAGOOMBA: obj = new CGoomba(x, y, true); break;
 	case OBJECT_TYPE_BRICK: obj = new CBrick(x, y); break;
-	case OBJECT_TYPE_COIN: obj = new CCoin(x, y); break;
+	case OBJECT_TYPE_COIN:
+		// An actor: it takes its creation id here, in file order, like the legacy object did.
+		world->SpawnActor<ACoin>(FVector2D(x, y));
+		return;
 	case OBJECT_TYPE_LUCKYBOX: obj = new CLuckyBox(x, y); break;
 	case OBJECT_TYPE_KOOPAS: obj = new CKoopas(x, y, false); break;
 	case OBJECT_TYPE_PARAKOOPAS: obj = new CKoopas(x, y, true); break;
@@ -378,6 +381,8 @@ void CPlayScene::Load()
 
 	f.close();
 	AddStaticObjects();
+	// Actors created by the loader enter the world now, so they are there on the first step.
+	world->FlushPending();
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
 }
 

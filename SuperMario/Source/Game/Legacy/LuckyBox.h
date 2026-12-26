@@ -5,7 +5,6 @@
 #include "Animation.h"
 #include "Animations.h"
 #include "AssetIDs.h"
-#include "Coin.h"
 #include "Mushroom.h"
 #include "SuperLeaf.h"
 #include "PlayScene.h"
