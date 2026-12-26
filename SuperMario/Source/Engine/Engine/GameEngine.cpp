@@ -95,8 +95,8 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 		return 2;
 	}
 	bool bScripted = automationInit == EAutomationInit::Scripted;
-	// A scripted run must not steal focus from the user.
-	if (bScripted) nCmdShow = SW_SHOWNOACTIVATE;
+	// A scripted run must not steal focus from the user; with --hidden it is not shown at all.
+	if (bScripted) nCmdShow = automation->IsHidden() ? SW_HIDE : SW_SHOWNOACTIVATE;
 	// Game time is always the sum of the dt given to Update (see RunStep).
 	FGameClock::EnableVirtualTime();
 

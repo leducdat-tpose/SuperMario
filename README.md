@@ -46,6 +46,7 @@ cd SuperMario
 - `--record <file>`: ghi input từng frame (cả khi chơi tay); `--replay <file>`: phát lại.
 - `--statelog <file>` / `--statelog-full <file>`: ghi trạng thái từng frame (kèm hash của mọi object).
 - `--frame-ms <n>`: chạy script qua vòng lặp thời gian thực (accumulator) với frame dài n ms.
+- `--hidden`: chạy nền, không hiện cửa sổ game (chỉ khi có `--script`/`--replay`); game vẫn vẽ mọi frame nên `shot` vẫn chụp được.
 - Ảnh chụp và log nằm trong `Saved/Automation/` (không commit).
 
 Chạy toàn bộ test hồi quy (so với `Tools/Automation/golden/`):
@@ -54,6 +55,6 @@ Chạy toàn bộ test hồi quy (so với `Tools/Automation/golden/`):
 python Tools\Automation\run_tests.py
 ```
 
-`--update` để chấp nhận kết quả mới, `--config Release --twice` để chạy bản Release hai lần, `--verbose` để in từng object ở frame đầu tiên bị lệch.
+Mặc định game chạy nền (`--hidden`), không hiện cửa sổ; thêm `--show` để xem cửa sổ. `--update` để chấp nhận kết quả mới, `--config Release --twice` để chạy bản Release hai lần, `--verbose` để in từng object ở frame đầu tiên bị lệch.
 
 Phím debug (chỉ bản Debug): `1/2/3` đổi dạng, `0` chết, `U` phòng bí mật, `I` bounding box, `O` overlay, `P` về world map, `T` log vị trí.

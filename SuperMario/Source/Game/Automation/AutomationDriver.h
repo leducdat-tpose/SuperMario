@@ -83,6 +83,9 @@ public:
 	const std::vector<std::pair<int, bool>>& GetFrameEvents() const { return FrameEvents; }
 	// True for the whole scripted run, also after the last command (input stays injected).
 	bool IsActive() const { return bActive; }
+	// --hidden: a scripted or replayed run keeps its window hidden (no window, no taskbar button). The
+	// game still renders every frame into the back buffer, so shots work as usual.
+	bool IsHidden() const { return bHidden; }
 	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
 	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
@@ -123,6 +126,7 @@ private:
 	static FAutomationDriver* Instance;
 
 	bool bActive = false;
+	bool bHidden = false;
 	bool bFinished = false;
 	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;

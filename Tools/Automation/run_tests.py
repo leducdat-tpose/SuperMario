@@ -29,7 +29,13 @@ GOLDEN = SCRIPTS / "golden"
 OUT = ROOT / "Saved" / "Automation" / "tests"
 
 
+# Game windows stay hidden (--hidden) unless --show is given.
+SHOW_WINDOWS = False
+
+
 def run_game(exe, args, timeout):
+    if not SHOW_WINDOWS and "--selftest" not in args:
+        args = args + ["--hidden"]
     result = subprocess.run([str(exe)] + args, cwd=GAME_DIR, timeout=timeout)
     return result.returncode
 
@@ -63,12 +69,15 @@ def main():
     parser.add_argument("--update", action="store_true", help="write the results as the new golden logs")
     parser.add_argument("--config", default="Debug", choices=["Debug", "Release"])
     parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--show", action="store_true", help="show the game windows (default: hidden, --hidden)")
     parser.add_argument("--twice", action="store_true",
                         help="run each script a second time; the logs must match (catches uninitialised state)")
     parser.add_argument("--verbose", action="store_true",
                         help="write full per-object state logs and show the objects that differ")
     options = parser.parse_args()
 
+    global SHOW_WINDOWS
+    SHOW_WINDOWS = options.show
     exe = ROOT / "x64" / options.config / "SuperMario.exe"
     if not exe.exists():
         print(f"missing {exe}; build the solution first")
