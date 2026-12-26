@@ -46,6 +46,7 @@ protected:
 
 	// Creation order of the object, for regression logs (stable across runs of the same script).
 	int debugId;
+	int listOrderKey = 0;
 
 public:
 	void SetPosition(float x, float y) { this->x = x, this->y = y; }
@@ -118,5 +119,8 @@ public:
 
 	static bool IsDeleted(const LPGAMEOBJECT& o) { return o->IsDeleted(); }
 	int GetDebugId() const { return debugId; }
+	// Set by CPlayScene when the object is added to its list (see FDebugIds::ListOrderKeyNow).
+	int GetListOrderKey() const { return listOrderKey; }
+	void SetListOrderKey(int Key) { listOrderKey = Key; }
 	int GetDirection() const { return nx; }
 };

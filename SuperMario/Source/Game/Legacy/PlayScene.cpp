@@ -1,3 +1,4 @@
+#include "DebugIds.h"
 #include <cmath>
 #include <iostream>
 #include <fstream>
@@ -166,7 +167,7 @@ void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
 	{
 		CGameObject* obj = new CIntroSceneEntity(pathX, pathY, ENTITY_TYPE_FINISH_MARK);
 		obj->SetPosition(pathX, pathY);
-		objects.push_back(obj);
+		PushObject(obj);
 	}
 	listPaths.push_back(path);
 }
@@ -298,7 +299,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 
 	obj->SetIsDynamicObject(dynamicObject);
 
-	objects.push_back(obj);
+	PushObject(obj);
 }
 
 void CPlayScene::LoadAssets(LPCWSTR assetFile)
@@ -618,12 +619,21 @@ void CPlayScene::Render()
 	{
 		RenderMap();
 	}
+	// Actors are drawn among the legacy objects where the legacy list would have had them (by order
+	// key, see FDebugIds), so a migrated class keeps its place in the draw order.
+	std::vector<const AActor*> actors;
+	if (world) world->ForEachActor([&actors](const AActor* actor) { actors.push_back(actor); });
+	std::stable_sort(actors.begin(), actors.end(),
+		[](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+	size_t next = 0;
 	for (int i = 0; i < objects.size(); i++)
 	{
 		if (objects[i] == hud) continue;	// drawn last, over the world actors
+		while (next < actors.size() && FDebugIds::ActorOrderKey(actors[next]->GetDebugId()) < objects[i]->GetListOrderKey())
+			actors[next++]->Render();
 		objects[i]->Render();
 	}
-	if (world) world->Render();
+	while (next < actors.size()) actors[next++]->Render();
 	if (hud != nullptr) hud->Render();
 }
 
@@ -654,8 +664,8 @@ void CPlayScene::UpdateActorProxies()
 			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
 			if (box == nullptr) continue;
 			bool found = false;
-			for (const auto& proxy : actorProxies) found = found || proxy->GetBox() == box;
-			if (!found) actorProxies.emplace_back(new CActorProxy(actor, box));
+			for (const auto& proxy : actorProxies) found = found || proxy->IsProxyOf(box);
+			if (!found) actorProxies.emplace_back(new CActorProxy(world.get(), actor, box));
 		}
 	});
 	std::stable_sort(actorProxies.begin(), actorProxies.end(),
@@ -668,8 +678,8 @@ void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
 	size_t next = 0;
 	for (LPGAMEOBJECT obj : objects)
 	{
-		// Proxies go before the first legacy object created after their actor.
-		while (next < actorProxies.size() && actorProxies[next]->GetDebugIdOfActor() < obj->GetDebugId())
+		// Proxies go before the first legacy object added to the list after their actor was created.
+		while (next < actorProxies.size() && FDebugIds::ActorOrderKey(actorProxies[next]->GetDebugIdOfActor()) < obj->GetListOrderKey())
 			out.push_back(actorProxies[next++].get());
 		out.push_back(obj);
 	}
@@ -683,6 +693,12 @@ void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
 
 void CPlayScene::AddObject(LPGAMEOBJECT obj)
 {
+	PushObject(obj);
+}
+
+void CPlayScene::PushObject(LPGAMEOBJECT obj)
+{
+	obj->SetListOrderKey(FDebugIds::ListOrderKeyNow());
 	objects.push_back(obj);
 }
 
@@ -702,7 +718,7 @@ void CPlayScene::Clear()
 void CPlayScene::AddStaticObjects()
 {
 	if (bStaticObjectsAdded) return;
-	objects.insert(objects.end(), listStaticObjects.begin(), listStaticObjects.end());
+	for (LPGAMEOBJECT obj : listStaticObjects) PushObject(obj);
 	bStaticObjectsAdded = true;
 }
 
@@ -715,6 +731,7 @@ void CPlayScene::Unload()
 	if (world)
 	{
 		world->TearDown();
+		actorProxies.clear();	// they point at the world
 		world.reset();
 	}
 	legacyColliders.clear();

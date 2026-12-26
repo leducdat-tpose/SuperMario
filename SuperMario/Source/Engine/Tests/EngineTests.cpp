@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "BoxComponent.h"
 #include "Delegate.h"
 #include "MathTypes.h"
 #include "TimerManager.h"
@@ -41,6 +42,29 @@ namespace
 		CHECK(!A.Intersects(FBox2D(FVector2D(12, 7), FVector2D(20, 13))));	// touching edge only
 		CHECK(A.Contains(FVector2D(8, 13)));
 		CHECK(!A.Translated(FVector2D(100, 0)).Intersects(A));
+	}
+
+	// UBoxComponent's box must be the legacy GetBoundingBox box, bit for bit, also for odd sizes
+	// (the legacy half size is an integer division) and fractional centres.
+	void TestLegacyBox()
+	{
+		const int Sizes[][2] = { { 10, 16 }, { 13, 7 }, { 19, 23 }, { 15, 15 }, { 14, 24 } };
+		const float Centers[][2] = { { 100.0f, 50.0f }, { 160.518f, 400.6f }, { 37.3333f, 301.1f } };
+		for (const auto& Size : Sizes)
+		{
+			for (const auto& C : Centers)
+			{
+				UBoxComponent Box;
+				Box.BoxSize = FVector2D((float)Size[0], (float)Size[1]);
+				Box.SetWorldLocation(FVector2D(C[0], C[1]));
+				FBox2D B = Box.GetCollisionBox();
+				// The legacy formula, as written in CGoomba/CMario::GetBoundingBox.
+				float x = C[0], y = C[1];
+				int W = Size[0], H = Size[1];
+				float l = x - W / 2, t = y - H / 2, r = l + W, b = t + H;
+				CHECK(B.Min.X == l && B.Min.Y == t && B.Max.X == r && B.Max.Y == b);
+			}
+		}
 	}
 
 	// ---------------------------------------------------------------- delegates
@@ -431,6 +455,7 @@ int RunEngineTests(FILE* Out)
 	GChecks = 0;
 
 	TestBox();
+	TestLegacyBox();
 	TestDelegates();
 	TestTimers();
 	TestWorldLifecycle();

@@ -2,47 +2,62 @@
 
 #include "Actor.h"
 #include "BoxComponent.h"
+#include "World.h"
 
-CActorProxy::CActorProxy(AActor* InActor, UBoxComponent* InBox)
-	: CGameObject(ENoDebugId::Tag), Actor(InActor), Box(InBox), Handle(InActor->GetHandle())
+CActorProxy::CActorProxy(UWorld* InWorld, AActor* InActor, UBoxComponent* InBox)
+	: CGameObject(ENoDebugId::Tag), World(InWorld), Handle(InActor->GetHandle()), Box(InBox), ActorDebugId(InActor->GetDebugId())
 {
 	Refresh();
 }
 
+AActor* CActorProxy::GetActor() const { return World->Resolve(Handle); }
+UBoxComponent* CActorProxy::GetBox() const { return GetActor() != nullptr ? Box : nullptr; }
+
 void CActorProxy::Refresh()
 {
-	FVector2D Location = Box->GetWorldLocation();
+	UBoxComponent* LiveBox = GetBox();
+	if (LiveBox == nullptr) return;
+	FVector2D Location = LiveBox->GetWorldLocation();
 	x = Location.X;
 	y = Location.Y;
-	vx = Box->Velocity.X;
-	vy = Box->Velocity.Y;
-	isDeleted = Actor->IsPendingKill();
+	vx = LiveBox->Velocity.X;
+	vy = LiveBox->Velocity.Y;
+	FBox2D Bounds = LiveBox->GetCollisionBox();
+	BoxL = Bounds.Min.X; BoxT = Bounds.Min.Y; BoxR = Bounds.Max.X; BoxB = Bounds.Max.Y;
 }
-
-bool CActorProxy::IsDeleted() const { return Actor->IsPendingKill(); }
-
-void CActorProxy::GetSpeed(float& Vx, float& Vy) const
-{
-	Vx = Box->Velocity.X;
-	Vy = Box->Velocity.Y;
-}
-
-int CActorProxy::GetDebugIdOfActor() const { return Actor->GetDebugId(); }
 
 void CActorProxy::GetBoundingBox(float& l, float& t, float& r, float& b)
 {
 	Refresh();
-	FBox2D Bounds = Box->GetCollisionBox();
-	l = Bounds.Min.X; t = Bounds.Min.Y; r = Bounds.Max.X; b = Bounds.Max.Y;
+	l = BoxL; t = BoxT; r = BoxR; b = BoxB;
 }
 
-int CActorProxy::IsBlocking() { return Box->IsBlockingCollider() ? 1 : 0; }
-bool CActorProxy::IsCollisionEnabled() { return Box->IsColliderActive(); }
+int CActorProxy::IsBlocking()
+{
+	UBoxComponent* LiveBox = GetBox();
+	return LiveBox != nullptr && LiveBox->IsBlockingCollider() ? 1 : 0;
+}
 
-IStompable* CActorProxy::AsStompable() { return dynamic_cast<IStompable*>(Actor); }
-IPressable* CActorProxy::AsPressable() { return dynamic_cast<IPressable*>(Actor); }
-IPickup* CActorProxy::AsPickup() { return dynamic_cast<IPickup*>(Actor); }
-IBumpable* CActorProxy::AsBumpable() { return dynamic_cast<IBumpable*>(Actor); }
-IHarmful* CActorProxy::AsHarmful() { return dynamic_cast<IHarmful*>(Actor); }
-ITrigger* CActorProxy::AsTrigger() { return dynamic_cast<ITrigger*>(Actor); }
-IDamageable* CActorProxy::AsDamageable() { return dynamic_cast<IDamageable*>(Actor); }
+bool CActorProxy::IsCollisionEnabled()
+{
+	UBoxComponent* LiveBox = GetBox();
+	return LiveBox != nullptr && LiveBox->IsColliderActive();
+}
+
+// Resolve fails for a pending-kill or freed actor: both are deleted to the legacy code.
+bool CActorProxy::IsDeleted() const { return GetActor() == nullptr; }
+
+void CActorProxy::GetSpeed(float& Vx, float& Vy) const
+{
+	UBoxComponent* LiveBox = GetBox();
+	Vx = LiveBox != nullptr ? LiveBox->Velocity.X : vx;
+	Vy = LiveBox != nullptr ? LiveBox->Velocity.Y : vy;
+}
+
+IStompable* CActorProxy::AsStompable() { return RoleOfActor<IStompable>(); }
+IPressable* CActorProxy::AsPressable() { return RoleOfActor<IPressable>(); }
+IPickup* CActorProxy::AsPickup() { return RoleOfActor<IPickup>(); }
+IBumpable* CActorProxy::AsBumpable() { return RoleOfActor<IBumpable>(); }
+IHarmful* CActorProxy::AsHarmful() { return RoleOfActor<IHarmful>(); }
+ITrigger* CActorProxy::AsTrigger() { return RoleOfActor<ITrigger>(); }
+IDamageable* CActorProxy::AsDamageable() { return RoleOfActor<IDamageable>(); }

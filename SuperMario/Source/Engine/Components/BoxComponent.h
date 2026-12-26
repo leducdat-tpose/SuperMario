@@ -14,6 +14,8 @@
 class UBoxComponent : public USceneComponent, public ICollider
 {
 public:
+	// Whole pixels. The box is placed like the legacy GetBoundingBox (l = x - W / 2 with an integer
+	// W, so the half is rounded down for odd sizes; r = l + W), bit-identical to the legacy box.
 	FVector2D BoxSize = FVector2D(16.0f, 16.0f);
 	bool bBlocking = true;
 	bool bCollisionEnabled = true;
@@ -27,7 +29,12 @@ public:
 	TMulticastDelegate<void(const FHitResult&)> OnComponentHit;
 
 	// ICollider
-	FBox2D GetCollisionBox() const override { return FBox2D::FromCenter(GetWorldLocation(), BoxSize); }
+	FBox2D GetCollisionBox() const override
+	{
+		FVector2D Center = GetWorldLocation();
+		FVector2D Min(Center.X - (float)((int)BoxSize.X / 2), Center.Y - (float)((int)BoxSize.Y / 2));
+		return FBox2D(Min, FVector2D(Min.X + BoxSize.X, Min.Y + BoxSize.Y));
+	}
 	FVector2D GetCollisionVelocity() const override { return Velocity; }
 	bool IsBlockingCollider() const override { return bBlocking; }
 	bool IsColliderActive() const override { return bCollisionEnabled && !IsPendingKill(); }

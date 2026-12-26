@@ -41,12 +41,10 @@ struct FBox2D
 	constexpr FBox2D(const FVector2D& InMin, const FVector2D& InMax) : Min(InMin), Max(InMax) {}
 
 	// Box of the given size centred on Center (the game's objects are positioned by their centre).
-	// Max is Min + Size (not Center + Size / 2), the rounding of the legacy GetBoundingBox
-	// (l = x - w / 2; r = l + w), so a migrated object's box is bit-identical to its legacy box.
 	static constexpr FBox2D FromCenter(const FVector2D& Center, const FVector2D& Size)
 	{
 		return FBox2D(FVector2D(Center.X - Size.X * 0.5f, Center.Y - Size.Y * 0.5f),
-			FVector2D((Center.X - Size.X * 0.5f) + Size.X, (Center.Y - Size.Y * 0.5f) + Size.Y));
+			FVector2D(Center.X + Size.X * 0.5f, Center.Y + Size.Y * 0.5f));
 	}
 
 	constexpr bool IsValid() const { return Max.X >= Min.X && Max.Y >= Min.Y; }

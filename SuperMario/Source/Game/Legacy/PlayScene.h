@@ -57,6 +57,8 @@ class CPlayScene : public CScene
 	// coObjects for this step: the legacy objects plus the proxies, each proxy at the position its
 	// creation id gives it (so ties in the legacy sweep sort keep the order a legacy object had).
 	void BuildCollisionTargets(vector<LPGAMEOBJECT>& out);
+	// Every addition to objects goes through here (it stamps the list order key).
+	void PushObject(LPGAMEOBJECT obj);
 	void GatherLegacyColliders(std::vector<ICollider*>& Out);
 
 protected:

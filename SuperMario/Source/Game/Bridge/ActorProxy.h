@@ -6,26 +6,34 @@
 
 class AActor;
 class UBoxComponent;
+class UWorld;
 
 /*
 	CActorProxy - lets legacy objects collide with a new-framework actor.
 
-	One inert CGameObject per actor box, kept by CPlayScene for the actor's lifetime and inserted
-	into the legacy objects' collision targets at the place its creation id gives it (never added to
-	the scene's objects: it is not updated, drawn, logged or given a debug id). Everything it reports
-	is read live from the actor (box, position, velocity, blocking, deleted), so a change made by a
-	legacy object earlier in the same loop is seen by the next one, as with legacy objects. Its
-	gameplay roles (As...()) are the actor's, so legacy handlers react to the actor as they did to
-	the legacy class it replaces.
+	One inert CGameObject per actor box, kept by CPlayScene while the actor lives and inserted into
+	the legacy objects' collision targets at the place its creation id gives it (never added to the
+	scene's objects: it is not updated, drawn, logged or given a debug id).
+
+	It never keeps a raw pointer to the actor: every query resolves the actor's handle first, so a
+	proxy outliving its actor (a legacy object kept it as a target, or the world freed the actor
+	before the scene dropped the proxy) reports itself deleted and roleless instead of reading freed
+	memory. While the actor lives, everything is read live (box, position, velocity, blocking,
+	pending kill), so a change made by a legacy object earlier in the same loop is seen by the next
+	one, as with legacy objects. Its gameplay roles (As...()) are the actor's.
 */
 class CActorProxy : public CGameObject
 {
 public:
-	CActorProxy(AActor* InActor, UBoxComponent* InBox);
+	CActorProxy(UWorld* InWorld, AActor* InActor, UBoxComponent* InBox);
 
-	AActor* GetActor() const { return Actor; }
-	UBoxComponent* GetBox() const { return Box; }
+	// The actor and its box while the actor lives (not pending kill), else nullptr.
+	AActor* GetActor() const;
+	UBoxComponent* GetBox() const;
 	FActorHandle GetActorHandle() const { return Handle; }
+	bool IsProxyOf(const UBoxComponent* InBox) const { return GetBox() == InBox; }
+	// The actor's creation id (kept, so a dead proxy still sorts in place).
+	int GetDebugIdOfActor() const { return ActorDebugId; }
 
 	void GetBoundingBox(float& l, float& t, float& r, float& b) override;
 	void Render() override {}
@@ -34,9 +42,6 @@ public:
 	bool IsCollisionEnabled() override;
 	bool IsDeleted() const override;
 	void GetSpeed(float& Vx, float& Vy) const override;
-	// Position fields for code that reads x/y directly.
-	void Refresh();
-	int GetDebugIdOfActor() const;
 
 	IStompable* AsStompable() override;
 	IPressable* AsPressable() override;
@@ -47,7 +52,13 @@ public:
 	IDamageable* AsDamageable() override;
 
 private:
-	AActor* Actor;
-	UBoxComponent* Box;
+	template <typename TRole> TRole* RoleOfActor() const { return dynamic_cast<TRole*>(GetActor()); }
+	// Copies the live values into x/y/vx/vy (for code reading the fields), if the actor lives.
+	void Refresh();
+
+	UWorld* World;
 	FActorHandle Handle;
+	UBoxComponent* Box;	// valid only while Handle resolves (the actor owns it)
+	int ActorDebugId;
+	float BoxL = 0, BoxT = 0, BoxR = 0, BoxB = 0;	// last box seen
 };
