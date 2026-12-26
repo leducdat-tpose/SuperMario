@@ -29,5 +29,5 @@ shot ../Saved/Automation/powerups/03_back_to_big.png
 teleport 1072 296 0 0.2   # above the coin at 1072,320, falling through it
 wait 20
 state after_coin
-expect_coverage Mario.Luckybox.Open SuperLeaf.Hit Mario.SuperLeaf Mario.Damage.TailToBig Mario.Coin
+expect_coverage Mario.Luckybox.Open SuperLeaf.Hit SuperLeaf.Landed Mario.SuperLeaf Mario.Damage.TailToBig Mario.Coin
 quit

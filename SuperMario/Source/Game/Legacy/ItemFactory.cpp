@@ -47,7 +47,12 @@ void FItemFactory::SpawnMushroom(float X, float Y, bool bGreen)
 	World->SpawnActor<AMushroom>(FVector2D(X, Y))->Init(bGreen);
 }
 
-void FItemFactory::SpawnSuperLeaf(float X, float Y) { AddToScene(new CSuperLeaf(X, Y), L"superleaf"); }
+void FItemFactory::SpawnSuperLeaf(float X, float Y)
+{
+	UWorld* World = GetPlayWorld();
+	if (World == nullptr) { DebugOut(L"[ERROR] Can't spawn superleaf: no play scene\n"); return; }
+	World->SpawnActor<ASuperLeaf>(FVector2D(X, Y))->Init();
+}
 
 void FItemFactory::SpawnFireBall(float X, float Y, float DistanceX, float DistanceY)
 {

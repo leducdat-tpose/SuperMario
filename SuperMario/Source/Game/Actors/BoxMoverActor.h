@@ -15,6 +15,8 @@ class UBoxComponent;
 	  "CCollision::Process(this, dt, coObjects)" against UWorld::GatherColliders.
 	- Subclasses implement OnCollisionHit (the legacy OnCollisionWith) and may gate scanning (CanScan,
 	  the legacy IsCollidable) with bCanScan.
+	- Nothing runs by itself: a subclass's Tick does the legacy Update, calling IntegrateVelocity (or
+	  assigning Velocity() where the legacy code assigned it, like the coin) and MoveAndCollide.
 */
 class ABoxMoverActor : public AActor, public ICollisionSource
 {

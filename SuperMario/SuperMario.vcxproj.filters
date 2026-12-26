@@ -147,6 +147,9 @@
     <ClInclude Include="Source\Game\Items\Mushroom.h">
       <Filter>Source\Game\Items</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Items\SuperLeaf.h">
+      <Filter>Source\Game\Items</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Animation.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -255,9 +258,6 @@
     <ClInclude Include="Source\Game\Legacy\Sprites.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\SuperLeaf.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Teleport.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -350,6 +350,9 @@
     <ClCompile Include="Source\Game\Items\Mushroom.cpp">
       <Filter>Source\Game\Items</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Items\SuperLeaf.cpp">
+      <Filter>Source\Game\Items</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Animation.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -438,9 +441,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Sprites.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\SuperLeaf.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Teleport.cpp">

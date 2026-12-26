@@ -17,7 +17,6 @@
 #include "Coin.h"
 #include "Goomba.h"
 #include "Mushroom.h"
-#include "Mushroom.h"
 #include "Platform.h"
 #include "LuckyBox.h"
 #include "Koopas.h"
@@ -236,7 +235,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		return;
 	case OBJECT_TYPE_PIRANHAPLANT: obj = new CPiranhaPlant(x, y); break;
 	case OBJECT_TYPE_FIREBALL: obj = new CFireBall(x, y, 0, 0); break;
-	case OBJECT_TYPE_SUPERLEAF: obj = new CSuperLeaf(x, y); break;
+	case OBJECT_TYPE_SUPERLEAF:
+		world->SpawnActor<ASuperLeaf>(FVector2D(x, y))->Init();
+		return;
 	case OBJECT_TYPE_LUCKYBOX_MUSHROOM: obj = new CLuckyBox(x, y, OBJECT_TYPE_MUSHROOM); break;
 	case OBJECT_TYPE_PIRANHAPLANT_NOT_SHOOT: obj = new CPiranhaPlant(x, y, PIRANHAPLANT_TYPE_NOT_SHOOT); break;
 	case OBJECT_TYPE_TELEPORT: obj = new CTeleport(x, y); break;
