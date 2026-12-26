@@ -45,8 +45,9 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
+      <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
@@ -59,8 +60,9 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
+      <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
@@ -96,6 +98,7 @@
     <ClInclude Include="Source\Engine\Tests\EngineTests.h" />
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
+    <ClInclude Include="Source\Game\Actors\BoxMoverActor.h" />
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h" />
     <ClInclude Include="Source\Game\Automation\AutomationProbe.h" />
     <ClInclude Include="Source\Game\Automation\DebugOverlay.h" />
@@ -107,6 +110,7 @@
     <ClInclude Include="Source\Game\Bridge\LegacyDraw.h" />
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
     <ClInclude Include="Source\Game\Items\Coin.h" />
+    <ClInclude Include="Source\Game\Items\Mushroom.h" />
     <ClInclude Include="Source\Game\Legacy\Animation.h" />
     <ClInclude Include="Source\Game\Legacy\AnimationFrame.h" />
     <ClInclude Include="Source\Game\Legacy\Animations.h" />
@@ -131,7 +135,6 @@
     <ClInclude Include="Source\Game\Legacy\Koopas.h" />
     <ClInclude Include="Source\Game\Legacy\LuckyBox.h" />
     <ClInclude Include="Source\Game\Legacy\Mario.h" />
-    <ClInclude Include="Source\Game\Legacy\Mushroom.h" />
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h" />
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h" />
     <ClInclude Include="Source\Game\Legacy\PiranhaPlant.h" />
@@ -164,6 +167,7 @@
     <ClCompile Include="Source\Engine\Tests\EngineTests.cpp" />
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
+    <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationProbe.cpp" />
     <ClCompile Include="Source\Game\Automation\DebugOverlay.cpp" />
@@ -175,6 +179,7 @@
     <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp" />
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
+    <ClCompile Include="Source\Game\Items\Mushroom.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animation.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animations.cpp" />
     <ClCompile Include="Source\Game\Legacy\Brick.cpp" />
@@ -194,7 +199,6 @@
     <ClCompile Include="Source\Game\Legacy\Koopas.cpp" />
     <ClCompile Include="Source\Game\Legacy\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Legacy\Mario.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Mushroom.cpp" />
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp" />
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\Legacy\PiranhaPlant.cpp" />

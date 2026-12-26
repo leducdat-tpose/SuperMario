@@ -3,6 +3,7 @@
 #include "Coin.h"
 #include "Mushroom.h"
 #include "SuperLeaf.h"
+#include "FireBall.h"
 #include "PlayScene.h"
 #include "World.h"
 #include "debug.h"
@@ -39,8 +40,19 @@ void FItemFactory::SpawnBoxCoin(float X, float Y)
 	World->SpawnActor<ACoin>(FVector2D(X, Y))->InitFromLuckyBox();
 }
 
-CGameObject* FItemFactory::SpawnMushroom(float X, float Y, bool bGreen) { return AddToScene(new CMushroom(X, Y, bGreen), L"mushroom"); }
-CGameObject* FItemFactory::SpawnSuperLeaf(float X, float Y) { return AddToScene(new CSuperLeaf(X, Y), L"superleaf"); }
+void FItemFactory::SpawnMushroom(float X, float Y, bool bGreen)
+{
+	UWorld* World = GetPlayWorld();
+	if (World == nullptr) { DebugOut(L"[ERROR] Can't spawn mushroom: no play scene\n"); return; }
+	World->SpawnActor<AMushroom>(FVector2D(X, Y))->Init(bGreen);
+}
+
+void FItemFactory::SpawnSuperLeaf(float X, float Y) { AddToScene(new CSuperLeaf(X, Y), L"superleaf"); }
+
+void FItemFactory::SpawnFireBall(float X, float Y, float DistanceX, float DistanceY)
+{
+	AddToScene(new CFireBall(X, Y, DistanceX, DistanceY), L"fireball");
+}
 
 FActorHandle FItemFactory::SpawnBrickCoin(float X, float Y)
 {

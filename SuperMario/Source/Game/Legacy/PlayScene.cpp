@@ -17,6 +17,7 @@
 #include "Coin.h"
 #include "Goomba.h"
 #include "Mushroom.h"
+#include "Mushroom.h"
 #include "Platform.h"
 #include "LuckyBox.h"
 #include "Koopas.h"
@@ -230,7 +231,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_LUCKYBOX: obj = new CLuckyBox(x, y); break;
 	case OBJECT_TYPE_KOOPAS: obj = new CKoopas(x, y, false); break;
 	case OBJECT_TYPE_PARAKOOPAS: obj = new CKoopas(x, y, true); break;
-	case OBJECT_TYPE_MUSHROOM: obj = new CMushroom(x, y); break;
+	case OBJECT_TYPE_MUSHROOM:
+		world->SpawnActor<AMushroom>(FVector2D(x, y))->Init(false);
+		return;
 	case OBJECT_TYPE_PIRANHAPLANT: obj = new CPiranhaPlant(x, y); break;
 	case OBJECT_TYPE_FIREBALL: obj = new CFireBall(x, y, 0, 0); break;
 	case OBJECT_TYPE_SUPERLEAF: obj = new CSuperLeaf(x, y); break;
@@ -545,13 +548,13 @@ void CPlayScene::Update(DWORD dt)
 	// The actors of this step sorted by key. Actors entering during the loop have larger ids than
 	// anything updated so far, so they are appended and the list stays sorted. Actors are not freed
 	// during the loop (only at the step boundaries), so the pointers stay valid.
-	std::vector<AActor*> stepActors;
+	stepActors.clear();
 	size_t nextActorIndex = 0;
 	if (!bWorldPaused && world)
 	{
 		RebuildLegacyColliders();	// actors' targets: the same snapshot as the legacy coObjects
 		world->BeginStep((float)dt);
-		world->ForEachActor([&stepActors](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
+		world->ForEachActor([this](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
 		std::stable_sort(stepActors.begin(), stepActors.end(),
 			[](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
 	}
@@ -580,6 +583,7 @@ void CPlayScene::Update(DWORD dt)
 		}
 	}
 	bInUpdateLoop = false;
+	stepActors.clear();
 	if (!bWorldPaused && world)
 	{
 		world->EndStep();
@@ -747,9 +751,17 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	// An actor's targets in the order a legacy object's coObjects have (see BuildCollisionTargets):
 	// the legacy colliders (this step's snapshot) with the actors' boxes merged in by order key, so
 	// ties between targets resolve as they did before a class moved.
+	// During the update loop the step's actor list is already sorted by id (actors entering mid-step
+	// are appended and are not targets); outside it, build one.
+	std::vector<AActor*> sorted;
+	if (!bInUpdateLoop)
+	{
+		world->ForEachActor([&sorted](AActor* actor) { sorted.push_back(actor); });
+		std::stable_sort(sorted.begin(), sorted.end(), [](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+	}
+	const std::vector<AActor*>& candidates = bInUpdateLoop ? stepActors : sorted;
 	std::vector<AActor*> actors;
-	world->ForEachActor([this, &actors](AActor* actor) { if (world->IsCollisionTarget(actor)) actors.push_back(actor); });
-	std::stable_sort(actors.begin(), actors.end(), [](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+	for (AActor* actor : candidates) if (world->IsCollisionTarget(actor)) actors.push_back(actor);
 	auto AddBoxes = [&Out](AActor* actor)
 	{
 		for (const auto& component : actor->GetComponents())

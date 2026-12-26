@@ -19,7 +19,7 @@ teleport 100 360 0 0.2   # squash goomba 314
 wait 6
 teleport 48 395.6 0 0
 place 314 72 403.6 0 0   # the squashed goomba right in front of the player
-hold A 3            # swing at it
+hold A 3            # swing at it (about 150 ms after the squash: needs GOOMBA_DIE_TIMEOUT 500 > that)
 wait 30
 objects 80
 state after_swing

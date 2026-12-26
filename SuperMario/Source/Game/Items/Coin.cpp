@@ -12,10 +12,7 @@
 ACoin::ACoin()
 {
 	RenderLayer = ERenderLayer::Items;
-	Box = CreateComponent<UBoxComponent>("Box");
 	Box->BoxSize = FVector2D((float)COIN_BBOX_WIDTH, (float)COIN_BBOX_HEIGHT);
-	Box->bBlocking = false;
-	Box->AttachTo(GetRootComponent());
 }
 
 void ACoin::InitFromLuckyBox()
@@ -30,35 +27,17 @@ void ACoin::Tick(float DeltaMs)
 	if (bCollected) return;
 	// TODO(movement): velocity is assigned from acceleration * dt, so it only matches the original
 	// tuning because the step is always UGameEngine::FixedStepMs.
-	Velocity.Y = Accel.Y * DeltaMs;
-	Velocity.X = Accel.X * DeltaMs;
-	Box->SetKinematicVelocity(Velocity);
+	// Assigned, not integrated (velocity = accel * dt), as the legacy coin did.
+	Velocity().Y = Accel.Y * DeltaMs;
+	Velocity().X = Accel.X * DeltaMs;
 	if (bFlyingUp && FGameClock::NowMs() - FlyStartMs > TIME_FLY_UP)
 	{
 		Accel.Y = COIN_GRAVITY;
 		bFlyingUp = false;
 	}
-	std::vector<ICollider*> Targets;
-	GetWorld()->GatherColliders(Targets);
-	FCollisionSystem::Process(*this, DeltaMs, Targets);
+	MoveAndCollide(DeltaMs);
 }
 
-void ACoin::SetDebugVelocity(const FVector2D& InVelocity)
-{
-	Velocity = InVelocity;
-	Box->SetKinematicVelocity(Velocity);
-}
-
-FBox2D ACoin::GetCollisionBox() const { return Box->GetCollisionBox(); }
-const ICollider* ACoin::GetSelfCollider() const { return Box; }
-
-void ACoin::OnNoCollision(float DeltaMs)
-{
-	FVector2D Location = GetActorLocation();
-	Location.X += Velocity.X * DeltaMs;
-	Location.Y += Velocity.Y * DeltaMs;
-	SetActorLocation(Location);
-}
 
 // The lucky box is the only IBumpable (a legacy object, or a migrated actor implementing the role).
 static bool IsBumpable(const ICollider* Other)

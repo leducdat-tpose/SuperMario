@@ -34,6 +34,9 @@
     <Filter Include="Source\Game">
       <UniqueIdentifier>{5f855e46-11f0-5284-82b7-f57dd1ed2910}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Actors">
+      <UniqueIdentifier>{19a8e1d1-2ca2-5943-9498-9eaea17b9e7b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Automation">
       <UniqueIdentifier>{e3238975-0a49-52ef-bb12-91787e7b51d0}</UniqueIdentifier>
     </Filter>
@@ -105,6 +108,9 @@
     <ClInclude Include="Source\Engine\World\World.h">
       <Filter>Source\Engine\World</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Actors\BoxMoverActor.h">
+      <Filter>Source\Game\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h">
       <Filter>Source\Game\Automation</Filter>
     </ClInclude>
@@ -136,6 +142,9 @@
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Items\Coin.h">
+      <Filter>Source\Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Items\Mushroom.h">
       <Filter>Source\Game\Items</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Animation.h">
@@ -208,9 +217,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Mario.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Mushroom.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h">
@@ -305,6 +311,9 @@
     <ClCompile Include="Source\Engine\World\World.cpp">
       <Filter>Source\Engine\World</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp">
+      <Filter>Source\Game\Actors</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp">
       <Filter>Source\Game\Automation</Filter>
     </ClCompile>
@@ -336,6 +345,9 @@
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Items\Coin.cpp">
+      <Filter>Source\Game\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Items\Mushroom.cpp">
       <Filter>Source\Game\Items</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Animation.cpp">
@@ -393,9 +405,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Mario.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Mushroom.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp">

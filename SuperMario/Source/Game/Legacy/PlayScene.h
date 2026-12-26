@@ -60,6 +60,8 @@ class CPlayScene : public CScene
 	void PushObject(LPGAMEOBJECT obj);
 	// True while Update runs its object/actor loop (see Unload).
 	bool bInUpdateLoop = false;
+	// The step's actors sorted by id, valid while bInUpdateLoop (see Update).
+	std::vector<class AActor*> stepActors;
 	// Collision targets for actors (UWorld::SetColliderGatherer).
 	void GatherColliders(std::vector<ICollider*>& Out);
 

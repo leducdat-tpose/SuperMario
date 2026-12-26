@@ -65,7 +65,7 @@ void CPlayer::Render()
 	sprite->Draw(posHudX, posHudY, 10);
 	if (game->GetIsPauseGame() == 1) pauseGameSprite->Draw((VIEW_WIDTH - 20)/2, posHudY - 120, 10);
 	int speedIndex = 0;
-	speedIndex = (int)((mario->GetSpeed() - MARIO_WALKING_SPEED) / marioSpeed_sub) - 1;
+	speedIndex = (int)((mario->GetSpeedX() - MARIO_WALKING_SPEED) / marioSpeed_sub) - 1;
 	if (speedIndex < 0) speedIndex = 0;
 	marioSpeed[speedIndex]->Draw(posHudX - 31, posHudY - 4, 10);
 	for (int i = 0; i < 3; i++)

@@ -13,9 +13,7 @@
 AGoomba::AGoomba()
 {
 	RenderLayer = ERenderLayer::Enemies;
-	Box = CreateComponent<UBoxComponent>("Box");
-	Box->bBlocking = false;
-	Box->AttachTo(GetRootComponent());
+	Accel = FVector2D(0.0f, GOOMBA_GRAVITY);
 }
 
 void AGoomba::Init(bool bInWings)
@@ -29,12 +27,6 @@ void AGoomba::Init(bool bInWings)
 	else SetState(GOOMBA_STATE_WALKING);
 }
 
-FVector2D& AGoomba::Velocity() { return Box->Velocity; }
-FVector2D AGoomba::GetDebugVelocity() const { return Box->Velocity; }
-void AGoomba::SetDebugVelocity(const FVector2D& InVelocity) { Box->Velocity = InVelocity; }
-FVector2D AGoomba::GetCollisionVelocity() const { return Box->Velocity; }
-FBox2D AGoomba::GetCollisionBox() const { return Box->GetCollisionBox(); }
-const ICollider* AGoomba::GetSelfCollider() const { return Box; }
 
 void AGoomba::UpdateBoxSize()
 {
@@ -49,9 +41,7 @@ void AGoomba::UpdateBoxSize()
 
 void AGoomba::Tick(float DeltaMs)
 {
-	FVector2D& V = Velocity();
-	V.Y += Accel.Y * DeltaMs;
-	V.X += Accel.X * DeltaMs;
+	IntegrateVelocity(DeltaMs);
 
 	if (State == GOOMBA_STATE_DIE && FGameClock::NowMs() - DieStartMs > GOOMBA_DIE_TIMEOUT)
 	{
@@ -65,17 +55,7 @@ void AGoomba::Tick(float DeltaMs)
 		bFlying = true;
 		SetState(PARAGOOMBA_STATE_FLY);
 	}
-	std::vector<ICollider*> Targets;
-	GetWorld()->GatherColliders(Targets);
-	FCollisionSystem::Process(*this, DeltaMs, Targets);
-}
-
-void AGoomba::OnNoCollision(float DeltaMs)
-{
-	FVector2D Location = GetActorLocation();
-	Location.X += Velocity().X * DeltaMs;
-	Location.Y += Velocity().Y * DeltaMs;
-	SetActorLocation(Location);
+	MoveAndCollide(DeltaMs);
 }
 
 static bool IsGoomba(const ICollider* Other)
@@ -131,7 +111,7 @@ void AGoomba::SetState(int InState)
 		}
 		V.Y = -GOOMBA_DIE_DEFLECT_SPEED;
 		V.X = 0;
-		bCollidable = false;
+		bCanScan = false;	// legacy isCollidable = 0: falls through the level
 		break;
 	case GOOMBA_STATE_WALKING:
 		V.X = -GOOMBA_WALKING_SPEED;

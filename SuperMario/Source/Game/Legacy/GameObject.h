@@ -58,6 +58,7 @@ public:
 	void SetEnable(bool enable) { this->enable = enable; }
 	void SetDirection(int nx) { this->nx = nx; }
 	// Virtual (like GetSpeed, GetState, IsDeleted) so CActorProxy reports the actor's live values.
+	// Redefine them with override (C4263 is on: a non-matching redefinition that hides them warns).
 	virtual void GetPosition(float& x, float& y) const { x = this->x; y = this->y; }
 	virtual float GetPositionX() const { return this->x; }
 	virtual float GetPositionY() const { return this->y; }

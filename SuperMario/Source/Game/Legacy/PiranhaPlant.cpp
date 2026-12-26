@@ -1,3 +1,4 @@
+#include "ItemFactory.h"
 #include "Mario.h"
 #include "ObjectPool.h"
 #include "Koopas.h"
@@ -97,14 +98,7 @@ void CPiranhaPlant::CalPosPlayer()
 
 void CPiranhaPlant::Shoot()
 {
-	LPGAMEOBJECT fireball = new CFireBall(x, y - 8, disXToPlayer, disYToPlayer);
-	if (playScene != nullptr)
-	{
-		playScene->AddObject(fireball);
-	}
-	else {
-		DebugOut(L"[ERROR] Can't spawn obj in PiranhaPlant\n");
-	}
+	FItemFactory::SpawnFireBall(x, y - 8, disXToPlayer, disYToPlayer);
 }
 
 

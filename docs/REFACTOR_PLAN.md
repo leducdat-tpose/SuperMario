@@ -429,4 +429,5 @@ Bước 2 (tuỳ chọn): Tiled.
   - **Coin đã chuyển:** `ACoin` (`Source/Game/Items`) thay `CCoin` (coin đặt sẵn, coin từ LuckyBox, coin của gạch vàng qua `FActorHandle`). Loader tạo actor theo thứ tự file rồi `FlushPending`; `FBox2D::FromCenter` làm tròn như `GetBoundingBox` cũ. Golden chỉ đổi `o=` (coin rời danh sách cũ).
   - Object cũ và actor update trong một vòng theo order key (actor: id tạo; object cũ: lúc vào danh sách), nên class đã chuyển giữ đúng chỗ trong thứ tự update, va chạm và vẽ. Actor vào world giữa bước thì tick trong bước đó nhưng chưa làm mục tiêu va chạm. Timer chạy đầu bước.
   - **Goomba đã chuyển:** `AGoomba` (`Source/Game/Enemies`) thay `CGoomba` (Goomba, Paragoomba; `IStompable`, `IDamageable` qua proxy; box làm tròn như code cũ cho kích thước lẻ). Golden chỉ đổi `o=`.
-  - **Còn lại:** component sprite/flipbook (+ tool animation), input, pawn, controller; Koopa, các item còn lại; cuối cùng là Mario.
+  - `ABoxMoverActor` (`Source/Game/Actors`): base chung cho actor di chuyển một box như `CCollision::Process` cũ (Coin, Goomba, Mushroom). **Nấm đã chuyển:** `AMushroom` (`Source/Game/Items`). `FItemFactory` tạo cả cầu lửa của cây ăn thịt. Bật cảnh báo C4263 (hàm che hàm virtual).
+  - **Còn lại:** SuperLeaf → FireBall → PiranhaPlant → Koopa; component sprite/flipbook (+ tool animation), input, pawn, controller; cuối cùng là Mario.

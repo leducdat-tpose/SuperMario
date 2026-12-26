@@ -328,5 +328,6 @@ public:
 	BOOLEAN GetAttackDone() const { return attackDone; }
 	bool GetAniFly() const { return aniFly; }
 	BOOLEAN GetIsInSecretRoom() const { return isInSecret; }
-	float GetSpeed() const { return vx; }
+	// Horizontal speed (for the HUD power meter); not the virtual GetSpeed(vx, vy).
+	float GetSpeedX() const { return vx; }
 };

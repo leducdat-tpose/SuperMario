@@ -16,6 +16,5 @@ public:
 		sprite = CSprites::GetInstance()->Get(spriteId);
 	}
 	void Render();
-	void Update(DWORD dt) {};
 	void GetBoundingBox(float& l, float& t, float& r, float& b);
 };

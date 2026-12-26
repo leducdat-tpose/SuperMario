@@ -1,10 +1,7 @@
 #pragma once
 
-#include "Actor.h"
-#include "CollisionSystem.h"
+#include "BoxMoverActor.h"
 #include "GameplayInterfaces.h"
-
-class UBoxComponent;
 
 #define GOOMBA_GRAVITY 0.002f
 #define GOOMBA_DIE_DEFLECT_SPEED 0.4f
@@ -40,10 +37,9 @@ class UBoxComponent;
 	its wings or dies (squashed, removed after GOOMBA_DIE_TIMEOUT ms); the tail or a sliding shell
 	kill it with a flip (it falls through the level, no collision as a mover).
 	Legacy objects reach it through its CActorProxy: IStompable (the player), IDamageable (tail,
-	shell). Velocity lives in the box component (UBoxComponent::Velocity), so every reader sees the
-	current value, as with the legacy vx/vy fields.
+	shell).
 */
-class AGoomba : public AActor, public ICollisionSource, public IStompable, public IDamageable
+class AGoomba : public ABoxMoverActor, public IStompable, public IDamageable
 {
 public:
 	AGoomba();
@@ -53,8 +49,6 @@ public:
 	void Tick(float DeltaMs) override;
 	void Render() const override;
 	int GetDebugState() const override { return State; }
-	FVector2D GetDebugVelocity() const override;
-	void SetDebugVelocity(const FVector2D& InVelocity) override;
 
 	int GetState() const { return State; }
 	void SetState(int InState);
@@ -65,29 +59,17 @@ public:
 	// IDamageable
 	void TakeDamage(const FDamageEvent& Damage) override;
 
-	// ICollisionSource (the legacy CCollision::Process of CGoomba)
-	FBox2D GetCollisionBox() const override;
-	FVector2D GetCollisionVelocity() const override;
-	FVector2D GetCollisionPosition() const override { return GetActorLocation(); }
-	void SetCollisionPosition(const FVector2D& Position) override { SetActorLocation(Position); }
-	const ICollider* GetSelfCollider() const override;
-	bool IsSourceActive() const override { return !IsPendingKill(); }
-	bool CanScan() const override { return bCollidable; }
-	void OnNoCollision(float DeltaMs) override;
+	// The legacy OnCollisionWith.
 	void OnCollisionHit(const FHitResult& Hit) override;
 
 private:
 	void Die(bool bFlip);
-	FVector2D& Velocity();
 	void UpdateBoxSize();
 
-	UBoxComponent* Box = nullptr;
 	int State = -1;
-	FVector2D Accel = FVector2D(0.0f, GOOMBA_GRAVITY);
 	bool bWings = false;
 	bool bFlying = false;
 	bool bDieFlip = false;
-	bool bCollidable = true;
 	int Facing = 1;	// legacy nx: never changed for a goomba (read when the paragoomba lands)
 	unsigned long long DieStartMs = (unsigned long long)-1;
 	unsigned long long FlyStartMs = (unsigned long long)-1;
