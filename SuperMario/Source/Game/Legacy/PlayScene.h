@@ -98,6 +98,9 @@ public:
 	virtual void Unload();
 
 	LPGAMEOBJECT GetPlayer() const { return player; }
+	// The player class itself, for the code that drives or shows it (keys, HUD, automation, state
+	// log, camera). Gameplay code uses GetPlayerFacade. The one place to change when the player moves.
+	class CMario* GetMario() const;
 	// The player as gameplay code sees it (nullptr when there is none). Prefer it to GetPlayer.
 	IPlayer* GetPlayerFacade() const;
 	// The current play scene's player facade, or nullptr.

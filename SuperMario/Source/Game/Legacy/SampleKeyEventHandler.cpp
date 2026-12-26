@@ -13,7 +13,7 @@
 void CSampleKeyHandler::OnKeyDown(int KeyCode)
 {
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
-	CMario* mario = (CMario*)playScene->GetPlayer();
+	CMario* mario = playScene->GetMario();
 	if (playScene->GetId() == SCENE_TITLE)
 	{
 		if (KeyCode == DIK_W)	CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
@@ -135,7 +135,7 @@ void CSampleKeyHandler::OnKeyUp(int KeyCode)
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
 	if (playScene->GetId() == SCENE_INTRO) return;
 
-	CMario* mario = (CMario*)playScene->GetPlayer();
+	CMario* mario = playScene->GetMario();
 	switch (KeyCode)
 	{
 	case DIK_S:
@@ -162,7 +162,7 @@ void CSampleKeyHandler::KeyState(BYTE* states)
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
 	if (playScene->GetId() == SCENE_INTRO) return;
 	LPGAME game = CGame::GetInstance();
-	CMario* mario = (CMario*)playScene->GetPlayer();
+	CMario* mario = playScene->GetMario();
 	// No movement input while paused (key releases are still handled by OnKeyUp).
 	if (game->GetIsPauseGame() == 1) return;
 

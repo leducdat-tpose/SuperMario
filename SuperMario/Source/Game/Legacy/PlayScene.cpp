@@ -624,7 +624,7 @@ void CPlayScene::UpdateCameraPosition()
 {
 	float cx, cy;
 	cameraIndexFollowY = 0;
-	CMario* mario = (CMario*)player;
+	CMario* mario = GetMario();
 	mario->GetPosition(cx, cy);
 	CGame* game = CGame::GetInstance();
 	cx -= game->GetBackBufferWidth() / 2;
@@ -801,6 +801,8 @@ AHiddenButton* CPlayScene::GetHiddenButton() const
 {
 	return world ? world->ResolveAs<AHiddenButton>(hiddenbutton) : nullptr;
 }
+
+CMario* CPlayScene::GetMario() const { return dynamic_cast<CMario*>(player); }
 
 IPlayer* CPlayScene::GetPlayerFacade() const { return dynamic_cast<IPlayer*>(player); }
 

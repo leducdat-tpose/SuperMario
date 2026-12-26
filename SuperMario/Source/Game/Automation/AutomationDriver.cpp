@@ -416,7 +416,7 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 
 	if (What == "scene") return Scene != nullptr && Scene->GetId() == atoi(Arg(1).c_str());
 	if (Scene == nullptr) return false;
-	CMario* Mario = dynamic_cast<CMario*>(Scene->GetPlayer());
+	CMario* Mario = Scene->GetMario();
 	if (What == "level") return Mario != nullptr && Mario->GetLevel() == atoi(Arg(1).c_str());
 	if (What == "onground") return Mario != nullptr && Mario->GetIsOnPlatform();
 	if (What == "near")
@@ -450,7 +450,7 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
-	CMario* Mario = Scene != nullptr ? dynamic_cast<CMario*>(Scene->GetPlayer()) : nullptr;
+	CMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
 
 	if (Command.Name == "bbox" || Command.Name == "overlay")
 	{
@@ -612,7 +612,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 		return;
 	}
 
-	CMario* Mario = dynamic_cast<CMario*>(Scene->GetPlayer());
+	CMario* Mario = Scene->GetMario();
 	float CamX = 0, CamY = 0;
 	Game->GetCamPos(CamX, CamY);
 	if (Mario == nullptr)

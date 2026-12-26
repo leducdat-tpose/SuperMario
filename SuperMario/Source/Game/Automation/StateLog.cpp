@@ -117,7 +117,7 @@ void FStateLog::WriteFrame()
 	}
 
 	char Line[512];
-	CMario* Mario = Scene != nullptr ? dynamic_cast<CMario*>(Scene->GetPlayer()) : nullptr;
+	CMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
 	if (Mario != nullptr)
 	{
 		float X, Y, Vx, Vy;
