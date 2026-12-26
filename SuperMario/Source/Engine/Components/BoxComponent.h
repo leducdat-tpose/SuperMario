@@ -19,6 +19,13 @@ public:
 	FVector2D BoxSize = FVector2D(16.0f, 16.0f);
 	// false: the half size is not rounded (a legacy object whose box size was a float).
 	bool bLegacyIntegerHalf = true;
+	// Placed by its left/top edge instead of its centre: Min = location + MinOffset, Max = Min + BoxSize
+	// (a legacy box that was not centred on the object, like the platform's).
+	bool bUseMinOffset = false;
+	FVector2D MinOffset;
+	// One-way from above: only a hit with normal (0, -1) counts (something landing on it), like the
+	// legacy soft platform.
+	bool bOneWayTop = false;
 	bool bBlocking = true;
 	bool bCollisionEnabled = true;
 	// Velocity of the box this step (px/ms), used by other movers' relative sweeps like the legacy vx/vy
@@ -34,6 +41,11 @@ public:
 	FBox2D GetCollisionBox() const override
 	{
 		FVector2D Center = GetWorldLocation();
+		if (bUseMinOffset)
+		{
+			FVector2D Min(Center.X + MinOffset.X, Center.Y + MinOffset.Y);
+			return FBox2D(Min, FVector2D(Min.X + BoxSize.X, Min.Y + BoxSize.Y));
+		}
 		FVector2D Min = bLegacyIntegerHalf
 			? FVector2D(Center.X - (float)((int)BoxSize.X / 2), Center.Y - (float)((int)BoxSize.Y / 2))
 			: FVector2D(Center.X - BoxSize.X / 2, Center.Y - BoxSize.Y / 2);
@@ -43,4 +55,5 @@ public:
 	bool IsBlockingCollider() const override { return bBlocking; }
 	bool IsColliderActive() const override { return bCollisionEnabled && !IsPendingKill(); }
 	bool IsColliderDeleted() const override { return IsPendingKill(); }
+	bool AcceptsHit(float NormalX, float NormalY) const override { return !bOneWayTop || (NormalX == 0 && NormalY == -1); }
 };

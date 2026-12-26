@@ -52,6 +52,9 @@
     <Filter Include="Source\Game\Legacy">
       <UniqueIdentifier>{646484b9-aab1-5ab9-bd33-8dbb0d9cb227}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Level">
+      <UniqueIdentifier>{f70e8374-a892-5313-9c83-3c6a6bfc573a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Player">
       <UniqueIdentifier>{91ab57c5-1c85-52fe-b407-155b6719cbd3}</UniqueIdentifier>
     </Filter>
@@ -207,9 +210,6 @@
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Ground.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\HiddenButton.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -232,9 +232,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Platform.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Player.h">
@@ -281,6 +278,12 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Utils.h">
       <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\Ground.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\Platform.h">
+      <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Player\HitBox.h">
       <Filter>Source\Game\Player</Filter>
@@ -401,9 +404,6 @@
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Ground.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -423,9 +423,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Platform.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Player.cpp">
@@ -463,6 +460,12 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Utils.cpp">
       <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\Ground.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\Platform.cpp">
+      <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Player\HitBox.cpp">
       <Filter>Source\Game\Player</Filter>

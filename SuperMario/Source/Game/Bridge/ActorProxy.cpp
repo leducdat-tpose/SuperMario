@@ -5,7 +5,7 @@
 #include "World.h"
 
 CActorProxy::CActorProxy(UWorld* InWorld, AActor* InActor, UBoxComponent* InBox)
-	: CGameObject(ENoDebugId::Tag), World(InWorld), Handle(InActor->GetHandle()), Box(InBox), ActorOrderKey(InActor->GetOrderKey())
+	: CGameObject(ENoDebugId::Tag), World(InWorld), Handle(InActor->GetHandle()), Box(InBox), ActorOrderKey(InActor->GetOrderKey()), ActorDebugId(InActor->GetDebugId())
 {
 	Refresh();
 }
@@ -36,6 +36,12 @@ int CActorProxy::IsBlocking()
 {
 	UBoxComponent* LiveBox = GetBox();
 	return LiveBox != nullptr && LiveBox->IsBlockingCollider() ? 1 : 0;
+}
+
+int CActorProxy::IsDirectionColliable(float NormalX, float NormalY)
+{
+	UBoxComponent* LiveBox = GetBox();
+	return LiveBox == nullptr || LiveBox->AcceptsHit(NormalX, NormalY) ? 1 : 0;
 }
 
 bool CActorProxy::IsCollisionEnabled()

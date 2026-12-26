@@ -36,7 +36,9 @@ class CPlayScene : public CScene
 	vector<CPath*> listPaths;
 	int currentIdPath;
 
-	vector<LPGAMEOBJECT> listStaticObjects;
+	// The map's static actors (ground tiles, platforms), in creation order; they take their place in
+	// the order when AddStaticObjects runs (where the legacy list added them).
+	vector<class AActor*> listStaticObjects;
 
 	bool isDoneScene = false;
 	bool isGameOver = false;

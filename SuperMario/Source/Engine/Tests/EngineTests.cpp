@@ -431,6 +431,33 @@ namespace
 		CHECK(Actor->Probe->GetWorldLocation() == FVector2D(63, 60));
 	}
 
+	// A box placed by its left/top edge (the legacy platform: l = x - cw / 2, r = l + cw * length),
+	// and the one-way rule.
+	void TestEdgeBox()
+	{
+		const float Cells[] = { 16.0f, 12.5f, 7.3f };
+		const int Lengths[] = { 1, 3, 7 };
+		for (float cw : Cells)
+		{
+			for (int length : Lengths)
+			{
+				float x = 123.457f, y = 301.1f, ch = 16.0f;
+				UBoxComponent Box;
+				Box.bUseMinOffset = true;
+				float cwDiv2 = cw / 2;
+				Box.MinOffset = FVector2D(-cwDiv2, -(ch / 2));
+				Box.BoxSize = FVector2D(cw * length, ch);
+				Box.SetWorldLocation(FVector2D(x, y));
+				FBox2D B = Box.GetCollisionBox();
+				float l = x - cwDiv2, t = y - ch / 2, r = l + cw * length, b = t + ch;
+				CHECK(B.Min.X == l && B.Min.Y == t && B.Max.X == r && B.Max.Y == b);
+			}
+		}
+		UBoxComponent OneWay;
+		OneWay.bOneWayTop = true;
+		CHECK(OneWay.AcceptsHit(0, -1) && !OneWay.AcceptsHit(0, 1) && !OneWay.AcceptsHit(1, 0));
+	}
+
 	// The interleaved step (BeginStep / TickActor / EnterPendingSpawns / EndStep): an actor entering
 	// during the step ticks in it but is not a collision target until the next step.
 	class ABoxActor : public AActor
@@ -492,6 +519,7 @@ int RunEngineTests(FILE* Out)
 
 	TestBox();
 	TestLegacyBox();
+	TestEdgeBox();
 	TestDelegates();
 	TestTimers();
 	TestWorldLifecycle();

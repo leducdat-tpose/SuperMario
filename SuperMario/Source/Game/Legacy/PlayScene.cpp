@@ -1,3 +1,4 @@
+#include <unordered_set>
 #include <climits>
 #include "ObjectPool.h"
 #include <algorithm>
@@ -63,6 +64,13 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 #define ASSETS_SECTION_ANIMATIONS 2
 
 #define MAX_SCENE_LINE 1024
+
+// Order of actors: by order key, ties (the static map actors share one) by creation id.
+static bool OrderLess(const AActor* a, const AActor* b)
+{
+	if (a->GetOrderKey() != b->GetOrderKey()) return a->GetOrderKey() < b->GetOrderKey();
+	return a->GetDebugId() < b->GetDebugId();
+}
 
 void CPlayScene::_ParseSection_SPRITES(string line)
 {
@@ -272,13 +280,8 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		int sprite_middle = atoi(tokens[7].c_str());
 		int sprite_end = atoi(tokens[8].c_str());
 
-		obj = new CPlatform(
-			x, y,
-			cell_width, cell_height, length,
-			sprite_begin, sprite_middle, sprite_end
-		);
-
-		break;
+		world->SpawnActor<APlatform>(FVector2D(x, y))->Init(cell_width, cell_height, length, sprite_begin, sprite_middle, sprite_end, false);
+		return;
 	}
 
 	case OBJECT_TYPE_PORTAL:
@@ -464,7 +467,8 @@ void CPlayScene::LoadObjectsFromMap()
 			case 11:
 			case 12:
 			{
-				LPGAMEOBJECT obj = new CGround(j * 16.0f, i * 16.0f, idSprite);
+				AGround* obj = world->SpawnActor<AGround>(FVector2D(j * 16.0f, i * 16.0f));
+				obj->Init(idSprite);
 				listStaticObjects.push_back(obj);
 				break;
 			}
@@ -480,7 +484,8 @@ void CPlayScene::LoadObjectsFromMap()
 			case 116:
 			case 117:
 			{
-				LPGAMEOBJECT obj = new CGround(j * 16.0f, i * 16.0f, idSprite);
+				AGround* obj = world->SpawnActor<AGround>(FVector2D(j * 16.0f, i * 16.0f));
+				obj->Init(idSprite);
 				listStaticObjects.push_back(obj);
 				break;
 			}
@@ -513,11 +518,8 @@ void CPlayScene::LoadObjectsFromMap()
 			{
 				idSpriteEnd = idSprite;
 				lengthPlatform += 1;
-				LPGAMEOBJECT obj = new CPlatform(
-					posXSpriteBegin, posYSpriteBegin,
-					16.0f, 16.0f, lengthPlatform,
-					idSpriteBegin, idSpriteMiddle, idSpriteEnd
-				);
+				APlatform* obj = world->SpawnActor<APlatform>(FVector2D(posXSpriteBegin, posYSpriteBegin));
+				obj->Init(16.0f, 16.0f, lengthPlatform, idSpriteBegin, idSpriteMiddle, idSpriteEnd, false);
 				listStaticObjects.push_back(obj);
 				lengthPlatform = 0;
 				break;
@@ -526,11 +528,8 @@ void CPlayScene::LoadObjectsFromMap()
 			{
 				idSpriteEnd = idSprite;
 				lengthPlatform += 1;
-				LPGAMEOBJECT obj = new CPlatform(
-					posXSpriteBegin, posYSpriteBegin,
-					16.0f, 16.0f, lengthPlatform,
-					idSpriteBegin, idSpriteMiddle, idSpriteEnd, true
-				);
+				APlatform* obj = world->SpawnActor<APlatform>(FVector2D(posXSpriteBegin, posYSpriteBegin));
+				obj->Init(16.0f, 16.0f, lengthPlatform, idSpriteBegin, idSpriteMiddle, idSpriteEnd, true);
 				listStaticObjects.push_back(obj);
 				lengthPlatform = 0;
 				break;
@@ -566,7 +565,7 @@ void CPlayScene::Update(DWORD dt)
 		world->BeginStep((float)dt);
 		world->ForEachActor([this](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
 		std::stable_sort(stepActors.begin(), stepActors.end(),
-			[](const AActor* a, const AActor* b) { return a->GetOrderKey() < b->GetOrderKey(); });
+			OrderLess);
 	}
 	bInUpdateLoop = true;
 	size_t nextObject = 0;
@@ -684,7 +683,7 @@ void CPlayScene::Render()
 		(actor->RenderLayer >= ERenderLayer::Effects ? overlays : actors).push_back(actor);
 	});
 	std::stable_sort(actors.begin(), actors.end(),
-		[](const AActor* a, const AActor* b) { return a->GetOrderKey() < b->GetOrderKey(); });
+		OrderLess);
 	size_t next = 0;
 	for (int i = 0; i < objects.size(); i++)
 	{
@@ -719,20 +718,21 @@ void CPlayScene::UpdateActorProxies()
 	}
 	actorProxies.swap(kept);
 	// Add proxies for new boxes.
-	world->ForEachActor([this](AActor* actor)
+	std::unordered_set<const UBoxComponent*> known;
+	known.reserve(actorProxies.size());
+	for (const auto& proxy : actorProxies) known.insert(proxy->GetBox());
+	world->ForEachActor([this, &known](AActor* actor)
 	{
 		if (!actor->HasBegunPlay()) return;
 		for (const auto& component : actor->GetComponents())
 		{
 			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
-			if (box == nullptr) continue;
-			bool found = false;
-			for (const auto& proxy : actorProxies) found = found || proxy->IsProxyOf(box);
-			if (!found) actorProxies.emplace_back(new CActorProxy(world.get(), actor, box));
+			if (box == nullptr || known.count(box) != 0) continue;
+			actorProxies.emplace_back(new CActorProxy(world.get(), actor, box));
 		}
 	});
 	std::stable_sort(actorProxies.begin(), actorProxies.end(),
-		[](const std::unique_ptr<CActorProxy>& a, const std::unique_ptr<CActorProxy>& b) { return a->GetOrderKeyOfActor() < b->GetOrderKeyOfActor(); });
+		[](const std::unique_ptr<CActorProxy>& a, const std::unique_ptr<CActorProxy>& b) { return a->GetOrderKeyOfActor() != b->GetOrderKeyOfActor() ? a->GetOrderKeyOfActor() < b->GetOrderKeyOfActor() : a->GetDebugIdOfActor() < b->GetDebugIdOfActor(); });
 }
 
 void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
@@ -769,7 +769,7 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	if (!bInUpdateLoop)
 	{
 		world->ForEachActor([&sorted](AActor* actor) { sorted.push_back(actor); });
-		std::stable_sort(sorted.begin(), sorted.end(), [](const AActor* a, const AActor* b) { return a->GetOrderKey() < b->GetOrderKey(); });
+		std::stable_sort(sorted.begin(), sorted.end(), OrderLess);
 	}
 	const std::vector<AActor*>& candidates = bInUpdateLoop ? stepActors : sorted;
 	std::vector<AActor*> actors;
@@ -835,7 +835,8 @@ void CPlayScene::Clear()
 void CPlayScene::AddStaticObjects()
 {
 	if (bStaticObjectsAdded) return;
-	for (LPGAMEOBJECT obj : listStaticObjects) PushObject(obj);
+	// All of them at the list position the legacy code pushed them (one shared key; ties by id).
+	for (AActor* actor : listStaticObjects) actor->SetOrderKey(FDebugIds::ListOrderKeyNow());
 	bStaticObjectsAdded = true;
 }
 
@@ -862,7 +863,7 @@ void CPlayScene::Unload()
 	// The effect pool's effects were objects of this scene: forget them, the next scene makes its own
 	// (the pool used to keep the deleted effects and reuse them after a reload).
 	CObjectPool::getInstance()->Unload();
-	// Static map objects were deleted with the objects above (they are always added to them).
+	// The static map actors were freed with the world.
 	listStaticObjects.clear();
 	bStaticObjectsAdded = false;
 	map.clear();
