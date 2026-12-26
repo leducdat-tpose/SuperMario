@@ -70,7 +70,7 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		{
 			if (FGameClock::NowMs() - attack_start > MARIO_ATTACK_TIME) {
 				SetAttack(false);
-				hitbox->SetEnable(false);
+				if (AHitBox* tail = GetHitBox()) tail->SetEnabled(false);
 				attack_start = -1;
 				if (keyRunDown == false) attackDone = false;
 				else attackDone = true; // prevent hold attack button
@@ -663,22 +663,19 @@ void CMario::StartAttack()
 	if (isAttack) return;
 	attack_start = FGameClock::NowMs();
 	SetAttack(true);
-	hitbox->SetPosition(this->x, this->y + 5.0f);
-	hitbox->SetDirection(this->nx);
-	hitbox->SetSpeed((MARIO_WALKING_SPEED+0.01f) * nx, 0);
-	hitbox->SetEnable(true);
+	if (AHitBox* tail = GetHitBox())
+		tail->Launch(FVector2D(this->x, this->y + 5.0f), this->nx, FVector2D((MARIO_WALKING_SPEED + 0.01f) * nx, 0));
 }
+AHitBox* CMario::GetHitBox() const
+{
+	UWorld* World = FItemFactory::GetPlayWorld();
+	return World != nullptr ? World->ResolveAs<AHitBox>(hitbox) : nullptr;
+}
+
 void CMario::AddHitBox()
 {
-	hitbox = new CHitBox(this, x, y, 12.0f, 8.0f, false);
-	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	if (playScene != nullptr)
-	{
-		playScene->AddObject(hitbox);
-	}
-	else {
-		DebugOut(L"[ERROR] Can't spawn Mario's hitbox");
-	}
+	hitbox = SpawnHitBox(x, y);
+	if (GetHitBox() == nullptr) DebugOut(L"[ERROR] Can't spawn Mario's hitbox");
 }
 
 void CMario::StopKick()

@@ -184,7 +184,8 @@
 
 class CMario : public CGameObject, public IPlayer
 {
-	LPGAMEOBJECT hitbox;
+	FActorHandle hitbox;	// the current tail swing (an AHitBox)
+	class AHitBox* GetHitBox() const;
 	FActorHandle heldKoopas;	// the carried shell (an AKoopas)
 	BOOLEAN isFinishScene;
 	BOOLEAN isInSecret;
@@ -232,7 +233,6 @@ public:
 	bool keyJumpDown;
 	CMario(float x, float y, bool isInIntroScene = false) : CGameObject(x, y)
 	{
-		hitbox = nullptr;
 		isSitting = false;
 		isAttack = false;
 		preX = 0;

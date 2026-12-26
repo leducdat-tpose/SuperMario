@@ -52,6 +52,9 @@
     <Filter Include="Source\Game\Legacy">
       <UniqueIdentifier>{646484b9-aab1-5ab9-bd33-8dbb0d9cb227}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Player">
+      <UniqueIdentifier>{91ab57c5-1c85-52fe-b407-155b6719cbd3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Tests">
       <UniqueIdentifier>{19d0510f-ab59-5272-8bd1-c6b2ea35f06f}</UniqueIdentifier>
     </Filter>
@@ -210,9 +213,6 @@
     <ClInclude Include="Source\Game\Legacy\HiddenButton.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\HitBox.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\IntroScene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -281,6 +281,9 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Utils.h">
       <Filter>Source\Game\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Player\HitBox.h">
+      <Filter>Source\Game\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Tests\GameTests.h">
       <Filter>Source\Game\Tests</Filter>
@@ -404,9 +407,6 @@
     <ClCompile Include="Source\Game\Legacy\HiddenButton.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\HitBox.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -463,6 +463,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Utils.cpp">
       <Filter>Source\Game\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Player\HitBox.cpp">
+      <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp">
       <Filter>Source\Game\Tests</Filter>
