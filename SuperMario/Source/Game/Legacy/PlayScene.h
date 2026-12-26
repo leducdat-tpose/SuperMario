@@ -59,8 +59,8 @@ class CPlayScene : public CScene
 	void BuildCollisionTargets(vector<LPGAMEOBJECT>& out);
 	// Every addition to objects goes through here (it stamps the list order key).
 	void PushObject(LPGAMEOBJECT obj);
-	// The actor with the smallest order key above afterKey (begun play, not pending kill), or nullptr.
-	class AActor* FindNextActor(int afterKey) const;
+	// True while Update runs its object/actor loop (see Unload).
+	bool bInUpdateLoop = false;
 	void GatherLegacyColliders(std::vector<ICollider*>& Out);
 
 protected:

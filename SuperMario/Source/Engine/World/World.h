@@ -69,6 +69,15 @@ public:
 	// The same step in pieces, for a host that ticks actors interleaved with its own objects (the play
 	// scene ticks each actor where the legacy update loop would have updated it):
 	// BeginStep (step boundary + timers), TickActor for each actor, EndStep (step boundary).
+	// Rules of a step, both ways:
+	// - Timers fire at the start of the step, before any actor ticks.
+	// - Tick groups order the groups globally in Tick (every actor's PrePhysics, then every
+	//   DuringPhysics, ...) but only within one actor in TickActor (its own PrePhysics, then its
+	//   DuringPhysics, ...). Work that must see every actor moved (camera, followers) runs after
+	//   the step, not in PostPhysics.
+	// - Actors that enter during the step (EnterPendingSpawns) tick in it but are not collision
+	//   targets (GatherColliders) until the next step, like legacy objects added during the loop,
+	//   which were not in that step's coObjects.
 	void BeginStep(float DeltaMs);
 	// Ticks one actor, all its tick groups in order (skipped when not begun, pending kill or filtered
 	// out). Returns whether it ticked.
@@ -77,7 +86,8 @@ public:
 	// Lets actors spawned during the step enter now (BeginPlay), so an interleaving host can tick
 	// them in the same step, as the legacy loop updated objects added during it. Never call it while
 	// the world itself is iterating (from inside TickActor).
-	void EnterPendingSpawns();
+	// Appends the actors that entered (began play) to OutEntered, if given, in entry order.
+	void EnterPendingSpawns(std::vector<AActor*>* OutEntered = nullptr);
 
 	// Runs a step boundary without ticking: pending destroys and spawns take effect. For tests and
 	// for code that needs spawned actors to have begun play before the next step.
@@ -124,6 +134,8 @@ private:
 
 	void AddPending(std::unique_ptr<AActor> Actor);
 	void FlushPendingSpawns();
+	// Actors that entered during the current step (EnterPendingSpawns): not collision targets yet.
+	std::vector<uint32_t> EnteredThisStep;
 	void FlushPendingDestroys();
 	void FreeActor(AActor* Actor);
 	void TickGroup(ETickGroup Group, float DeltaMs);

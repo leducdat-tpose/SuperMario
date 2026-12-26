@@ -431,6 +431,42 @@ namespace
 		CHECK(Actor->Probe->GetWorldLocation() == FVector2D(63, 60));
 	}
 
+	// The interleaved step (BeginStep / TickActor / EnterPendingSpawns / EndStep): an actor entering
+	// during the step ticks in it but is not a collision target until the next step.
+	class ABoxActor : public AActor
+	{
+	public:
+		ABoxActor() { Box = CreateComponent<UBoxComponent>("Box"); Box->AttachTo(GetRootComponent()); }
+		void Tick(float) override { Ticks++; }
+		UBoxComponent* Box;
+		int Ticks = 0;
+	};
+
+	void TestInterleavedStep()
+	{
+		UWorld World;
+		ABoxActor* A = World.SpawnActor<ABoxActor>();
+		World.BeginStep(16.0f);
+		ABoxActor* B = World.SpawnActor<ABoxActor>();
+		std::vector<AActor*> Entered;
+		World.EnterPendingSpawns(&Entered);
+		CHECK(Entered.size() == 1 && Entered[0] == B && B->HasBegunPlay());
+		CHECK(World.TickActor(A, 16.0f) && World.TickActor(B, 16.0f));
+		CHECK(A->Ticks == 1 && B->Ticks == 1);
+		std::vector<ICollider*> Colliders;
+		World.GatherColliders(Colliders);
+		CHECK(Colliders.size() == 1 && Colliders[0] == A->Box);	// B entered this step
+		World.EndStep();
+		World.BeginStep(16.0f);
+		Colliders.clear();
+		World.GatherColliders(Colliders);
+		CHECK(Colliders.size() == 2);
+		B->Destroy();
+		CHECK(!World.TickActor(B, 16.0f));	// pending kill: skipped
+		World.EndStep();
+		CHECK(World.GetActorCount() == 1);
+	}
+
 	void TestWorldTimers()
 	{
 		UWorld World;
@@ -467,6 +503,7 @@ int RunEngineTests(FILE* Out)
 	TestCrossActorAttachment();
 	TestAttachment();
 	TestWorldTimers();
+	TestInterleavedStep();
 
 	fprintf(GOut, "%s: %d checks, %d failed\n", GFailures == 0 ? "PASS" : "FAIL", GChecks, GFailures);
 	return GFailures == 0 ? 0 : 1;

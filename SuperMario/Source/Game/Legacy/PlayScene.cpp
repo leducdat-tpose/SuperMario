@@ -538,23 +538,30 @@ void CPlayScene::Update(DWORD dt)
 	// Legacy objects and actors are updated in one pass, in the order the legacy list would have
 	// had them (order keys, see FDebugIds): a class moved to an actor keeps its place in the update
 	// order, so its interactions with legacy objects resolve exactly as before.
+	// The actors of this step sorted by key. Actors entering during the loop have larger ids than
+	// anything updated so far, so they are appended and the list stays sorted. Actors are not freed
+	// during the loop (only at the step boundaries), so the pointers stay valid.
+	std::vector<AActor*> stepActors;
+	size_t nextActorIndex = 0;
 	if (!bWorldPaused && world)
 	{
 		RebuildLegacyColliders();	// actors' targets: the same snapshot as the legacy coObjects
 		world->BeginStep((float)dt);
+		world->ForEachActor([&stepActors](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
+		std::stable_sort(stepActors.begin(), stepActors.end(),
+			[](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
 	}
-	int cursor = INT_MIN;	// order key of the last updated object or actor
+	bInUpdateLoop = true;
 	size_t nextObject = 0;
 	while (!bWorldPaused)
 	{
 		// Actors spawned during the loop enter now and update in this loop, like objects pushed during it.
-		if (world) world->EnterPendingSpawns();
-		AActor* nextActor = world ? FindNextActor(cursor) : nullptr;
+		if (world) world->EnterPendingSpawns(&stepActors);
+		AActor* nextActor = nextActorIndex < stepActors.size() ? stepActors[nextActorIndex] : nullptr;
 		LPGAMEOBJECT obj = nextObject < objects.size() ? objects[nextObject] : nullptr;
 		if (obj == nullptr && nextActor == nullptr) break;
 		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < FDebugIds::ActorOrderKey(nextActor->GetDebugId())))
 		{
-			cursor = obj->GetListOrderKey();
 			nextObject++;
 			// The HUD is updated exactly once below; updating it here as well made the level timer run
 			// twice as fast whenever the player was within 300 px of the HUD object.
@@ -564,10 +571,11 @@ void CPlayScene::Update(DWORD dt)
 		}
 		else
 		{
-			cursor = FDebugIds::ActorOrderKey(nextActor->GetDebugId());
-			world->TickActor(nextActor, (float)dt);
+			nextActorIndex++;
+			world->TickActor(nextActor, (float)dt);	// skips pending-kill and filtered-out actors
 		}
 	}
+	bInUpdateLoop = false;
 	if (!bWorldPaused && world)
 	{
 		world->EndStep();
@@ -680,18 +688,6 @@ void CPlayScene::RebuildLegacyColliders()
 	for (LPGAMEOBJECT obj : objects) legacyColliders.emplace_back(new FLegacyCollider(obj));
 }
 
-AActor* CPlayScene::FindNextActor(int afterKey) const
-{
-	AActor* best = nullptr;
-	world->ForEachActor([&](AActor* actor)
-	{
-		if (!actor->HasBegunPlay()) return;
-		int key = FDebugIds::ActorOrderKey(actor->GetDebugId());
-		if (key > afterKey && (best == nullptr || key < FDebugIds::ActorOrderKey(best->GetDebugId()))) best = actor;
-	});
-	return best;
-}
-
 void CPlayScene::UpdateActorProxies()
 {
 	if (!world) { actorProxies.clear(); return; }
@@ -791,6 +787,9 @@ void CPlayScene::AddStaticObjects()
 */
 void CPlayScene::Unload()
 {
+	// The update loop holds actor pointers and the world for the whole pass; scene switches are
+	// deferred to between steps (CGame::InitiateSwitchScene), never run from inside an update.
+	if (bInUpdateLoop) LOG(LogScene, Error, "Unload called during the update loop");
 	// Actors first: their EndPlay may still look at legacy objects.
 	if (world)
 	{

@@ -134,6 +134,7 @@ void UWorld::BeginStep(float DeltaMs)
 {
 	if (bTornDown) return;
 	FlushPending();
+	EnteredThisStep.clear();
 	TimerManager.Tick(DeltaMs);
 }
 
@@ -153,10 +154,17 @@ bool UWorld::TickActor(AActor* Actor, float DeltaMs)
 
 void UWorld::EndStep() { FlushPending(); }
 
-void UWorld::EnterPendingSpawns()
+void UWorld::EnterPendingSpawns(std::vector<AActor*>* OutEntered)
 {
 	if (bTornDown) return;
+	size_t First = Order.size();
 	for (int Round = 0; Round < 64 && !PendingSpawns.empty(); Round++) FlushPendingSpawns();
+	for (size_t i = First; i < Order.size(); i++)
+	{
+		EnteredThisStep.push_back(Order[i]);
+		AActor* Actor = Slots[Order[i]].Actor.get();
+		if (OutEntered != nullptr && Actor != nullptr && Actor->HasBegunPlay()) OutEntered->push_back(Actor);
+	}
 }
 
 void UWorld::Render() const
@@ -190,9 +198,10 @@ void UWorld::TearDown()
 void UWorld::GatherColliders(std::vector<ICollider*>& Out) const
 {
 	if (ExternalColliders) ExternalColliders(Out);
-	ForEachActor([&Out](AActor* Actor)
+	ForEachActor([this, &Out](AActor* Actor)
 	{
 		if (!Actor->HasBegunPlay()) return;
+		if (std::find(EnteredThisStep.begin(), EnteredThisStep.end(), Actor->GetHandle().Index) != EnteredThisStep.end()) return;
 		for (const auto& Component : Actor->GetComponents())
 		{
 			if (UBoxComponent* Box = dynamic_cast<UBoxComponent*>(Component.get()))
