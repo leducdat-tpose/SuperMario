@@ -32,8 +32,8 @@ public:
 	UBoxComponent* GetBox() const;
 	FActorHandle GetActorHandle() const { return Handle; }
 	bool IsProxyOf(const UBoxComponent* InBox) const { return GetBox() == InBox; }
-	// The actor's creation id (kept, so a dead proxy still sorts in place).
-	int GetDebugIdOfActor() const { return ActorDebugId; }
+	// The actor's order key (kept, so a dead proxy still sorts in place).
+	int GetOrderKeyOfActor() const { return ActorOrderKey; }
 
 	void GetBoundingBox(float& l, float& t, float& r, float& b) override;
 	void Render() override {}
@@ -66,6 +66,6 @@ private:
 	UWorld* World;
 	FActorHandle Handle;
 	UBoxComponent* Box;	// valid only while Handle resolves (the actor owns it)
-	int ActorDebugId;
+	int ActorOrderKey;
 	float BoxL = 0, BoxT = 0, BoxR = 0, BoxB = 0;	// last box seen
 };

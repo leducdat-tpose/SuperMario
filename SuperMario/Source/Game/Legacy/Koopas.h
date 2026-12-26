@@ -2,7 +2,7 @@
 #pragma once
 #include "GameObject.h"
 #include "PlayScene.h"
-#include "CheckFall.h"
+#include "EngineTypes.h"
 #include "LuckyBox.h"
 #include "Brick.h"
 
@@ -59,7 +59,8 @@ protected:
 	bool isFly;
 	ULONGLONG fly_start;
 	ULONGLONG comeback_start;
-	LPGAMEOBJECT checkfall;
+	FActorHandle checkfall;	// its ACheckFall sensor
+	class ACheckFall* GetCheckFall() const;
 
 	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom);
 	virtual void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);

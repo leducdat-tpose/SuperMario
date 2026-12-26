@@ -17,6 +17,8 @@ public:
 	// Whole pixels. The box is placed like the legacy GetBoundingBox (l = x - W / 2 with an integer
 	// W, so the half is rounded down for odd sizes; r = l + W), bit-identical to the legacy box.
 	FVector2D BoxSize = FVector2D(16.0f, 16.0f);
+	// false: the half size is not rounded (a legacy object whose box size was a float).
+	bool bLegacyIntegerHalf = true;
 	bool bBlocking = true;
 	bool bCollisionEnabled = true;
 	// Velocity of the box this step (px/ms), used by other movers' relative sweeps like the legacy vx/vy
@@ -32,7 +34,9 @@ public:
 	FBox2D GetCollisionBox() const override
 	{
 		FVector2D Center = GetWorldLocation();
-		FVector2D Min(Center.X - (float)((int)BoxSize.X / 2), Center.Y - (float)((int)BoxSize.Y / 2));
+		FVector2D Min = bLegacyIntegerHalf
+			? FVector2D(Center.X - (float)((int)BoxSize.X / 2), Center.Y - (float)((int)BoxSize.Y / 2))
+			: FVector2D(Center.X - BoxSize.X / 2, Center.Y - BoxSize.Y / 2);
 		return FBox2D(Min, FVector2D(Min.X + BoxSize.X, Min.Y + BoxSize.Y));
 	}
 	FVector2D GetCollisionVelocity() const override { return Velocity; }

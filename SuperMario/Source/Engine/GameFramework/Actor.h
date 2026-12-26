@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "ActorComponent.h"
+#include "DebugIds.h"
 
 /*
 	AActor - an object that lives in a UWorld (Unreal style).
@@ -39,7 +40,15 @@ public:
 	// Stable identity for logs: creation order, shared with legacy objects (FDebugIds), so a class
 	// moved from the legacy code and created in the same order keeps its ids.
 	virtual int GetDebugId() const { return DebugId; }
+	// Place in the order shared with legacy objects (update, collision targets, drawing; see
+	// FDebugIds): by default its creation id. A class that replaces a legacy object which was added
+	// to the scene list later than it was created (the koopa, added after its checkfall helper) sets
+	// the key that list position had.
+	int GetOrderKey() const { return OrderKeyOverride != 0 ? OrderKeyOverride : FDebugIds::ActorOrderKey(DebugId); }
+	void SetOrderKey(int Key) { OrderKeyOverride = Key; }
 	virtual FVector2D GetDebugVelocity() const { return FVector2D(); }
+	// The legacy enable flag a migrated class reports in state logs.
+	virtual bool IsDebugEnabled() const { return true; }
 	// Test setup (automation "place"): sets the velocity GetDebugVelocity reports.
 	virtual void SetDebugVelocity(const FVector2D& Velocity) {}
 
@@ -102,6 +111,7 @@ private:
 	UWorld* World = nullptr;
 	FActorHandle Handle;
 	int DebugId = 0;
+	int OrderKeyOverride = 0;
 	USceneComponent* RootComponent = nullptr;
 	std::vector<std::unique_ptr<UActorComponent>> Components;
 	bool bRegistered = false;

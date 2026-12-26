@@ -141,6 +141,9 @@
     <ClInclude Include="Source\Game\Bridge\RoleLookup.h">
       <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Enemies\CheckFall.h">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Enemies\FireBall.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
@@ -172,9 +175,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Brick.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\CheckFall.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Collision.h">
@@ -344,6 +344,9 @@
     <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp">
       <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Enemies\CheckFall.cpp">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Enemies\FireBall.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
@@ -369,9 +372,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Brick.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\CheckFall.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Collision.cpp">

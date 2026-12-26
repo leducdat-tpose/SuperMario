@@ -2,6 +2,7 @@
 #pragma once
 
 #include "GameObject.h"
+#include "EngineTypes.h"
 #include "Animation.h"
 #include "Animations.h"
 #include "AssetIDs.h"
@@ -18,7 +19,8 @@ class CHiddenButton : public CGameObject , public IPressable {
 private:
 	bool isClicked;
 	ULONGLONG unenable_start;
-	LPGAMEOBJECT checkfall;
+	FActorHandle checkfall;	// its ACheckFall sensor
+	class ACheckFall* GetCheckFall() const;
 public:
 	IPressable* AsPressable() override { return this; }
 	void OnPressed(CMario* Player, CCollisionEvent* Event) override;
@@ -27,7 +29,6 @@ public:
 		this->enable = false;
 		this->isClicked = false;
 		unenable_start = -1;
-		checkfall = nullptr;
 		AddCheckFall();
 	}
 	void Render();

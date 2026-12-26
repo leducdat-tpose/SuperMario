@@ -563,7 +563,7 @@ void CPlayScene::Update(DWORD dt)
 		world->BeginStep((float)dt);
 		world->ForEachActor([this](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
 		std::stable_sort(stepActors.begin(), stepActors.end(),
-			[](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+			[](const AActor* a, const AActor* b) { return a->GetOrderKey() < b->GetOrderKey(); });
 	}
 	bInUpdateLoop = true;
 	size_t nextObject = 0;
@@ -574,7 +574,7 @@ void CPlayScene::Update(DWORD dt)
 		AActor* nextActor = nextActorIndex < stepActors.size() ? stepActors[nextActorIndex] : nullptr;
 		LPGAMEOBJECT obj = nextObject < objects.size() ? objects[nextObject] : nullptr;
 		if (obj == nullptr && nextActor == nullptr) break;
-		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < FDebugIds::ActorOrderKey(nextActor->GetDebugId())))
+		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < nextActor->GetOrderKey()))
 		{
 			nextObject++;
 			// The HUD is updated exactly once below; updating it here as well made the level timer run
@@ -679,12 +679,12 @@ void CPlayScene::Render()
 		(actor->RenderLayer >= ERenderLayer::Effects ? overlays : actors).push_back(actor);
 	});
 	std::stable_sort(actors.begin(), actors.end(),
-		[](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+		[](const AActor* a, const AActor* b) { return a->GetOrderKey() < b->GetOrderKey(); });
 	size_t next = 0;
 	for (int i = 0; i < objects.size(); i++)
 	{
 		if (objects[i] == hud) continue;	// drawn last, over the world actors
-		while (next < actors.size() && FDebugIds::ActorOrderKey(actors[next]->GetDebugId()) < objects[i]->GetListOrderKey())
+		while (next < actors.size() && actors[next]->GetOrderKey() < objects[i]->GetListOrderKey())
 			actors[next++]->Render();
 		objects[i]->Render();
 	}
@@ -727,7 +727,7 @@ void CPlayScene::UpdateActorProxies()
 		}
 	});
 	std::stable_sort(actorProxies.begin(), actorProxies.end(),
-		[](const std::unique_ptr<CActorProxy>& a, const std::unique_ptr<CActorProxy>& b) { return a->GetDebugIdOfActor() < b->GetDebugIdOfActor(); });
+		[](const std::unique_ptr<CActorProxy>& a, const std::unique_ptr<CActorProxy>& b) { return a->GetOrderKeyOfActor() < b->GetOrderKeyOfActor(); });
 }
 
 void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
@@ -746,7 +746,7 @@ void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
 	for (LPGAMEOBJECT obj : objects)
 	{
 		// Proxies go before the first legacy object added to the list after their actor was created.
-		while (next < actorProxies.size() && FDebugIds::ActorOrderKey(actorProxies[next]->GetDebugIdOfActor()) < obj->GetListOrderKey())
+		while (next < actorProxies.size() && actorProxies[next]->GetOrderKeyOfActor() < obj->GetListOrderKey())
 			out.push_back(actorProxies[next++].get());
 		out.push_back(obj);
 	}
@@ -764,7 +764,7 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	if (!bInUpdateLoop)
 	{
 		world->ForEachActor([&sorted](AActor* actor) { sorted.push_back(actor); });
-		std::stable_sort(sorted.begin(), sorted.end(), [](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+		std::stable_sort(sorted.begin(), sorted.end(), [](const AActor* a, const AActor* b) { return a->GetOrderKey() < b->GetOrderKey(); });
 	}
 	const std::vector<AActor*>& candidates = bInUpdateLoop ? stepActors : sorted;
 	std::vector<AActor*> actors;
@@ -781,7 +781,7 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	for (const auto& collider : legacyColliders)
 	{
 		int key = collider->GetLegacyObject()->GetListOrderKey();
-		while (next < actors.size() && FDebugIds::ActorOrderKey(actors[next]->GetDebugId()) < key) AddBoxes(actors[next++]);
+		while (next < actors.size() && actors[next]->GetOrderKey() < key) AddBoxes(actors[next++]);
 		Out.push_back(collider.get());
 	}
 	while (next < actors.size()) AddBoxes(actors[next++]);

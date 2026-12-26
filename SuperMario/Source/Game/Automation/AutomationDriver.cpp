@@ -399,6 +399,7 @@ static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
 			E.X = Location.X;
 			E.Y = Location.Y;
 			E.State = Actor->GetDebugState();
+			E.bEnable = Actor->IsDebugEnabled();
 			E.Actor = Actor;
 			Out.push_back(E);
 		});

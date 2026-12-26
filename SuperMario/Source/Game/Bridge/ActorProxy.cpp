@@ -5,7 +5,7 @@
 #include "World.h"
 
 CActorProxy::CActorProxy(UWorld* InWorld, AActor* InActor, UBoxComponent* InBox)
-	: CGameObject(ENoDebugId::Tag), World(InWorld), Handle(InActor->GetHandle()), Box(InBox), ActorDebugId(InActor->GetDebugId())
+	: CGameObject(ENoDebugId::Tag), World(InWorld), Handle(InActor->GetHandle()), Box(InBox), ActorOrderKey(InActor->GetOrderKey())
 {
 	Refresh();
 }

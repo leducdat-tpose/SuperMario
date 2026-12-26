@@ -1,5 +1,8 @@
 #include "Mario.h"
 #include "Koopas.h"
+#include "CheckFall.h"
+#include "ItemFactory.h"
+#include "World.h"
 #include "Coverage.h"
 #include "ObjectPool.h"
 #include "PiranhaPlant.h"
@@ -14,7 +17,6 @@ CKoopas::CKoopas(float x, float y, bool specialAbility) :CGameObject(x, y)
 	this->fly_start = -1;
 	this->dirKicked = 1;
 	this->comeback_start = -1;
-	checkfall = nullptr;
 	AddCheckFall();
 	if (this->specialAbility == true) SetState(PARAKOOPAS_STATE_WALKING_LEFT);
 	else if(this->specialAbility == false) SetState(KOOPAS_STATE_WALKING_LEFT);
@@ -166,8 +168,8 @@ void CKoopas::SetState(int state)
 {
 	CGameObject::SetState(state);
 	if (state != KOOPAS_STATE_WALKING_LEFT && state != KOOPAS_STATE_WALKING_RIGHT)
-		checkfall->SetEnable(false);
-	else checkfall->SetEnable(true);
+		GetCheckFall()->SetEnabled(false);
+	else GetCheckFall()->SetEnabled(true);
 	ay = KOOPAS_GRAVITY;
 	switch (state)
 	{
@@ -229,38 +231,38 @@ void CKoopas::SetState(int state)
 	}
 }
 
+ACheckFall* CKoopas::GetCheckFall() const
+{
+	UWorld* World = FItemFactory::GetPlayWorld();
+	return World != nullptr ? World->ResolveAs<ACheckFall>(checkfall) : nullptr;
+}
+
 void CKoopas::AddCheckFall()
 {
-	checkfall = new CCheckFall(this, x + KOOPAS_BBOX_WIDTH/2 + 1.5f, y, 3.0f, KOOPAS_BBOX_HEIGHT);
-	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	if (playScene != nullptr)
-	{
-		playScene->AddObject(this->checkfall);
-	}
-	else {
-		DebugOut(L"[ERROR] Can't spawn check fall from Koopas!");
-	}
+	checkfall = SpawnCheckFall(x + KOOPAS_BBOX_WIDTH/2 + 1.5f, y, 3.0f, KOOPAS_BBOX_HEIGHT);
+	if (GetCheckFall() == nullptr) DebugOut(L"[ERROR] Can't spawn check fall from Koopas!");
 }
 
 void CKoopas::UpdateCheckFall()
 {
-	if ((state == KOOPAS_STATE_WALKING_RIGHT || state == KOOPAS_STATE_WALKING_LEFT) && !checkfall->IsEnable())
+	ACheckFall* sensor = GetCheckFall();
+	if ((state == KOOPAS_STATE_WALKING_RIGHT || state == KOOPAS_STATE_WALKING_LEFT) && !sensor->IsEnabled())
 	{
-		checkfall->SetPositionY(this->y);
-		checkfall->SetEnable(true);
+		sensor->SetY(this->y);
+		sensor->SetEnabled(true);
 	}
-	if (!checkfall->IsEnable()) return;
+	if (!sensor->IsEnabled()) return;
 	if(vx > 0)
-		checkfall->SetPositionX(this->x + 13.0f);
+		sensor->SetX(this->x + 13.0f);
 	else 
-		checkfall->SetPositionX(this->x - 13.0f);
-	if (checkfall->GetPositionY() - this->y > 3.0f)
+		sensor->SetX(this->x - 13.0f);
+	if (sensor->GetY() - this->y > 3.0f)
 	{
 		if (this->vx > 0)
 			SetState(KOOPAS_STATE_WALKING_LEFT);
 		else
 			SetState(KOOPAS_STATE_WALKING_RIGHT);
-		checkfall->SetEnable(false);
+		sensor->SetEnabled(false);
 	}
 
 }

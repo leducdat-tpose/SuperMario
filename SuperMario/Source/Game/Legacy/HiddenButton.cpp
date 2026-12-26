@@ -1,6 +1,9 @@
 #include "Coverage.h"
 #include "Mario.h"
 #include "HiddenButton.h"
+#include "CheckFall.h"
+#include "ItemFactory.h"
+#include "World.h"
 
 void CHiddenButton::Render()
 {
@@ -47,26 +50,26 @@ bool CHiddenButton::GetIsClicked()
 {
 	return this->isClicked;
 }
+ACheckFall* CHiddenButton::GetCheckFall() const
+{
+	UWorld* World = FItemFactory::GetPlayWorld();
+	return World != nullptr ? World->ResolveAs<ACheckFall>(checkfall) : nullptr;
+}
+
 void CHiddenButton::AddCheckFall()
 {
-	checkfall = new CCheckFall(this, this->x, this->y, HIDDENBUTTON_BBOX_WIDTH/2, HIDDENBUTTON_BBOX_HEIGHT/2);
-	CPlayScene* playScene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	if (playScene != nullptr)
-	{
-		playScene->AddObject(this->checkfall);
-		checkfall->SetEnable(true);
-	}
-	else {
-		DebugOut(L"[ERROR] Can't spawn check fall from HiddenButton!");
-	}
+	checkfall = SpawnCheckFall(this->x, this->y, HIDDENBUTTON_BBOX_WIDTH/2, HIDDENBUTTON_BBOX_HEIGHT/2);
+	if (ACheckFall* sensor = GetCheckFall()) sensor->SetEnabled(true);
+	else DebugOut(L"[ERROR] Can't spawn check fall from HiddenButton!");
 }
 
 void CHiddenButton::UpdateCheckFall()
 {
-	if (checkfall == nullptr || checkfall->IsEnable() == false || checkfall->IsDeleted() == true) return;
-	if (checkfall->GetPositionY() - this->y > 10.0f)
+	ACheckFall* sensor = GetCheckFall();
+	if (sensor == nullptr || sensor->IsEnabled() == false) return;
+	if (sensor->GetY() - this->y > 10.0f)
 	{
-		checkfall->SetEnable(false);
+		sensor->SetEnabled(false);
 		this->SetEnable(true);
 	}
 	

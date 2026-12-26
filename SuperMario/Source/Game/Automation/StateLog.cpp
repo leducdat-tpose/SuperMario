@@ -103,7 +103,7 @@ void FStateLog::WriteFrame()
 				FVector2D Location = Actor->GetActorLocation();
 				FVector2D Velocity = Actor->GetDebugVelocity();
 				sprintf_s(Item, "%08d %s %.3f %.3f %.4f %.4f %d %d %d;", Actor->GetDebugId(), CleanName(typeid(*Actor).name()).c_str(), Location.X, Location.Y,
-					Velocity.X, Velocity.Y, Actor->GetDebugState(), 1, 0);
+					Velocity.X, Velocity.Y, Actor->GetDebugState(), (int)Actor->IsDebugEnabled(), 0);
 				Entries.push_back(Item);
 			});
 		}
