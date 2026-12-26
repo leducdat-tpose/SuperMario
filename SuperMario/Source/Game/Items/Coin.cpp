@@ -43,6 +43,12 @@ void ACoin::Tick(float DeltaMs)
 	FCollisionSystem::Process(*this, DeltaMs, Targets);
 }
 
+void ACoin::SetDebugVelocity(const FVector2D& InVelocity)
+{
+	Velocity = InVelocity;
+	Box->SetKinematicVelocity(Velocity);
+}
+
 FBox2D ACoin::GetCollisionBox() const { return Box->GetCollisionBox(); }
 const ICollider* ACoin::GetSelfCollider() const { return Box; }
 

@@ -1,0 +1,22 @@
+# Paragoomba paths the other scripts miss: a sliding shell takes its wings (it only loses them), and
+# its hop cycle (fly after the delay, land, walk). The paragoomba (id 317) is put in the shell's way.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 150
+teleport 578 320    # above the first koopa: stomp it into its shell
+wait 30
+press RIGHT         # kick the shell to the left
+wait 20
+release RIGHT
+place 317 545 398.6 -0.05 0   # the paragoomba walks ahead of the sliding shell
+wait 120
+objects 300
+state after_shell
+expect_coverage Koopas.Goomba.Wings Koopas.Goomba Goomba.ParaFly Goomba.ParaLand
+quit

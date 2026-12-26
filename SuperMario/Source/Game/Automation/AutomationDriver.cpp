@@ -358,6 +358,54 @@ static std::string CleanTypeName(const char* Raw)
 	return Name;
 }
 
+// One view over the scene's legacy objects and the world's actors, for the commands that look
+// things up by id or type (a class moved to an actor stays reachable under the same id and name).
+struct FSceneEntity
+{
+	int Id = 0;
+	std::string Type;
+	float X = 0, Y = 0;
+	int State = 0;
+	bool bEnable = true;
+	bool bDeleted = false;
+	CGameObject* Object = nullptr;
+	AActor* Actor = nullptr;
+};
+
+static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
+{
+	std::vector<FSceneEntity> Out;
+	if (Scene == nullptr) return Out;
+	for (LPGAMEOBJECT Obj : Scene->GetObjects())
+	{
+		FSceneEntity E;
+		E.Id = Obj->GetDebugId();
+		E.Type = CleanTypeName(typeid(*Obj).name());
+		Obj->GetPosition(E.X, E.Y);
+		E.State = Obj->GetState();
+		E.bEnable = Obj->IsEnable();
+		E.bDeleted = Obj->IsDeleted();
+		E.Object = Obj;
+		Out.push_back(E);
+	}
+	if (UWorld* World = Scene->GetWorld())
+	{
+		World->ForEachActor([&Out](AActor* Actor)
+		{
+			FSceneEntity E;
+			E.Id = Actor->GetDebugId();
+			E.Type = CleanTypeName(typeid(*Actor).name());
+			FVector2D Location = Actor->GetActorLocation();
+			E.X = Location.X;
+			E.Y = Location.Y;
+			E.State = Actor->GetDebugState();
+			E.Actor = Actor;
+			Out.push_back(E);
+		});
+	}
+	return Out;
+}
+
 bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 {
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
@@ -373,11 +421,9 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 	{
 		// near <Type> <x> <tolerance> <timeout>: an object of that type within tolerance of x
 		float X = (float)atof(Arg(2).c_str()), Tolerance = (float)atof(Arg(3).c_str());
-		for (LPGAMEOBJECT Obj : Scene->GetObjects())
+		for (const FSceneEntity& E : GatherEntities(Scene))
 		{
-			if (Obj->IsDeleted()) continue;
-			if (_stricmp(CleanTypeName(typeid(*Obj).name()).c_str(), Arg(1).c_str()) == 0 && fabsf(Obj->GetPositionX() - X) <= Tolerance)
-				return true;
+			if (!E.bDeleted && _stricmp(E.Type.c_str(), Arg(1).c_str()) == 0 && fabsf(E.X - X) <= Tolerance) return true;
 		}
 		return false;
 	}
@@ -385,10 +431,9 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 	{
 		// state <Type> <state> <timeout>: an object of that type in that state
 		int State = atoi(Arg(2).c_str());
-		for (LPGAMEOBJECT Obj : Scene->GetObjects())
+		for (const FSceneEntity& E : GatherEntities(Scene))
 		{
-			if (!Obj->IsDeleted() && _stricmp(CleanTypeName(typeid(*Obj).name()).c_str(), Arg(1).c_str()) == 0 && Obj->GetState() == State)
-				return true;
+			if (!E.bDeleted && _stricmp(E.Type.c_str(), Arg(1).c_str()) == 0 && E.State == State) return true;
 		}
 		return false;
 	}
@@ -418,23 +463,31 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 
 	if (Command.Name == "place")
 	{
-		// place <id> <x> <y> [vx vy]: move a legacy object (by the id the state log shows) - test setup
+		// place <id> <x> <y> [vx vy]: move an object or actor (by the id the state log shows) - test setup
 		int Id = atoi(Arg(0).c_str());
-		LPGAMEOBJECT Found = nullptr;
-		if (Scene != nullptr)
+		const FSceneEntity* Found = nullptr;
+		std::vector<FSceneEntity> Entities = GatherEntities(Scene);
+		for (const FSceneEntity& E : Entities)
 		{
-			for (LPGAMEOBJECT Obj : Scene->GetObjects())
-			{
-				if (Obj->GetDebugId() == Id) { Found = Obj; break; }
-			}
+			if (E.Id == Id) { Found = &E; break; }
 		}
 		if (Found == nullptr)
 		{
 			Log("[ERROR] frame %d: place: no object with id %d", Frame, Id);
 			return;
 		}
-		Found->SetPosition((float)atof(Arg(1).c_str()), (float)atof(Arg(2).c_str()));
-		Found->SetSpeed((float)atof(Arg(3).c_str()), (float)atof(Arg(4).c_str()));
+		float X = (float)atof(Arg(1).c_str()), Y = (float)atof(Arg(2).c_str());
+		float Vx = (float)atof(Arg(3).c_str()), Vy = (float)atof(Arg(4).c_str());
+		if (Found->Object != nullptr)
+		{
+			Found->Object->SetPosition(X, Y);
+			Found->Object->SetSpeed(Vx, Vy);
+		}
+		else
+		{
+			Found->Actor->SetActorLocation(FVector2D(X, Y));
+			Found->Actor->SetDebugVelocity(FVector2D(Vx, Vy));
+		}
 		Log("[INFO] frame %d place %d at %s,%s", Frame, Id, Arg(1).c_str(), Arg(2).c_str());
 		return;
 	}
@@ -581,17 +634,13 @@ void FAutomationDriver::LogObjects(float Radius)
 
 	float Px, Py;
 	Scene->GetPlayer()->GetPosition(Px, Py);
-	for (LPGAMEOBJECT Obj : Scene->GetObjects())
+	for (const FSceneEntity& E : GatherEntities(Scene))
 	{
-		if (Obj == Scene->GetPlayer()) continue;
-		float X, Y;
-		Obj->GetPosition(X, Y);
-		if (fabsf(X - Px) > Radius || fabsf(Y - Py) > Radius) continue;
-		const char* Name = typeid(*Obj).name();
-		if (strncmp(Name, "class ", 6) == 0) Name += 6;
+		if (E.Object == Scene->GetPlayer()) continue;
+		if (fabsf(E.X - Px) > Radius || fabsf(E.Y - Py) > Radius) continue;
 		// Static level geometry is noise here.
-		if (strcmp(Name, "CGround") == 0 || strcmp(Name, "CPlatform") == 0 || strcmp(Name, "CBrick") == 0) continue;
-		Log("[OBJ] frame %d %s id=%d pos=(%.1f,%.1f) state=%d enable=%d", Frame, Name, Obj->GetDebugId(), X, Y, Obj->GetState(), (int)Obj->IsEnable());
+		if (E.Type == "Ground" || E.Type == "Platform" || E.Type == "Brick") continue;
+		Log("[OBJ] frame %d %s id=%d pos=(%.1f,%.1f) state=%d enable=%d", Frame, E.Type.c_str(), E.Id, E.X, E.Y, E.State, (int)E.bEnable);
 	}
 }
 

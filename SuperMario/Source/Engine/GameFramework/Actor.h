@@ -40,6 +40,8 @@ public:
 	// moved from the legacy code and created in the same order keeps its ids.
 	virtual int GetDebugId() const { return DebugId; }
 	virtual FVector2D GetDebugVelocity() const { return FVector2D(); }
+	// Test setup (automation "place"): sets the velocity GetDebugVelocity reports.
+	virtual void SetDebugVelocity(const FVector2D& Velocity) {}
 
 	void Destroy();
 	bool HasBegunPlay() const { return bHasBegunPlay; }

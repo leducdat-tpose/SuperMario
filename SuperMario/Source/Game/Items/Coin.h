@@ -35,6 +35,7 @@ public:
 	void Tick(float DeltaMs) override;
 	void Render() const override;
 	FVector2D GetDebugVelocity() const override { return Velocity; }
+	void SetDebugVelocity(const FVector2D& InVelocity) override;
 
 	// IPickup
 	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;

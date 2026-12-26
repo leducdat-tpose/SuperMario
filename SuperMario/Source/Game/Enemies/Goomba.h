@@ -54,6 +54,7 @@ public:
 	void Render() const override;
 	int GetDebugState() const override { return State; }
 	FVector2D GetDebugVelocity() const override;
+	void SetDebugVelocity(const FVector2D& InVelocity) override;
 
 	int GetState() const { return State; }
 	void SetState(int InState);

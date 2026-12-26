@@ -21,6 +21,7 @@ public:
 	void Tick(float DeltaMs) override;
 	void Render() const override;
 	FVector2D GetDebugVelocity() const override;
+	void SetDebugVelocity(const FVector2D& Velocity) override;
 
 	float Direction = 1.0f;
 	float JumpIntervalMs = 800.0f;

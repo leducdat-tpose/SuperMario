@@ -42,6 +42,12 @@ public:
 	bool IsCollisionEnabled() override;
 	bool IsDeleted() const override;
 	void GetSpeed(float& Vx, float& Vy) const override;
+	// The actor's legacy state code (GetDebugState: a migrated class reports its legacy states, so
+	// legacy code reading a target's or a damage causer's state keeps working) and live position.
+	int GetState() const override;
+	void GetPosition(float& X, float& Y) const override;
+	float GetPositionX() const override;
+	float GetPositionY() const override;
 
 	IStompable* AsStompable() override;
 	IPressable* AsPressable() override;

@@ -350,7 +350,7 @@ CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr memb
 void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
-	world->SetExternalColliderSource([this](std::vector<ICollider*>& Out) { GatherLegacyColliders(Out); });
+	world->SetColliderGatherer([this](std::vector<ICollider*>& Out) { GatherColliders(Out); });
 	// Same update range as the legacy objects (see Update): actors far from the player wait.
 	world->SetTickFilter([this](const AActor* Actor)
 	{
@@ -742,9 +742,30 @@ void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
 	while (next < actorProxies.size()) out.push_back(actorProxies[next++].get());
 }
 
-void CPlayScene::GatherLegacyColliders(std::vector<ICollider*>& Out)
+void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 {
-	for (const auto& collider : legacyColliders) Out.push_back(collider.get());
+	// An actor's targets in the order a legacy object's coObjects have (see BuildCollisionTargets):
+	// the legacy colliders (this step's snapshot) with the actors' boxes merged in by order key, so
+	// ties between targets resolve as they did before a class moved.
+	std::vector<AActor*> actors;
+	world->ForEachActor([this, &actors](AActor* actor) { if (world->IsCollisionTarget(actor)) actors.push_back(actor); });
+	std::stable_sort(actors.begin(), actors.end(), [](const AActor* a, const AActor* b) { return a->GetDebugId() < b->GetDebugId(); });
+	auto AddBoxes = [&Out](AActor* actor)
+	{
+		for (const auto& component : actor->GetComponents())
+		{
+			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
+			if (box != nullptr && box->IsColliderActive()) Out.push_back(box);
+		}
+	};
+	size_t next = 0;
+	for (const auto& collider : legacyColliders)
+	{
+		int key = collider->GetLegacyObject()->GetListOrderKey();
+		while (next < actors.size() && FDebugIds::ActorOrderKey(actors[next]->GetDebugId()) < key) AddBoxes(actors[next++]);
+		Out.push_back(collider.get());
+	}
+	while (next < actors.size()) AddBoxes(actors[next++]);
 }
 
 void CPlayScene::AddObject(LPGAMEOBJECT obj)

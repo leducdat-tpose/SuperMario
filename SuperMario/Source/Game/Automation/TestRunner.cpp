@@ -52,6 +52,7 @@ void ATestRunner::Tick(float DeltaMs)
 }
 
 FVector2D ATestRunner::GetDebugVelocity() const { return Movement->Velocity; }
+void ATestRunner::SetDebugVelocity(const FVector2D& Velocity) { Movement->Velocity = Velocity; }
 
 void ATestRunner::Render() const
 {

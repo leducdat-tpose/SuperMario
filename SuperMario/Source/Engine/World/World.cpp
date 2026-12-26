@@ -195,13 +195,19 @@ void UWorld::TearDown()
 	FreeSlots.clear();
 }
 
+bool UWorld::IsCollisionTarget(const AActor* Actor) const
+{
+	if (Actor == nullptr || Actor->IsPendingKill() || !Actor->HasBegunPlay()) return false;
+	return std::find(EnteredThisStep.begin(), EnteredThisStep.end(), Actor->GetHandle().Index) == EnteredThisStep.end();
+}
+
 void UWorld::GatherColliders(std::vector<ICollider*>& Out) const
 {
+	if (ColliderGatherer) { ColliderGatherer(Out); return; }
 	if (ExternalColliders) ExternalColliders(Out);
 	ForEachActor([this, &Out](AActor* Actor)
 	{
-		if (!Actor->HasBegunPlay()) return;
-		if (std::find(EnteredThisStep.begin(), EnteredThisStep.end(), Actor->GetHandle().Index) != EnteredThisStep.end()) return;
+		if (!IsCollisionTarget(Actor)) return;
 		for (const auto& Component : Actor->GetComponents())
 		{
 			if (UBoxComponent* Box = dynamic_cast<UBoxComponent*>(Component.get()))

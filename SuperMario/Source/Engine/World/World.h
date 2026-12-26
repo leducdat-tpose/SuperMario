@@ -101,6 +101,13 @@ public:
 	void GatherColliders(std::vector<ICollider*>& Out) const;
 	using FColliderSource = std::function<void(std::vector<ICollider*>&)>;
 	void SetExternalColliderSource(FColliderSource Source) { ExternalColliders = std::move(Source); }
+	// Replaces GatherColliders entirely (external colliders and actor boxes), for a host that needs
+	// its own target order (the play scene merges them in the legacy list order). It should use
+	// IsCollisionTarget for the actors.
+	void SetColliderGatherer(FColliderSource Gatherer) { ColliderGatherer = std::move(Gatherer); }
+	// Whether an actor's boxes are collision targets now: begun play, not pending kill, and not
+	// entered during the current step.
+	bool IsCollisionTarget(const AActor* Actor) const;
 
 	// Optional rule deciding whether an actor ticks this step (its components too). The play scene
 	// sets the legacy rule "only within 300 px of the player" so a class moved to an actor keeps the
@@ -136,6 +143,7 @@ private:
 	void FlushPendingSpawns();
 	// Actors that entered during the current step (EnterPendingSpawns): not collision targets yet.
 	std::vector<uint32_t> EnteredThisStep;
+	FColliderSource ColliderGatherer;
 	void FlushPendingDestroys();
 	void FreeActor(AActor* Actor);
 	void TickGroup(ETickGroup Group, float DeltaMs);

@@ -57,13 +57,14 @@ public:
 	int GetIsDynamicObject() const { return this->dynamicObject; }
 	void SetEnable(bool enable) { this->enable = enable; }
 	void SetDirection(int nx) { this->nx = nx; }
-	void GetPosition(float& x, float& y) const { x = this->x; y = this->y; }
-	float GetPositionX() const { return this->x; }
-	float GetPositionY() const { return this->y; }
+	// Virtual (like GetSpeed, GetState, IsDeleted) so CActorProxy reports the actor's live values.
+	virtual void GetPosition(float& x, float& y) const { x = this->x; y = this->y; }
+	virtual float GetPositionX() const { return this->x; }
+	virtual float GetPositionY() const { return this->y; }
 	// Virtual so bridge objects (CActorProxy) can report a live value.
 	virtual void GetSpeed(float& vx, float& vy) const { vx = this->vx; vy = this->vy; }
 	bool IsEnable() const { return enable; }
-	int GetState() const { return this->state; }
+	virtual int GetState() const { return this->state; }
 	virtual void Delete() { isDeleted = true; }
 	//IsDeleted is for object need to be delete
 	virtual bool IsDeleted() const { return isDeleted; }

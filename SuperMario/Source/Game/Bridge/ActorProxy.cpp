@@ -54,6 +54,23 @@ void CActorProxy::GetSpeed(float& Vx, float& Vy) const
 	Vy = LiveBox != nullptr ? LiveBox->Velocity.Y : vy;
 }
 
+int CActorProxy::GetState() const
+{
+	AActor* Actor = GetActor();
+	return Actor != nullptr ? Actor->GetDebugState() : state;
+}
+
+void CActorProxy::GetPosition(float& X, float& Y) const
+{
+	UBoxComponent* LiveBox = GetBox();
+	FVector2D Location = LiveBox != nullptr ? LiveBox->GetWorldLocation() : FVector2D(x, y);
+	X = Location.X;
+	Y = Location.Y;
+}
+
+float CActorProxy::GetPositionX() const { float X, Y; GetPosition(X, Y); return X; }
+float CActorProxy::GetPositionY() const { float X, Y; GetPosition(X, Y); return Y; }
+
 IStompable* CActorProxy::AsStompable() { return RoleOfActor<IStompable>(); }
 IPressable* CActorProxy::AsPressable() { return RoleOfActor<IPressable>(); }
 IPickup* CActorProxy::AsPickup() { return RoleOfActor<IPickup>(); }

@@ -31,6 +31,7 @@ void AGoomba::Init(bool bInWings)
 
 FVector2D& AGoomba::Velocity() { return Box->Velocity; }
 FVector2D AGoomba::GetDebugVelocity() const { return Box->Velocity; }
+void AGoomba::SetDebugVelocity(const FVector2D& InVelocity) { Box->Velocity = InVelocity; }
 FVector2D AGoomba::GetCollisionVelocity() const { return Box->Velocity; }
 FBox2D AGoomba::GetCollisionBox() const { return Box->GetCollisionBox(); }
 const ICollider* AGoomba::GetSelfCollider() const { return Box; }
@@ -59,6 +60,7 @@ void AGoomba::Tick(float DeltaMs)
 	}
 	if (State == PARAGOOMBA_STATE_WALKING && FGameClock::NowMs() - FlyStartMs > PARAGOOMBA_FLY_DELAY_TIME)
 	{
+		COVERAGE("Goomba.ParaFly");
 		FlyStartMs = (unsigned long long)-1;
 		bFlying = true;
 		SetState(PARAGOOMBA_STATE_FLY);
@@ -89,6 +91,7 @@ void AGoomba::OnCollisionHit(const FHitResult& Hit)
 	if (IsGoomba(Hit.Other)) return;
 	if (Hit.NormalY < 0 && State == PARAGOOMBA_STATE_FLY)
 	{
+		COVERAGE("Goomba.ParaLand");
 		bFlying = false;
 		SetState(PARAGOOMBA_STATE_WALKING);
 	}
@@ -176,6 +179,7 @@ void AGoomba::OnStomped(CMario* Player, CCollisionEvent* Event)
 		SetState(GOOMBA_STATE_DIE);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 	}
+	else COVERAGE("Mario.Goomba.StompDying");	// already squashed: no bounce, no points
 }
 
 // Moved from CMario::OnCollisionWithGoomba (contact from the side or below).
@@ -202,6 +206,7 @@ void AGoomba::TakeDamage(const FDamageEvent& Damage)
 			CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 			Die(true);
 		}
+		else COVERAGE("HitBox.Goomba.Dead");
 	}
 	else if (Damage.Type == EDamageType::Shell)
 	{
@@ -210,6 +215,7 @@ void AGoomba::TakeDamage(const FDamageEvent& Damage)
 		{
 			if (State == PARAGOOMBA_STATE_WALKING || State == PARAGOOMBA_STATE_FLY)
 			{
+				COVERAGE("Koopas.Goomba.Wings");
 				bWings = false;
 				SetState(GOOMBA_STATE_WALKING);
 			}

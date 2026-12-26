@@ -60,7 +60,8 @@ class CPlayScene : public CScene
 	void PushObject(LPGAMEOBJECT obj);
 	// True while Update runs its object/actor loop (see Unload).
 	bool bInUpdateLoop = false;
-	void GatherLegacyColliders(std::vector<ICollider*>& Out);
+	// Collision targets for actors (UWorld::SetColliderGatherer).
+	void GatherColliders(std::vector<ICollider*>& Out);
 
 protected:
 	// A play scene has to have player, right? 

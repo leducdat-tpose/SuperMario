@@ -1,0 +1,27 @@
+# A dying goomba: landing on a squashed goomba again does nothing (no bounce, no points), and the
+# tail hitting a goomba that is already dead does nothing either.
+wait 60
+hold W 2
+wait 90
+hold RIGHT 2
+wait 20
+hold UP 2
+wait 20
+hold S 2
+wait 2
+setlevel 3          # tail form
+wait 46
+place 313 100 400.6 0 0
+teleport 100 360 0 0.2   # fall onto goomba 313: squashed, the player bounces and lands on it again
+wait 45
+place 314 100 400.6 0 0
+teleport 100 360 0 0.2   # squash goomba 314
+wait 6
+teleport 48 395.6 0 0
+place 314 72 403.6 0 0   # the squashed goomba right in front of the player
+hold A 3            # swing at it
+wait 30
+objects 80
+state after_swing
+expect_coverage Mario.Goomba.Stomp Mario.Goomba.StompDying HitBox.Goomba.Dead
+quit
