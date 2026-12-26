@@ -577,6 +577,8 @@ void CPlayScene::Update(DWORD dt)
 		AActor* nextActor = nextActorIndex < stepActors.size() ? stepActors[nextActorIndex] : nullptr;
 		LPGAMEOBJECT obj = nextObject < objects.size() ? objects[nextObject] : nullptr;
 		if (obj == nullptr && nextActor == nullptr) break;
+		// On a tie (only with an order key override) the actor goes first: it was added to the legacy
+		// list before any object added at the same moment.
 		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < nextActor->GetOrderKey()))
 		{
 			nextObject++;
@@ -687,7 +689,7 @@ void CPlayScene::Render()
 	for (int i = 0; i < objects.size(); i++)
 	{
 		if (objects[i] == hud) continue;	// drawn last, over the world actors
-		while (next < actors.size() && actors[next]->GetOrderKey() < objects[i]->GetListOrderKey())
+		while (next < actors.size() && actors[next]->GetOrderKey() <= objects[i]->GetListOrderKey())
 			actors[next++]->Render();
 		objects[i]->Render();
 	}
@@ -749,7 +751,7 @@ void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
 	for (LPGAMEOBJECT obj : objects)
 	{
 		// Proxies go before the first legacy object added to the list after their actor was created.
-		while (next < actorProxies.size() && actorProxies[next]->GetOrderKeyOfActor() < obj->GetListOrderKey())
+		while (next < actorProxies.size() && actorProxies[next]->GetOrderKeyOfActor() <= obj->GetListOrderKey())
 			out.push_back(actorProxies[next++].get());
 		out.push_back(obj);
 	}
@@ -784,7 +786,7 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	for (const auto& collider : legacyColliders)
 	{
 		int key = collider->GetLegacyObject()->GetListOrderKey();
-		while (next < actors.size() && actors[next]->GetOrderKey() < key) AddBoxes(actors[next++]);
+		while (next < actors.size() && actors[next]->GetOrderKey() <= key) AddBoxes(actors[next++]);
 		Out.push_back(collider.get());
 	}
 	while (next < actors.size()) AddBoxes(actors[next++]);
