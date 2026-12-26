@@ -65,7 +65,7 @@ void AMushroom::SetState(int InState)
 }
 
 // Moved from CMario::OnCollisionWithMushroom, by way of CMushroom.
-void AMushroom::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+void AMushroom::OnPickedUp(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Mushroom");
 	Destroy();
@@ -73,11 +73,11 @@ void AMushroom::OnPickedUp(CMario* Player, CCollisionEvent* Event)
 	if (Player->GetLevel() == MARIO_LEVEL_SMALL)
 	{
 		Player->SetLevel(MARIO_LEVEL_BIG);
-		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPositionX(), Player->GetPositionY(), EFFECT_TYPE_POINT, 1000);
+		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_POINT, 1000);
 	}
 	else if (Player->GetLevel() == MARIO_LEVEL_RACCOON)
 	{
-		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPositionX(), Player->GetPositionY(), EFFECT_TYPE_1UP, 0);
+		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_1UP, 0);
 	}
 	Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 }

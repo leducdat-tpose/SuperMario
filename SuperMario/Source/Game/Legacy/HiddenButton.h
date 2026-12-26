@@ -23,8 +23,8 @@ private:
 	class ACheckFall* GetCheckFall() const;
 public:
 	IPressable* AsPressable() override { return this; }
-	void OnPressed(CMario* Player, CCollisionEvent* Event) override;
-	void OnTouched(CMario* Player, CCollisionEvent* Event) override;
+	void OnPressed(IPlayer* Player, const FHitInfo& Hit) override;
+	void OnTouched(IPlayer* Player, const FHitInfo& Hit) override;
 	CHiddenButton(float x, float y) : CGameObject(x, y) {
 		this->enable = false;
 		this->isClicked = false;

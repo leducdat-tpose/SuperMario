@@ -48,7 +48,7 @@ void CPortal::GetBoundingBox(float& l, float& t, float& r, float& b)
 }
 
 // Moved from CMario::OnCollisionWithPortal.
-void CPortal::OnPlayerTouch(CMario* Player, CCollisionEvent* Event)
+void CPortal::OnPlayerTouch(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Portal");
 	if (!Player->HasFinishedLevel()) return;

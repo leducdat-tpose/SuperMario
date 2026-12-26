@@ -66,11 +66,10 @@ void APiranhaPlant::GoUpAndDown()
 
 void APiranhaPlant::CalPosPlayer()
 {
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	LPGAMEOBJECT Player = Scene != nullptr ? Scene->GetPlayer() : nullptr;
+	IPlayer* Player = CPlayScene::GetCurrentPlayer();
 	if (Player == nullptr) return;
 	float PlayerX = 0, PlayerY = 0;
-	Player->GetPosition(PlayerX, PlayerY);
+	Player->GetPlayerPosition(PlayerX, PlayerY);
 	FVector2D Location = GetActorLocation();
 	DisXToPlayer = PlayerX - Location.X;	// may be negative
 	DisYToPlayer = PlayerY - Location.Y;
@@ -149,7 +148,7 @@ void APiranhaPlant::TakeDamage(const FDamageEvent& Damage)
 }
 
 // Moved from CMario::OnCollisionWithPiranhaPlant, by way of CPiranhaPlant.
-void APiranhaPlant::OnTouchedPlayer(CMario* Player, CCollisionEvent* Event)
+void APiranhaPlant::OnTouchedPlayer(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.PiranhaPlant");
 	Player->DamagedMario();

@@ -33,7 +33,7 @@ public:
 	void Render() const override;
 
 	// IPickup
-	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;
+	void OnPickedUp(IPlayer* Player, const FHitInfo& Hit) override;
 
 	// The legacy OnCollisionWith.
 	void OnCollisionHit(const FHitResult& Hit) override;

@@ -75,10 +75,10 @@ void ASuperLeaf::SetState(int InState)
 }
 
 // Moved from CMario::OnCollisionWithSuperLeaf, by way of CSuperLeaf.
-void ASuperLeaf::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+void ASuperLeaf::OnPickedUp(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.SuperLeaf");
 	Destroy();
 	if (Player->GetLevel() == MARIO_LEVEL_BIG) Player->SetLevel(MARIO_LEVEL_RACCOON);
-	CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPositionX(), Player->GetPositionY(), EFFECT_TYPE_POINT, 1000);
+	CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_POINT, 1000);
 }

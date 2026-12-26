@@ -32,5 +32,5 @@ public:
 	int IsBlocking() { return 0; }
 	void CollectGadget();
 	IPickup* AsPickup() override { return this; }
-	void OnPickedUp(CMario* Player, CCollisionEvent* Event) override;
+	void OnPickedUp(IPlayer* Player, const FHitInfo& Hit) override;
 };

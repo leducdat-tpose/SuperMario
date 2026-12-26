@@ -45,7 +45,7 @@ public:
 	void SetState(int InState);
 
 	// IHarmful
-	void OnTouchedPlayer(CMario* Player, CCollisionEvent* Event) override;
+	void OnTouchedPlayer(IPlayer* Player, const FHitInfo& Hit) override;
 	// IDamageable
 	void TakeDamage(const FDamageEvent& Damage) override;
 	// The legacy OnCollisionWith (coverage only) and OnNoCollision (nothing).

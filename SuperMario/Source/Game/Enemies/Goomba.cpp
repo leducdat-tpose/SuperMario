@@ -136,7 +136,7 @@ void AGoomba::Die(bool bFlip)
 }
 
 // Moved from CMario::OnCollisionWithGoomba (stomp branch), by way of CGoomba.
-void AGoomba::OnStomped(CMario* Player, CCollisionEvent* Event)
+void AGoomba::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Goomba");
 	if (State == PARAGOOMBA_STATE_WALKING || State == PARAGOOMBA_STATE_FLY)
@@ -158,7 +158,7 @@ void AGoomba::OnStomped(CMario* Player, CCollisionEvent* Event)
 }
 
 // Moved from CMario::OnCollisionWithGoomba (contact from the side or below).
-void AGoomba::OnTouchedFromSide(CMario* Player, CCollisionEvent* Event)
+void AGoomba::OnTouchedFromSide(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Goomba");
 	if (State != GOOMBA_STATE_DIE)

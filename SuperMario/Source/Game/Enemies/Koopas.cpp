@@ -209,7 +209,7 @@ void AKoopas::UpdateCheckFall()
 }
 
 // Moved from CMario::OnCollisionWithKoopas (stomp branch), by way of CKoopas.
-void AKoopas::OnStomped(CMario* Player, CCollisionEvent* Event)
+void AKoopas::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Koopas");
 	if (State == PARAKOOPAS_STATE_WALKING_RIGHT ||
@@ -234,14 +234,14 @@ void AKoopas::OnStomped(CMario* Player, CCollisionEvent* Event)
 	else if (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HIDE_FLIP)
 	{
 		COVERAGE("Mario.Koopas.StompKick");
-		Player->SetState(MARIO_STATE_KICK);
+		Player->StartKick();
 		DirKicked = Player->GetFacing() > 0 ? 1 : -1;
 		SetState(KOOPAS_STATE_HIDE_MOVING);
 	}
 }
 
 // Moved from CMario::OnCollisionWithKoopas (contact from the side or below), by way of CKoopas.
-void AKoopas::OnTouchedFromSide(CMario* Player, CCollisionEvent* Event)
+void AKoopas::OnTouchedFromSide(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Koopas");
 	if (Player->IsRunKeyHeld() && Player->GetLevel() != MARIO_LEVEL_RACCOON && (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HIDE_FLIP))
@@ -254,7 +254,7 @@ void AKoopas::OnTouchedFromSide(CMario* Player, CCollisionEvent* Event)
 	if (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HIDE_FLIP)
 	{
 		COVERAGE("Mario.Koopas.SideKick");
-		Player->SetState(MARIO_STATE_KICK);
+		Player->StartKick();
 		DirKicked = Player->GetFacing() > 0 ? 1 : -1;
 		SetState(KOOPAS_STATE_HIDE_MOVING);
 	}

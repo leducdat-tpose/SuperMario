@@ -115,8 +115,12 @@ void CMario::OnNoCollision(DWORD dt)
 
 void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 {
+	FHitInfo hit;
+	hit.NormalX = e->nx;
+	hit.NormalY = e->ny;
+	hit.Time = e->t;
 	if (ITrigger* trigger = e->obj->AsTrigger())
-		trigger->OnPlayerTouch(this, e);
+		trigger->OnPlayerTouch(this, hit);
 
 	if (e->ny != 0 && e->obj->IsBlocking())
 	{
@@ -150,20 +154,20 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 #endif
 	if (IStompable* stompable = e->obj->AsStompable())
 	{
-		if (e->ny < 0) stompable->OnStomped(this, e);
-		else stompable->OnTouchedFromSide(this, e);
+		if (e->ny < 0) stompable->OnStomped(this, hit);
+		else stompable->OnTouchedFromSide(this, hit);
 	}
 	else if (IPressable* pressable = e->obj->AsPressable())
 	{
-		if (e->ny < 0) pressable->OnPressed(this, e);
-		else pressable->OnTouched(this, e);
+		if (e->ny < 0) pressable->OnPressed(this, hit);
+		else pressable->OnTouched(this, hit);
 	}
 	else if (IPickup* pickup = e->obj->AsPickup())
-		pickup->OnPickedUp(this, e);
+		pickup->OnPickedUp(this, hit);
 	else if (IBumpable* bumpable = e->obj->AsBumpable())
-		bumpable->OnBumpedByPlayer(this, e);
+		bumpable->OnBumpedByPlayer(this, hit);
 	else if (IHarmful* harmful = e->obj->AsHarmful())
-		harmful->OnTouchedPlayer(this, e);
+		harmful->OnTouchedPlayer(this, hit);
 }
 
 void CMario::CollectCoin()

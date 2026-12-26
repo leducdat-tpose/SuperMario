@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "PlayerTypes.h"
 #include "EngineTypes.h"
 #include "PlayScene.h"
 #include "Animation.h"
@@ -23,7 +24,6 @@
 #define MARIO_GRAVITY			0.002f
 #define MARIO_FLY_GRAVITY		0.001f
 
-#define MARIO_JUMP_DEFLECT_SPEED  0.4f
 
 #define MARIO_STATE_DIE				-10
 #define MARIO_STATE_IDLE			0
@@ -166,9 +166,6 @@
 
 #pragma endregion
 
-#define	MARIO_LEVEL_SMALL	1
-#define	MARIO_LEVEL_BIG		2
-#define MARIO_LEVEL_RACCOON	3
 
 #define MARIO_BIG_BBOX_WIDTH  14
 #define MARIO_BIG_BBOX_HEIGHT 24
@@ -185,7 +182,7 @@
 #define MARIO_FLY_COOLDOWN_TIME 800 //Difference with allow fly time, use to make player has to spam Jump button to continue fly
 #define MARIO_ALLOW_FLY_TIME 100 //Time to allow Mario can get in his fly form
 
-class CMario : public CGameObject
+class CMario : public CGameObject, public IPlayer
 {
 	LPGAMEOBJECT hitbox;
 	FActorHandle heldKoopas;	// the carried shell (an AKoopas)
@@ -273,7 +270,7 @@ public:
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	void Render();
 	void SetState(int state);
-	int GetLevel() const { return level; }
+	int GetLevel() const override { return level; }
 	int IsCollidable()
 	{
 		return (state != MARIO_STATE_DIE);
@@ -286,10 +283,10 @@ public:
 
 	void OnNoCollision(DWORD dt);
 	void OnCollisionWith(LPCOLLISIONEVENT e);
-	void SetLevel(int l);
+	void SetLevel(int l) override;
 	void StartUntouchable() { untouchable = 1; untouchable_start = FGameClock::NowMs(); }
 
-	void DamagedMario();
+	void DamagedMario() override;
 	void SetAttack(BOOLEAN isAttack) { this->isAttack = isAttack; }
 	void SetFly(BOOLEAN isFly) { this->isFly = isFly; }
 	void StartFly();
@@ -304,16 +301,20 @@ public:
 	void AddHitBox();
 	void StopKick();
 	void CancelKickWhenBraking();
-	void CollectCoin();
+	void CollectCoin() override;
 	// Used by the objects that react to the player (GameplayInterfaces.h).
-	void Deflect(float Vy) { vy = Vy; }
-	void FinishLevel() { isFinishScene = true; autoMoving = 1; }
-	int GetFacing() const { return nx; }
-	bool IsRunKeyHeld() const { return keyRunDown; }
-	void HoldShell(FActorHandle Shell) { heldKoopas = Shell; }
-	bool IsSitting() const { return isSitting; }
-	void SetInSecretRoom(bool bInSecret) { isInSecret = bInSecret; }
-	bool HasFinishedLevel() const { return isFinishScene; }
+	void Deflect(float Vy) override { vy = Vy; }
+	void FinishLevel() override { isFinishScene = true; autoMoving = 1; }
+	int GetFacing() const override { return nx; }
+	bool IsRunKeyHeld() const override { return keyRunDown; }
+	void HoldShell(FActorHandle Shell) override { heldKoopas = Shell; }
+	bool IsSitting() const override { return isSitting; }
+	void SetInSecretRoom(bool bInSecret) override { isInSecret = bInSecret; }
+	bool IsInSecretRoom() const override { return isInSecret != 0; }
+	void StartKick() override { SetState(MARIO_STATE_KICK); }
+	void GetPlayerPosition(float& X, float& Y) const override { X = x; Y = y; }
+	void SetPlayerPosition(float X, float Y) override { SetPosition(X, Y); }
+	bool HasFinishedLevel() const override { return isFinishScene; }
 	void HoldKoopas();
 	void ReleaseKoopas();
 	void StartAllowFly();

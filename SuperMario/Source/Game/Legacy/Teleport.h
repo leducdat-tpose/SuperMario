@@ -18,7 +18,7 @@ protected:
 	int IsBlocking() { return 0; }
 public:
 	ITrigger* AsTrigger() override { return this; }
-	void OnPlayerTouch(CMario* Player, CCollisionEvent* Event) override;
+	void OnPlayerTouch(IPlayer* Player, const FHitInfo& Hit) override;
 	CTeleport(float x, float y):CGameObject(x,y){}
 	void Teleport(float marioPosX, float marioPosY);
 };

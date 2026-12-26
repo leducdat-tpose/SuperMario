@@ -15,9 +15,42 @@
 	regression logs depend on that order).
 */
 
+#include "EngineTypes.h"
+
 struct CCollisionEvent;
-class CMario;
 class CGameObject;
+
+// What a player-facing role's handler gets from the collision, by value.
+struct FHitInfo
+{
+	float NormalX = 0, NormalY = 0;	// as the player saw it (NormalY < 0: the player landed on it)
+	float Time = 0;
+};
+
+// The player as the roles' handlers see it (CMario implements it; a future APlayer will too).
+class IPlayer
+{
+public:
+	virtual ~IPlayer() = default;
+	virtual void GetPlayerPosition(float& X, float& Y) const = 0;
+	virtual void SetPlayerPosition(float X, float Y) = 0;	// moved by the level (pipes)
+	float GetPlayerX() const { float X, Y; GetPlayerPosition(X, Y); return X; }
+	float GetPlayerY() const { float X, Y; GetPlayerPosition(X, Y); return Y; }
+	virtual int GetLevel() const = 0;
+	virtual void SetLevel(int Level) = 0;
+	virtual int GetFacing() const = 0;
+	virtual bool IsRunKeyHeld() const = 0;
+	virtual bool IsSitting() const = 0;
+	virtual bool IsInSecretRoom() const = 0;
+	virtual void SetInSecretRoom(bool bInSecret) = 0;
+	virtual bool HasFinishedLevel() const = 0;
+	virtual void FinishLevel() = 0;
+	virtual void Deflect(float Vy) = 0;		// bounce off something (vertical speed)
+	virtual void DamagedMario() = 0;		// take a hit
+	virtual void CollectCoin() = 0;
+	virtual void StartKick() = 0;			// the kick pose (kicking a shell)
+	virtual void HoldShell(FActorHandle Shell) = 0;
+};
 
 // An enemy the player can jump on. OnStomped: the player hit it from above (falling onto it);
 // OnTouchedFromSide: any other contact (side, below). The enemy decides what happens to both sides.
@@ -25,8 +58,8 @@ class IStompable
 {
 public:
 	virtual ~IStompable() = default;
-	virtual void OnStomped(CMario* Player, CCollisionEvent* Event) = 0;
-	virtual void OnTouchedFromSide(CMario* Player, CCollisionEvent* Event) = 0;
+	virtual void OnStomped(IPlayer* Player, const FHitInfo& Hit) = 0;
+	virtual void OnTouchedFromSide(IPlayer* Player, const FHitInfo& Hit) = 0;
 };
 
 enum class EDamageType
@@ -63,7 +96,7 @@ class IBumpable
 {
 public:
 	virtual ~IBumpable() = default;
-	virtual void OnBumpedByPlayer(CMario* Player, CCollisionEvent* Event) = 0;
+	virtual void OnBumpedByPlayer(IPlayer* Player, const FHitInfo& Hit) = 0;
 };
 
 // Something that hurts the player on contact: fireball, piranha plant.
@@ -71,7 +104,7 @@ class IHarmful
 {
 public:
 	virtual ~IHarmful() = default;
-	virtual void OnTouchedPlayer(CMario* Player, CCollisionEvent* Event) = 0;
+	virtual void OnTouchedPlayer(IPlayer* Player, const FHitInfo& Hit) = 0;
 };
 
 // An area that does something when the player touches it: pipe teleport, level exit portal.
@@ -80,7 +113,7 @@ class ITrigger
 {
 public:
 	virtual ~ITrigger() = default;
-	virtual void OnPlayerTouch(CMario* Player, CCollisionEvent* Event) = 0;
+	virtual void OnPlayerTouch(IPlayer* Player, const FHitInfo& Hit) = 0;
 };
 
 // A switch the player presses by landing on it (the hidden button). Not an enemy, so it is not an
@@ -89,8 +122,8 @@ class IPressable
 {
 public:
 	virtual ~IPressable() = default;
-	virtual void OnPressed(CMario* Player, CCollisionEvent* Event) = 0;		// landed on it
-	virtual void OnTouched(CMario* Player, CCollisionEvent* Event) = 0;		// any other contact
+	virtual void OnPressed(IPlayer* Player, const FHitInfo& Hit) = 0;		// landed on it
+	virtual void OnTouched(IPlayer* Player, const FHitInfo& Hit) = 0;		// any other contact
 };
 
 // Something the player collects by touching it: coin, mushroom, leaf, goal card.
@@ -98,7 +131,7 @@ class IPickup
 {
 public:
 	virtual ~IPickup() = default;
-	virtual void OnPickedUp(CMario* Player, CCollisionEvent* Event) = 0;
+	virtual void OnPickedUp(IPlayer* Player, const FHitInfo& Hit) = 0;
 };
 
 // A shell the player can carry (not a dispatch role: the player takes it in IStompable's handler

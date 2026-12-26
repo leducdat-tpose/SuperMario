@@ -54,7 +54,7 @@ void ACoin::OnCollisionHit(const FHitResult& Hit)
 }
 
 // Moved from CMario::OnCollisionWithCoin (by way of CCoin).
-void ACoin::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+void ACoin::OnPickedUp(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Coin");
 	if (bOwnedByBrick)

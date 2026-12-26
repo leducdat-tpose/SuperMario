@@ -142,6 +142,7 @@
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h" />
     <ClInclude Include="Source\Game\Legacy\Platform.h" />
     <ClInclude Include="Source\Game\Legacy\Player.h" />
+    <ClInclude Include="Source\Game\Legacy\PlayerTypes.h" />
     <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
     <ClInclude Include="Source\Game\Legacy\Portal.h" />
     <ClInclude Include="Source\Game\Legacy\RandomGadget.h" />

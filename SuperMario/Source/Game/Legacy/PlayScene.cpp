@@ -792,6 +792,14 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 	while (next < actors.size()) AddBoxes(actors[next++]);
 }
 
+IPlayer* CPlayScene::GetPlayerFacade() const { return dynamic_cast<IPlayer*>(player); }
+
+IPlayer* CPlayScene::GetCurrentPlayer()
+{
+	CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	return scene != nullptr ? scene->GetPlayerFacade() : nullptr;
+}
+
 void CPlayScene::AddObject(LPGAMEOBJECT obj)
 {
 	PushObject(obj);

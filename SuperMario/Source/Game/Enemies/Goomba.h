@@ -54,8 +54,8 @@ public:
 	void SetState(int InState);
 
 	// IStompable
-	void OnStomped(CMario* Player, CCollisionEvent* Event) override;
-	void OnTouchedFromSide(CMario* Player, CCollisionEvent* Event) override;
+	void OnStomped(IPlayer* Player, const FHitInfo& Hit) override;
+	void OnTouchedFromSide(IPlayer* Player, const FHitInfo& Hit) override;
 	// IDamageable
 	void TakeDamage(const FDamageEvent& Damage) override;
 

@@ -76,13 +76,13 @@ void CHiddenButton::UpdateCheckFall()
 }
 
 // Moved from CMario::OnCollisionWithHiddenButton: pressed when the player lands on it.
-void CHiddenButton::OnPressed(CMario* Player, CCollisionEvent* Event)
+void CHiddenButton::OnPressed(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.HiddenButton");
 	SetIsClicked(true);
 }
 
-void CHiddenButton::OnTouched(CMario* Player, CCollisionEvent* Event)
+void CHiddenButton::OnTouched(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.HiddenButton");
 }

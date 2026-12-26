@@ -57,7 +57,7 @@ void AFireBall::Render() const
 }
 
 // Moved from CMario::OnCollisionWithFireBall, by way of CFireBall.
-void AFireBall::OnTouchedPlayer(CMario* Player, CCollisionEvent* Event)
+void AFireBall::OnTouchedPlayer(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.FireBall");
 	Player->DamagedMario();

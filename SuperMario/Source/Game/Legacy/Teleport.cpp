@@ -25,30 +25,31 @@ void CTeleport::OnCollisionWith(LPCOLLISIONEVENT e)
 void CTeleport::Teleport(float marioPosX, float marioPosY)
 {
 	int idScene = CGame::GetInstance()->GetCurrentScene()->GetId();
-	CMario* mario = (CMario*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetPlayer();
+	IPlayer* mario = CPlayScene::GetCurrentPlayer();
+	if (mario == nullptr) return;
 	switch (idScene)
 	{
 	case SCENE_1:
 		if (2248 < marioPosX && marioPosX < 2280 && 72 < marioPosY && marioPosY < 104)
-			mario->SetPosition(2104.0f, 480.0f);
+			mario->SetPlayerPosition(2104.0f, 480.0f);
 		else if(2312 < marioPosX && marioPosX < 2344 && 448 < marioPosY && marioPosY < 472)
-			mario->SetPosition(2328.0f, 352.0f);
+			mario->SetPlayerPosition(2328.0f, 352.0f);
 		break;
 	}
 }
 
 // Moved from CMario::OnCollisionWithTeleport.
-void CTeleport::OnPlayerTouch(CMario* Player, CCollisionEvent* Event)
+void CTeleport::OnPlayerTouch(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Teleport");
 	if (Player->IsSitting())
 	{
-		Teleport(Player->GetPositionX(), Player->GetPositionY());
+		Teleport(Player->GetPlayerX(), Player->GetPlayerY());
 		Player->SetInSecretRoom(true);
 	}
-	else if (Player->GetIsInSecretRoom())
+	else if (Player->IsInSecretRoom())
 	{
-		Teleport(Player->GetPositionX(), Player->GetPositionY());
+		Teleport(Player->GetPlayerX(), Player->GetPlayerY());
 		Player->SetInSecretRoom(false);
 	}
 }

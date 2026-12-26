@@ -29,7 +29,7 @@ public:
 	void Render() const override;
 
 	// IHarmful
-	void OnTouchedPlayer(CMario* Player, CCollisionEvent* Event) override;
+	void OnTouchedPlayer(IPlayer* Player, const FHitInfo& Hit) override;
 	// Never called: a fireball does not scan (legacy IsCollidable 0).
 	void OnCollisionHit(const FHitResult& Hit) override {}
 

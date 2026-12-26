@@ -36,7 +36,7 @@ private:
 	int objectSpawned;
 public:
 	IBumpable* AsBumpable() override { return this; }
-	void OnBumpedByPlayer(CMario* Player, CCollisionEvent* Event) override;
+	void OnBumpedByPlayer(IPlayer* Player, const FHitInfo& Hit) override;
 	IDamageable* AsDamageable() override { return this; }
 	void TakeDamage(const FDamageEvent& Damage) override;
 	CLuckyBox(float x, float y, int objectSpawned = OBJECT_TYPE_COIN) : CGameObject(x, y) {

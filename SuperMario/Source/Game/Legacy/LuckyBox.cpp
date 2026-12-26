@@ -93,7 +93,7 @@ void CLuckyBox::TakeDamage(const FDamageEvent& Damage)
 				DebugOut(L"[ERROR] Collect coin in Koopas\n");
 				return;
 			}
-			CMario* mario = (CMario*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetPlayer();
+			IPlayer* mario = playScene->GetPlayerFacade();
 			switch (GetTypeObjectSpawned())
 			{
 			case OBJECT_TYPE_COIN:
@@ -115,9 +115,9 @@ void CLuckyBox::TakeDamage(const FDamageEvent& Damage)
 }
 
 // Moved from CMario::OnCollisionWithLuckybox: the player hits the box from below.
-void CLuckyBox::OnBumpedByPlayer(CMario* Player, CCollisionEvent* Event)
+void CLuckyBox::OnBumpedByPlayer(IPlayer* Player, const FHitInfo& Hit)
 {
-	if (Event->ny <= 0) return;
+	if (Hit.NormalY <= 0) return;
 	Bump();
 	if (!GetIsCollected())
 	{

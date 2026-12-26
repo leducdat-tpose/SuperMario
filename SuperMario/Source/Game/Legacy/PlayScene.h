@@ -96,6 +96,10 @@ public:
 	virtual void Unload();
 
 	LPGAMEOBJECT GetPlayer() const { return player; }
+	// The player as gameplay code sees it (nullptr when there is none). Prefer it to GetPlayer.
+	IPlayer* GetPlayerFacade() const;
+	// The current play scene's player facade, or nullptr.
+	static IPlayer* GetCurrentPlayer();
 	LPGAMEOBJECT GetHiddenButton() const { return hiddenbutton; }
 	LPGAMEOBJECT GetGameOverMenu() const { return gameOverMenu; }
 	void SetIsDone(bool isDoneScene) { this->isDoneScene = isDoneScene; }

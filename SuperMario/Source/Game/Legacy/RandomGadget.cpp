@@ -60,7 +60,7 @@ void CRandomGadget::CollectGadget()
 }
 
 // Moved from CMario::OnCollisionWithRandomGadget.
-void CRandomGadget::OnPickedUp(CMario* Player, CCollisionEvent* Event)
+void CRandomGadget::OnPickedUp(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.RandomGadget");
 	CollectGadget();
