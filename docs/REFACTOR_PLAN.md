@@ -300,6 +300,14 @@ Trước Phase 1, replay vẫn có thể lệch vì `CAnimation` và timer dùng
 - [ ] `FCollisionSystem`: port swept AABB từ `CCollision` (giữ sweep X rồi Y), tile collision `Solid` / `OneWay`, channel/response/preset, hit/overlap events, `SweepBox`, `OverlapBox`, `IsSolidAt`, bỏ cấp phát `new` mỗi cặp.
 - [ ] Va chạm giữa legacy object và actor mới: actor mới đăng ký một proxy `CGameObject` mỏng vào coObjects, và ngược lại. Lớp cầu nối này chỉ sống đến hết Phase 5.
 - [ ] `UAssetManager` + `UTexture` / `USprite` / `UFlipbook` (bọc `CTextures` / `CSprites` / `CAnimations`).
+- [ ] **Pipeline animation (pre-process), thay cho việc cắt frame bằng tay.** Hiện nay mỗi nhân vật là một ảnh lớn, còn toạ độ từng frame (`goomba.txt`: `[SPRITES]` id + left/top/right/bottom) và animation (`[ANIMATIONS]` id + frame + thời gian) được gõ tay, gọi bằng id số (`ID_ANI_GOOMBA_WALKING`). Thay bằng:
+  - **Tool** `Tools/Animation/` (CLI Python + Pillow; sau này có thể đóng gói `.exe`), chạy trước khi build/chạy game:
+    1. `slice`: đọc sprite sheet, tự tìm frame theo màu nền/alpha (các vùng liền nhau), ghi ra danh sách rect đề xuất kèm ảnh xem trước có đánh số để người chọn.
+    2. Một file nguồn nhỏ cho mỗi nhân vật, viết tay một lần, `Content/Source/Characters/Goomba.anim.json`: sheet, tên animation → các frame (số thứ tự từ bước `slice` hoặc rect), thời gian, loop, pivot (mặc định: tâm, giống quy ước hiện tại).
+    3. `build`: kiểm tra rect nằm trong ảnh, frame không rỗng, tên không trùng; cắt và ghép frame của từng nhân vật vào một atlas gọn; ghi mỗi animation một file nhỏ `Content/Flipbooks/Goomba/Walk.flipbook` (JSON: atlas, rect, pivot, thời gian từng frame, loop); xuất contact sheet / GIF xem trước để review.
+    4. `import-legacy`: chuyển một lần các file `*.txt` hiện có sang file nguồn mới, để không phải đo lại frame bằng tay; so sánh pixel từng frame cũ ↔ mới để chứng minh không đổi.
+  - **Game:** `UAssetManager` nạp `.flipbook` theo tên (`"Goomba/Walk"`), `UFlipbookComponent::Play("Walk")` thay cho id số. Bản Debug báo lỗi khi thiếu animation. Trong lúc chuyển, `CAnimations` cũ vẫn chạy song song cho class chưa chuyển.
+  - **Kiểm tra:** chỉ ảnh hưởng hình, không đổi state log; dùng ảnh chụp của script automation so với ảnh trước khi đổi (cùng frame, cùng pixel).
 - [ ] `USpriteComponent`, `UFlipbookComponent`:
   - Giữ quy ước hiện tại: sprite neo ở **tâm** và vị trí được `floor` (`Sprite.cpp:39-47`); tile vẽ tại `j*16` như tâm, nên cả world lệch nửa tile.
   - Hợp nhất 2 đường vẽ: `CSprite::Draw(x,y)` trừ camera còn `Draw(x,y,alpha)` → `CGame::Draw` thì không.
