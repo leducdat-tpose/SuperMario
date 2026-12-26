@@ -123,14 +123,40 @@ void UWorld::TickGroup(ETickGroup Group, float DeltaMs)
 void UWorld::Tick(float DeltaMs)
 {
 	if (bTornDown) return;
-	FlushPending();
-
-	TimerManager.Tick(DeltaMs);
+	BeginStep(DeltaMs);
 	TickGroup(ETickGroup::PrePhysics, DeltaMs);
 	TickGroup(ETickGroup::DuringPhysics, DeltaMs);
 	TickGroup(ETickGroup::PostPhysics, DeltaMs);
+	EndStep();
+}
 
+void UWorld::BeginStep(float DeltaMs)
+{
+	if (bTornDown) return;
 	FlushPending();
+	TimerManager.Tick(DeltaMs);
+}
+
+bool UWorld::TickActor(AActor* Actor, float DeltaMs)
+{
+	if (bTornDown || Actor == nullptr || Actor->IsPendingKill() || !Actor->HasBegunPlay()) return false;
+	if (!Actor->bAlwaysTick && TickFilter && !TickFilter(Actor)) return false;
+	const ETickGroup Groups[] = { ETickGroup::PrePhysics, ETickGroup::DuringPhysics, ETickGroup::PostPhysics };
+	for (ETickGroup Group : Groups)
+	{
+		if (Actor->IsPendingKill()) break;
+		if (Actor->bCanEverTick && Actor->TickGroup == Group) Actor->Tick(DeltaMs);
+		if (!Actor->IsPendingKill()) Actor->TickComponents(Group, DeltaMs);
+	}
+	return true;
+}
+
+void UWorld::EndStep() { FlushPending(); }
+
+void UWorld::EnterPendingSpawns()
+{
+	if (bTornDown) return;
+	for (int Round = 0; Round < 64 && !PendingSpawns.empty(); Round++) FlushPendingSpawns();
 }
 
 void UWorld::Render() const

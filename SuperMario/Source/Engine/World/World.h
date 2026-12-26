@@ -62,8 +62,22 @@ public:
 	template <typename T>
 	T* ResolveAs(const FActorHandle& Handle) const { return dynamic_cast<T*>(Resolve(Handle)); }
 
+	// One step: BeginStep, every actor's tick by tick group, EndStep.
 	void Tick(float DeltaMs);
 	void Render() const;
+
+	// The same step in pieces, for a host that ticks actors interleaved with its own objects (the play
+	// scene ticks each actor where the legacy update loop would have updated it):
+	// BeginStep (step boundary + timers), TickActor for each actor, EndStep (step boundary).
+	void BeginStep(float DeltaMs);
+	// Ticks one actor, all its tick groups in order (skipped when not begun, pending kill or filtered
+	// out). Returns whether it ticked.
+	bool TickActor(AActor* Actor, float DeltaMs);
+	void EndStep();
+	// Lets actors spawned during the step enter now (BeginPlay), so an interleaving host can tick
+	// them in the same step, as the legacy loop updated objects added during it. Never call it while
+	// the world itself is iterating (from inside TickActor).
+	void EnterPendingSpawns();
 
 	// Runs a step boundary without ticking: pending destroys and spawns take effect. For tests and
 	// for code that needs spawned actors to have begun play before the next step.

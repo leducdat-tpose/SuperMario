@@ -1,3 +1,4 @@
+#include <climits>
 #include "ObjectPool.h"
 #include <algorithm>
 #include "Log.h"
@@ -534,19 +535,42 @@ void CPlayScene::Update(DWORD dt)
 	// only the HUD and the camera are updated.
 	bool bWorldPaused = game->GetIsPauseGame() == 1;
 
-	for (size_t i = 0; i < objects.size() && !bWorldPaused; i++)
-	{
-		// The HUD is updated exactly once below; updating it here as well made the level timer run
-		// twice as fast whenever the player was within 300 px of the HUD object.
-		if (objects[i] == hud) continue;
-		if (abs(objects[i]->GetPositionX() - player->GetPositionX()) <= 300)
-			objects[i]->Update(dt, &coObjects);
-	}
-	// New-framework actors tick after the legacy objects, in the same step (and not while paused).
+	// Legacy objects and actors are updated in one pass, in the order the legacy list would have
+	// had them (order keys, see FDebugIds): a class moved to an actor keeps its place in the update
+	// order, so its interactions with legacy objects resolve exactly as before.
 	if (!bWorldPaused && world)
 	{
-		RebuildLegacyColliders();
-		world->Tick((float)dt);
+		RebuildLegacyColliders();	// actors' targets: the same snapshot as the legacy coObjects
+		world->BeginStep((float)dt);
+	}
+	int cursor = INT_MIN;	// order key of the last updated object or actor
+	size_t nextObject = 0;
+	while (!bWorldPaused)
+	{
+		// Actors spawned during the loop enter now and update in this loop, like objects pushed during it.
+		if (world) world->EnterPendingSpawns();
+		AActor* nextActor = world ? FindNextActor(cursor) : nullptr;
+		LPGAMEOBJECT obj = nextObject < objects.size() ? objects[nextObject] : nullptr;
+		if (obj == nullptr && nextActor == nullptr) break;
+		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < FDebugIds::ActorOrderKey(nextActor->GetDebugId())))
+		{
+			cursor = obj->GetListOrderKey();
+			nextObject++;
+			// The HUD is updated exactly once below; updating it here as well made the level timer run
+			// twice as fast whenever the player was within 300 px of the HUD object.
+			if (obj == hud) continue;
+			if (abs(obj->GetPositionX() - player->GetPositionX()) <= 300)
+				obj->Update(dt, &coObjects);
+		}
+		else
+		{
+			cursor = FDebugIds::ActorOrderKey(nextActor->GetDebugId());
+			world->TickActor(nextActor, (float)dt);
+		}
+	}
+	if (!bWorldPaused && world)
+	{
+		world->EndStep();
 		// Legacy objects may be purged below; never keep colliders that point at them.
 		legacyColliders.clear();
 	}
@@ -654,6 +678,18 @@ void CPlayScene::RebuildLegacyColliders()
 	legacyColliders.clear();
 	legacyColliders.reserve(objects.size());
 	for (LPGAMEOBJECT obj : objects) legacyColliders.emplace_back(new FLegacyCollider(obj));
+}
+
+AActor* CPlayScene::FindNextActor(int afterKey) const
+{
+	AActor* best = nullptr;
+	world->ForEachActor([&](AActor* actor)
+	{
+		if (!actor->HasBegunPlay()) return;
+		int key = FDebugIds::ActorOrderKey(actor->GetDebugId());
+		if (key > afterKey && (best == nullptr || key < FDebugIds::ActorOrderKey(best->GetDebugId()))) best = actor;
+	});
+	return best;
 }
 
 void CPlayScene::UpdateActorProxies()
