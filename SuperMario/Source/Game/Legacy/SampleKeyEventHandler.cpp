@@ -13,7 +13,7 @@
 void CSampleKeyHandler::OnKeyDown(int KeyCode)
 {
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
-	CMario* mario = playScene->GetMario();
+	AMario* mario = playScene->GetMario();
 	if (playScene->GetId() == SCENE_TITLE)
 	{
 		if (KeyCode == DIK_W)	CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
@@ -69,17 +69,17 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		mario->SetState(MARIO_STATE_SIT);
 		break;
 	case DIK_S:
-		mario->keyJumpDown = true;
+		mario->bKeyJumpDown = true;
 		if (mario->GetLevel() == MARIO_LEVEL_RACCOON)
 		{
 			mario->StartAllowFly();
-			if (!mario->GetIsFly() && mario->GetAllowFly()) 
+			if (!mario->IsFlying() && mario->IsFlyAllowed()) 
 				mario->StartFly();
 		}
 		mario->SetState(MARIO_STATE_JUMP);
 		break;
 	case DIK_A:
-		mario->keyRunDown = true;
+		mario->bKeyRunDown = true;
 		break;
 	case DIK_W:
 		// Pausing stops the world in CPlayScene::Update and the game clock in UGameEngine.
@@ -102,7 +102,7 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 }
 
 // Cheats and debug views; compiled into Debug builds only.
-void CSampleKeyHandler::HandleDebugKey(int KeyCode, CMario* mario)
+void CSampleKeyHandler::HandleDebugKey(int KeyCode, AMario* mario)
 {
 #ifdef _DEBUG
 	switch (KeyCode)
@@ -111,11 +111,11 @@ void CSampleKeyHandler::HandleDebugKey(int KeyCode, CMario* mario)
 	case DIK_2: mario->SetLevel(MARIO_LEVEL_BIG); break;
 	case DIK_3: mario->SetLevel(MARIO_LEVEL_RACCOON); break;
 	case DIK_0: mario->SetState(MARIO_STATE_DIE); break;
-	case DIK_U: mario->SetPosition(2264.0f, 64.0f); break;	// secret room of scene 1
+	case DIK_U: mario->SetPlayerPosition(2264.0f, 64.0f); break;	// secret room of scene 1
 	case DIK_I: CGame::GetInstance()->OnOffDisplayBoundingBox(); break;
 	case DIK_O: FDebugOverlay::Get()->Toggle(); break;
 	case DIK_P: CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO); break;	// skip to world map
-	case DIK_T: DebugOut(L"Mario's position X: %f\n", mario->GetPositionX()); break;
+	case DIK_T: DebugOut(L"Mario's position X: %f\n", mario->GetPlayerX()); break;
 	}
 #else
 	(void)KeyCode;
@@ -135,18 +135,18 @@ void CSampleKeyHandler::OnKeyUp(int KeyCode)
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
 	if (playScene->GetId() == SCENE_INTRO) return;
 
-	CMario* mario = playScene->GetMario();
+	AMario* mario = playScene->GetMario();
 	switch (KeyCode)
 	{
 	case DIK_S:
-		mario->keyJumpDown = false;
+		mario->bKeyJumpDown = false;
 		mario->SetState(MARIO_STATE_RELEASE_JUMP);
 		break;
 	case DIK_DOWN:
 		mario->SetState(MARIO_STATE_SIT_RELEASE);
 		break;
 	case DIK_A:
-		mario->keyRunDown = false;
+		mario->bKeyRunDown = false;
 		if (mario->GetHeldKoopas() != nullptr)
 		{
 			mario->ReleaseKoopas();
@@ -162,7 +162,7 @@ void CSampleKeyHandler::KeyState(BYTE* states)
 	CPlayScene* playScene = (LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene();
 	if (playScene->GetId() == SCENE_INTRO) return;
 	LPGAME game = CGame::GetInstance();
-	CMario* mario = playScene->GetMario();
+	AMario* mario = playScene->GetMario();
 	// No movement input while paused (key releases are still handled by OnKeyUp).
 	if (game->GetIsPauseGame() == 1) return;
 
@@ -170,7 +170,7 @@ void CSampleKeyHandler::KeyState(BYTE* states)
 	{
 		if (game->IsKeyDown(DIK_A))
 		{
-			if (mario->GetAttackDone() == false && mario->GetLevel() == MARIO_LEVEL_RACCOON)
+			if (mario->IsAttackDone() == false && mario->GetLevel() == MARIO_LEVEL_RACCOON)
 				mario->StartAttack();
 			else mario->SetState(MARIO_STATE_RUNNING_RIGHT);
 		}
@@ -181,7 +181,7 @@ void CSampleKeyHandler::KeyState(BYTE* states)
 	{
 		if (game->IsKeyDown(DIK_A))
 		{
-			if (mario->GetAttackDone() == false && mario->GetLevel() == MARIO_LEVEL_RACCOON)
+			if (mario->IsAttackDone() == false && mario->GetLevel() == MARIO_LEVEL_RACCOON)
 				mario->StartAttack();
 			else mario->SetState(MARIO_STATE_RUNNING_LEFT);
 		}
@@ -192,7 +192,7 @@ void CSampleKeyHandler::KeyState(BYTE* states)
 	{
 		mario->SetState(MARIO_STATE_IDLE);
 		if (game->IsKeyDown(DIK_A))
-			if (mario->GetAttackDone() == false && mario->GetLevel() == MARIO_LEVEL_RACCOON)
+			if (mario->IsAttackDone() == false && mario->GetLevel() == MARIO_LEVEL_RACCOON)
 				mario->StartAttack();
 	}
 }

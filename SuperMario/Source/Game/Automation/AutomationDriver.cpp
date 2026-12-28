@@ -416,9 +416,9 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 
 	if (What == "scene") return Scene != nullptr && Scene->GetId() == atoi(Arg(1).c_str());
 	if (Scene == nullptr) return false;
-	CMario* Mario = Scene->GetMario();
+	AMario* Mario = Scene->GetMario();
 	if (What == "level") return Mario != nullptr && Mario->GetLevel() == atoi(Arg(1).c_str());
-	if (What == "onground") return Mario != nullptr && Mario->GetIsOnPlatform();
+	if (What == "onground") return Mario != nullptr && Mario->IsOnPlatform();
 	if (What == "near")
 	{
 		// near <Type> <x> <tolerance> <timeout>: an object of that type within tolerance of x
@@ -450,7 +450,7 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
-	CMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
 
 	if (Command.Name == "bbox" || Command.Name == "overlay")
 	{
@@ -529,8 +529,8 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 	}
 	if (Command.Name == "teleport")
 	{
-		Mario->SetPosition((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str()));
-		Mario->SetSpeed((float)atof(Arg(2).c_str()), (float)atof(Arg(3).c_str()));
+		Mario->SetPlayerPosition((float)atof(Arg(0).c_str()), (float)atof(Arg(1).c_str()));
+		Mario->SetDebugVelocity(FVector2D((float)atof(Arg(2).c_str()), (float)atof(Arg(3).c_str())));
 	}
 	else if (Command.Name == "kill") Mario->SetState(MARIO_STATE_DIE);
 	else if (Command.Name == "setlevel") Mario->SetLevel(atoi(Arg(0).c_str()));
@@ -612,7 +612,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 		return;
 	}
 
-	CMario* Mario = Scene->GetMario();
+	AMario* Mario = Scene->GetMario();
 	float CamX = 0, CamY = 0;
 	Game->GetCamPos(CamX, CamY);
 	if (Mario == nullptr)
@@ -621,24 +621,24 @@ void FAutomationDriver::LogState(const std::string& Label)
 		return;
 	}
 
-	float X, Y, Vx, Vy;
-	Mario->GetPosition(X, Y);
-	static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
+	FVector2D Location = Mario->GetActorLocation();
+	FVector2D Speed = Mario->GetDebugVelocity();
+	float X = Location.X, Y = Location.Y, Vx = Speed.X, Vy = Speed.Y;
 	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d paused=%d enable=%d cam=(%.1f,%.1f)",
 		Frame, Label.c_str(), Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(),
-		(int)Mario->GetIsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(Game->GetIsPauseGame() == 1), (int)Mario->IsEnable(), CamX, CamY);
+		(int)Mario->IsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(Game->GetIsPauseGame() == 1), (int)Mario->IsDebugEnabled(), CamX, CamY);
 }
 
 void FAutomationDriver::LogObjects(float Radius)
 {
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	if (Scene == nullptr || Scene->GetPlayer() == nullptr) return;
+	if (Scene == nullptr || Scene->GetMario() == nullptr) return;
 
 	float Px, Py;
-	Scene->GetPlayer()->GetPosition(Px, Py);
+	Scene->GetMario()->GetPlayerPosition(Px, Py);
 	for (const FSceneEntity& E : GatherEntities(Scene))
 	{
-		if (E.Object == Scene->GetPlayer()) continue;
+		if (E.Actor == Scene->GetMario()) continue;
 		if (fabsf(E.X - Px) > Radius || fabsf(E.Y - Py) > Radius) continue;
 		// Static level geometry is noise here.
 		if (E.Type == "Ground" || E.Type == "Platform" || E.Type == "Brick") continue;

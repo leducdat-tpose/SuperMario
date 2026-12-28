@@ -216,9 +216,6 @@
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Mario.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -286,6 +283,9 @@
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Player\HitBox.h">
+      <Filter>Source\Game\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Player\Mario.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Tests\GameTests.h">
@@ -407,9 +407,6 @@
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Mario.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -468,6 +465,9 @@
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Player\HitBox.cpp">
+      <Filter>Source\Game\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Player\Mario.cpp">
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp">

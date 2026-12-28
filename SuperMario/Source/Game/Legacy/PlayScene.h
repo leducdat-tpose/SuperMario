@@ -67,8 +67,8 @@ class CPlayScene : public CScene
 	void GatherColliders(std::vector<ICollider*>& Out);
 
 protected:
-	// A play scene has to have player, right? 
-	LPGAMEOBJECT player;
+	// The player (an actor in the world; the world owns it).
+	class AMario* player;
 	// A hidden button
 	FActorHandle hiddenbutton;	// the level's AHiddenButton
 	//Player information or player status
@@ -97,10 +97,9 @@ public:
 	virtual void Render();
 	virtual void Unload();
 
-	LPGAMEOBJECT GetPlayer() const { return player; }
 	// The player class itself, for the code that drives or shows it (keys, HUD, automation, state
-	// log, camera). Gameplay code uses GetPlayerFacade. The one place to change when the player moves.
-	class CMario* GetMario() const;
+	// log, camera). Gameplay code uses GetPlayerFacade.
+	class AMario* GetMario() const { return player; }
 	// The player as gameplay code sees it (nullptr when there is none). Prefer it to GetPlayer.
 	IPlayer* GetPlayerFacade() const;
 	// The current play scene's player facade, or nullptr.
@@ -126,9 +125,11 @@ public:
 	void UpdateCurrentIdPath(int index) { 
 		if (this->id != SCENE_INTRO) return;
 		this->currentIdPath += index;
-		player->SetPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
+		SetPlayerPositionOnPath();
 	}
 	CPath* GetCurrentPath();
+	// Puts the player on the current world-map path node.
+	void SetPlayerPositionOnPath();
 	static bool IsGameObjectDeleted(const LPGAMEOBJECT& o);
 };
 

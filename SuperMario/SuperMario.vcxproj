@@ -132,7 +132,6 @@
     <ClInclude Include="Source\Game\Legacy\IntroScene.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\Mario.h" />
     <ClInclude Include="Source\Game\Legacy\ObjectPool.h" />
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h" />
     <ClInclude Include="Source\Game\Legacy\Player.h" />
@@ -156,6 +155,7 @@
     <ClInclude Include="Source\Game\Level\RandomGadget.h" />
     <ClInclude Include="Source\Game\Level\Teleport.h" />
     <ClInclude Include="Source\Game\Player\HitBox.h" />
+    <ClInclude Include="Source\Game\Player\Mario.h" />
     <ClInclude Include="Source\Game\Tests\GameTests.h" />
   </ItemGroup>
   <ItemGroup>
@@ -197,7 +197,6 @@
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp" />
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Mario.cpp" />
     <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp" />
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\Legacy\Player.cpp" />
@@ -218,6 +217,7 @@
     <ClCompile Include="Source\Game\Level\RandomGadget.cpp" />
     <ClCompile Include="Source\Game\Level\Teleport.cpp" />
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
+    <ClCompile Include="Source\Game\Player\Mario.cpp" />
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

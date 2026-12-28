@@ -214,18 +214,14 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		{
 			x = GetCurrentPath()->GetPathX();
 			y = GetCurrentPath()->GetPathY();
-			obj = new CMario(x, y, true);
 		}
-		else if (id == SCENE_TITLE)
-		{
-			obj = new CMario(x, y, true);
-		}
-		else obj = new CMario(x, y);
-		
-		player = (CMario*)obj;
+		// An actor: it takes its creation id here, where the legacy CMario was created and added to
+		// the list (nothing in between), so it keeps its place in the order.
+		player = world->SpawnActor<AMario>(FVector2D(x, y));
+		player->Init(id == SCENE_INTRO || id == SCENE_TITLE);
 
 		DebugOut(L"[INFO] Player object has been created!\n");
-		break;
+		return;
 	case OBJECT_TYPE_GOOMBA:
 	case OBJECT_TYPE_PARAGOOMBA:
 		// An actor: it takes its creation id here, in file order, like the legacy object did.
@@ -375,7 +371,7 @@ void CPlayScene::Load()
 	// Same update range as the legacy objects (see Update): actors far from the player wait.
 	world->SetTickFilter([this](const AActor* Actor)
 	{
-		return player == nullptr || abs(Actor->GetActorLocation().X - player->GetPositionX()) <= 300;
+		return player == nullptr || abs(Actor->GetActorLocation().X - player->GetActorLocation().X) <= 300;
 	});
 	DebugOut(L"[INFO] Start loading scene from : %s \n", sceneFilePath);
 
@@ -589,7 +585,7 @@ void CPlayScene::Update(DWORD dt)
 			// The HUD is updated exactly once below; updating it here as well made the level timer run
 			// twice as fast whenever the player was within 300 px of the HUD object.
 			if (obj == hud) continue;
-			if (abs(obj->GetPositionX() - player->GetPositionX()) <= 300)
+			if (abs(obj->GetPositionX() - player->GetActorLocation().X) <= 300)
 				obj->Update(dt, &coObjects);
 		}
 		else
@@ -624,8 +620,10 @@ void CPlayScene::UpdateCameraPosition()
 {
 	float cx, cy;
 	cameraIndexFollowY = 0;
-	CMario* mario = GetMario();
-	mario->GetPosition(cx, cy);
+	AMario* mario = GetMario();
+	FVector2D marioLocation = mario->GetActorLocation();
+	cx = marioLocation.X;
+	cy = marioLocation.Y;
 	CGame* game = CGame::GetInstance();
 	cx -= game->GetBackBufferWidth() / 2;
 	cy -= game->GetBackBufferHeight() / 2;
@@ -636,9 +634,9 @@ void CPlayScene::UpdateCameraPosition()
 		if (cx > 2495) cx = 2495;
 		// Lock the bottom of the view to the ground; follow the player up only when they get within
 		// CAMERA_TOP_MARGIN px of the top of the view (used to snap 105 px at once when cy crossed 150).
-		cy = min(mario->GetPositionY() - CAMERA_TOP_MARGIN, 255.0f);
+		cy = min(marioLocation.Y - CAMERA_TOP_MARGIN, 255.0f);
 		if (cy < 0) cy = 0;
-		if (mario->GetIsInSecretRoom())
+		if (mario->IsInSecretRoom())
 		{
 			cy = 416;
 			cx = 2048;
@@ -802,9 +800,12 @@ AHiddenButton* CPlayScene::GetHiddenButton() const
 	return world ? world->ResolveAs<AHiddenButton>(hiddenbutton) : nullptr;
 }
 
-CMario* CPlayScene::GetMario() const { return dynamic_cast<CMario*>(player); }
+IPlayer* CPlayScene::GetPlayerFacade() const { return player; }
 
-IPlayer* CPlayScene::GetPlayerFacade() const { return dynamic_cast<IPlayer*>(player); }
+void CPlayScene::SetPlayerPositionOnPath()
+{
+	player->SetPlayerPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
+}
 
 IPlayer* CPlayScene::GetCurrentPlayer()
 {
@@ -881,7 +882,7 @@ void CPlayScene::Unload()
 	map.clear();
 	for (CPath* path : listPaths) delete path;
 	listPaths.clear();
-	// These pointed into the deleted objects.
+	// These pointed into the deleted objects and the freed world.
 	player = NULL;
 	hiddenbutton = FActorHandle();
 	hud = NULL;

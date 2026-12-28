@@ -15,7 +15,7 @@ class CPlayer: public CGameObject
 {
 	CGame* game = CGame::GetInstance();
 	CPlayScene* playScene = (LPPLAYSCENE)game->GetInstance()->GetCurrentScene();
-	CMario* mario = playScene->GetMario();
+	AMario* mario = playScene->GetMario();
 	CSprites* sprites = CSprites::GetInstance();
 	LPSPRITE sprite;
 	LPSPRITE pauseGameSprite;

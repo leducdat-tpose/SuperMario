@@ -117,14 +117,14 @@ void FStateLog::WriteFrame()
 	}
 
 	char Line[512];
-	CMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
 	if (Mario != nullptr)
 	{
-		float X, Y, Vx, Vy;
-		Mario->GetPosition(X, Y);
-		static_cast<CGameObject*>(Mario)->GetSpeed(Vx, Vy);
+		FVector2D Location = Mario->GetActorLocation();
+		FVector2D Speed = Mario->GetDebugVelocity();
+		float X = Location.X, Y = Location.Y, Vx = Speed.X, Vy = Speed.Y;
 		sprintf_s(Line, "%d s=%d p=%.3f,%.3f v=%.4f,%.4f st=%d lv=%d g=%d c=%.2f,%.2f n=%d life=%d coin=%d pt=%d",
-			Frame, Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(), (int)Mario->GetIsOnPlatform(),
+			Frame, Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(), (int)Mario->IsOnPlatform(),
 			CamX, CamY, (int)Entries.size(), Life, Coin, Point);
 	}
 	else
