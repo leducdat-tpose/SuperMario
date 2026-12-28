@@ -94,6 +94,9 @@ protected:
 	void LoadTileCollision(const wstring& filePath);
 	enum class ETileRole { Ground, PlatformBegin, PlatformMiddle, PlatformEnd, PlatformEndOneWay };
 	std::unordered_map<int, ETileRole> tileRoles;
+	// The tile map is drawn and collides only when all its rows were read.
+	bool IsMapLoaded() const { return numsRowInMap > 0 && (int)map.size() >= numsRowInMap && (numsColInMap == 0 || (int)map[0].size() >= numsColInMap); }
+	bool bLoading = false;
 	// Gives the static map actors their place in the order, exactly once.
 	void AddStaticObjects();
 	void LoadMap(LPCWSTR filePath);

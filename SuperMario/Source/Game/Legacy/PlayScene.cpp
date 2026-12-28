@@ -351,7 +351,7 @@ void CPlayScene::_ParseSection_GAMEMODE(string line)
 	if (tokens.empty() || tokens[0].empty()) return;
 	if (gameMode != nullptr)
 	{
-		DebugOut(L"[ERROR] [GAMEMODE] %hs: the scene already has a game mode\n", tokens[0].c_str());
+		DebugOut(L"[ERROR] [GAMEMODE] %hs: the scene already has a game mode (put [GAMEMODE] first in the file)\n", tokens[0].c_str());
 		return;
 	}
 	if (tokens[0] == "PlatformerGameMode") gameMode = world->SpawnActor<APlatformerGameMode>();
@@ -369,6 +369,7 @@ APlatformerGameMode* CPlayScene::GetGameMode()
 {
 	if (gameMode == nullptr && world)
 	{
+		if (bLoading) DebugOut(L"[WARNING] the scene's rules were needed before its [GAMEMODE] line: using PlatformerGameMode\n");
 		gameMode = world->SpawnActor<APlatformerGameMode>();
 		world->SetGameMode(gameMode);
 	}
@@ -433,6 +434,7 @@ void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
 	levelSettings = FLevelSettings();
+	bLoading = true;
 	// The rules (no debug id), then the player's controller (no debug id); it possesses the player below.
 	playerController = world->SpawnActor<APlatformerPlayerController>();
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
@@ -481,6 +483,7 @@ void CPlayScene::Load()
 
 	f.close();
 	AddStaticObjects();
+	bLoading = false;
 	GetGameMode();	// the default one if the file named none
 	playerController->Possess(player);
 	if (player != nullptr && levelSettings.bHasKillY) player->SetKillY(levelSettings.KillY);
@@ -540,6 +543,7 @@ void CPlayScene::LoadTileCollision(const wstring& filePath)
 		int tileId;
 		string role;
 		if (!(ss >> tileId >> role)) continue;
+		if (tileRoles.count(tileId) != 0) DebugOut(L"[WARNING] %s: tile %d listed twice, the last role wins\n", filePath.c_str(), tileId);
 		if (role == "ground") tileRoles[tileId] = ETileRole::Ground;
 		else if (role == "platform-begin") tileRoles[tileId] = ETileRole::PlatformBegin;
 		else if (role == "platform-middle") tileRoles[tileId] = ETileRole::PlatformMiddle;
@@ -553,6 +557,7 @@ void CPlayScene::LoadTileCollision(const wstring& filePath)
 // table. Objects with a single sprite (coins, lucky boxes, bricks) are in [OBJECTS] instead.
 void CPlayScene::LoadObjectsFromMap()
 {
+	if (!IsMapLoaded()) return;
 	// The platform being read along the row
 	float posXSpriteBegin = 0;
 	float posYSpriteBegin = 0;
@@ -700,7 +705,7 @@ void CPlayScene::RenderMap()
 void CPlayScene::Render()
 {
 	// The tile map, if the scene has one ([TILEMAP]).
-	if (numsRowInMap > 0) RenderMap();
+	if (IsMapLoaded()) RenderMap();
 	// Gameplay actors (layers below Effects) are drawn by order key, the order the scene file and
 	// play created them in. Effects and debug actors (Effects layer and above) are drawn over the
 	// world, by layer; the HUD last.
