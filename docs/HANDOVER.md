@@ -2,7 +2,7 @@
 
 File này dành cho agent tiếp quản. Đọc hết trước khi sửa code. Kế hoạch đầy đủ ở [REFACTOR_PLAN.md](REFACTOR_PLAN.md); file này nói **đang ở đâu, làm thế nào, và làm gì tiếp**.
 
-Cập nhật: 2026-12-28, HEAD `c4cf9a8` (đã có trên `master` và `origin/master`; branch làm việc `refactor/phase-3`).
+Cập nhật: 2026-12-28, HEAD `ff26e61` trên branch làm việc `refactor/phase-3` (chưa push; `master` / `origin/master` ở `c4cf9a8`).
 
 ---
 
@@ -32,7 +32,7 @@ python Tools\Automation\run_tests.py
 - **Thêm / xoá file .cpp/.h** → chạy `python Tools/Project/sync_project.py` để đồng bộ `.vcxproj` (giữ nguyên `/w14263` trong AdditionalOptions — cảnh báo hàm che hàm virtual, rất hữu ích khi port).
 - `run_tests.py`: selftest engine (98 check) + 27 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
 - **Không build lại trong lúc test đang chạy nền** (thay exe giữa chừng → kết quả sai).
-- Trạng thái cuối đã kiểm: Debug 27/27 tại `c4cf9a8`. Release `--twice` 27/27 kiểm lần cuối tại `31bc4ff`; nên chạy lại một lần trước khi bắt đầu bước mới.
+- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `ff26e61`.
 
 ### Đọc golden sau khi chuyển một class
 
@@ -49,9 +49,9 @@ Thư mục:
 - `SuperMario/Source/Engine/` — `Core` (MathTypes, Delegate, Log, DebugIds, GameClock, Coverage), `GameFramework` (Object, Actor, ActorComponent, SceneComponent), `Components` (BoxComponent, PlatformerMovementComponent), `Physics` (FCollisionSystem — port 1:1 của CCollision), `World` (UWorld, FTimerManager), `Engine` (UGameEngine), `Launch/main.cpp`, `Tests`.
 - `SuperMario/Source/Game/` — `Actors` (ABoxMoverActor), `Enemies`, `Items`, `Level`, `Player` (AHitBox), `Bridge` (proxy legacy), `Automation`, `Legacy` (code cũ còn lại), `Tests`.
 
-Đã chuyển sang actor (golden giữ nguyên): `ACoin`, `AMushroom`, `ASuperLeaf`, `AGoomba`, `AKoopas`, `APiranhaPlant`, `AFireBall`, `ACheckFall`, `AHitBox`, `AGround`, `APlatform`, `ALuckyBox`, `ABrick`, `AHiddenButton`, `APortal`, `ATeleport`, `ARandomGadget`.
+Đã chuyển sang actor (golden giữ nguyên): `ACoin`, `AMushroom`, `ASuperLeaf`, `AGoomba`, `AKoopas`, `APiranhaPlant`, `AFireBall`, `ACheckFall`, `AHitBox`, `AGround`, `APlatform`, `ALuckyBox`, `ABrick`, `AHiddenButton`, `APortal`, `ATeleport`, `ARandomGadget`, `AMario`.
 
-Còn trong `Legacy/`: **`CMario`**, `CEffects` + `CObjectPool`, `COverGameMenu`, `CPlayer` (HUD), `CIntroScene` + entity, `CPlayScene`, `CGame`, `CCollision`, `CDataManager`, `CSampleKeyHandler`, sprite/texture/animation/tilemap.
+Còn trong `Legacy/`: `CEffects` + `CObjectPool`, `COverGameMenu`, `CPlayer` (HUD), `CIntroScene` + entity, `CPlayScene`, `CGame`, `CCollision`, `CDataManager`, `CSampleKeyHandler`, sprite/texture/animation/tilemap.
 
 Cơ chế quan trọng (đọc kỹ trước khi đụng `CPlayScene::Update`):
 
@@ -61,29 +61,17 @@ Cơ chế quan trọng (đọc kỹ trước khi đụng `CPlayScene::Update`):
 - **`UBoxComponent`:** mặc định làm tròn như code cũ (`Min = C - (int)W/2`); cờ `bLegacyIntegerHalf`, `bUseMinOffset` (platform), `bSymmetric` (portal), `bOneWayTop`; `BlockingQuery` (std::function, blocking tính live); `Velocity`; `bCollisionEnabled`.
 - **`ABoxMoverActor`:** base cho actor di chuyển một box: `Velocity()`, `IntegrateVelocity`, `MoveAndCollide` (GatherColliders + FCollisionSystem::Process), `bCanScan`, `OnNoCollision`. Subclass viết lại `Update` cũ trong `Tick`, gần như nguyên văn.
 - **Interface gameplay** (`Legacy/GameplayInterfaces.h`): `IStompable`, `IPressable`, `IPickup`, `IBumpable`, `IHarmful`, `ITrigger` với chữ ký `(IPlayer* Player, const FHitInfo& Hit)`; `IDamageable` nhận `FDamageEvent` theo giá trị; `IHoldable`. Mỗi object chỉ được một vai trò mà Mario xử lý (bản Debug kiểm).
-- **Truy cập player:** code gameplay dùng `CPlayScene::GetPlayerFacade()` / `GetCurrentPlayer()` (trả `IPlayer*`); chỉ phím, HUD, automation, state log, camera dùng `CPlayScene::GetMario()` (`CMario*`). Commit `c4cf9a8` gom mọi chỗ về accessor này để bước chuyển Mario chỉ đổi một chỗ.
+- **Truy cập player:** code gameplay dùng `CPlayScene::GetPlayerFacade()` / `GetCurrentPlayer()` (trả `IPlayer*`); chỉ phím, HUD, automation, state log, camera dùng `CPlayScene::GetMario()` (`AMario*`).
 
-## 5. Việc tiếp theo: chuyển Mario (`AMario` thay `CMario`)
+## 5. Mario đã chuyển (`AMario` thay `CMario`, commit `ff26e61`)
 
-Đã chuẩn bị xong: `IPlayer` facade + `FHitInfo` (`712e2f0`), `PlayerTypes.h`, `AHitBox`, `UBoxComponent::BlockingQuery` (`48b5b03`), `CPlayScene::GetMario` (`c4cf9a8`). Người dùng **chưa xác nhận bắt đầu** — hỏi lại (hoặc trình bày kế hoạch dưới đây) trước khi làm.
+- `Source/Game/Player/Mario.{h,cpp}`: `AMario : ABoxMoverActor, IPlayer`. Không giữ x/y/vx/vy riêng như kế hoạch cũ: vị trí ở root, vận tốc ở `Box->Velocity`, gia tốc ở `Accel` (giống các actor khác), nên proxy, state log, `place`/`teleport` luôn đọc giá trị live, không cần đồng bộ.
+- `UpdateBoxSize()` (gọi cuối `SetState`, `SetLevel`, `StartTransform`, khi hết transform): cỡ box big/ngồi/nhỏ và `bCollisionEnabled = !bInTransform`. Blocking qua `BlockingQuery`; `CanScan` = còn sống và không transform; `bAlwaysTick`.
+- Bỏ cờ `enable` của `CMario` (không chỗ nào tắt nó).
+- `CPlayScene::player` là `AMario*` (world sở hữu), spawn ở loader đúng chỗ `CMario` được tạo; `GetPlayer()` đã xoá, dùng `GetMario()` / `GetPlayerFacade()`.
+- Kiểm: 26 state log giống golden trừ `o=`/`h=`; Debug 27/27, Release `--twice` 27/27; 48/49 ảnh chụp giống từng pixel với bản `44306eb`, ảnh còn lại chỉ khác số `OBJ` của overlay debug (đếm danh sách object cũ, 14 → 13).
 
-Kế hoạch (theo review #28 của sm-reviewer):
-
-1. Tạo `Source/Game/Player/Mario.{h,cpp}`: `AMario : ABoxMoverActor` (hoặc `AActor` + `ICollisionSource`), cài `IPlayer`. Tên `AMario`, **không** `APlayer` (HUD đã là `CPlayer`).
-2. Port gần như nguyên văn `Legacy/Mario.cpp` (793 dòng): giữ x/y/vx/vy riêng và đồng bộ vào actor/box sau mỗi lần đổi, để box luôn đúng giá trị hiện tại.
-3. Giữ chính xác:
-   - Thứ tự trong `Update`: cổng enable → yêu cầu chuyển cảnh khi chết → nhánh transform (vx=vy=0; khi xong, nếu `transformSmallToBig == -1` thì `y += (24-12)/2`) → else tích phân, `MarioDecelerate`, kẹp, `CheckingNextToWall`, mai đang cầm, reset untouchable (start=0), kết thúc attack (tắt hitbox), kết thúc kick, `AllowToFly`, `Fly`, `isOnPlatform` theo `isFly`, `y > 624` → DIE → va chạm → `CancelKickWhenBraking`.
-   - Giá trị khởi đầu timer: các `*_start` = -1, riêng `fly_cooldown_start` = 0.
-   - Thứ tự `OnCollisionWith`: trigger trước; blocking ny (vy=0, cờ chạm đất) / nx (preX, isNextToWall, vx=0); rồi stompable / pressable / pickup / bumpable / harmful (dùng `FindRole`).
-   - `IsCollidable = state != DIE`; blocking = `state != DIE && untouchable == 0` → `Box->BlockingQuery`; `CanScan = state != DIE && !inTransform`; box collision enabled = `!inTransform`.
-   - Mục tiêu va chạm = đúng tập coObjects cũ (gồm cả HUD/effect/entity intro đang là object cũ).
-   - Input trước update; `ay = 0` ở intro/title; `AddHitBox` khi lên RACCOON (kiểm order key của hitbox); chuyển scene hoãn như cũ.
-   - `GetBoundingBox` big/sit/small với nửa nguyên; `SetLevel` dịch y + effect.
-4. Đổi `CPlayScene::GetMario` và loader sang `AMario`; sửa `SampleKeyEventHandler`, `Player.h` (HUD), `AutomationDriver`, `StateLog`, đường đi world map trong `IntroScene`, camera.
-5. Kiểm: golden chỉ khác `o=`/`h=`; Debug 27/27; Release `--twice` 27/27; chụp màn hình vài script (title, màn 1, raccoon) so với trước.
-6. Commit, nhờ sm-reviewer review.
-
-## 6. Sau Mario
+## 6. Việc tiếp theo (sau Mario)
 
 1. Chuyển nốt `CEffects` (pool), `COverGameMenu`, `CPlayer` (HUD), `CIntroScene` + entity sang actor.
 2. Xoá `coObjects` / `BuildCollisionTargets`, `CActorProxy`, `CCollision`, danh sách object cũ; chạy lại test parity.
