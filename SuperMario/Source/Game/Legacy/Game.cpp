@@ -8,14 +8,13 @@
 #include "Texture.h"
 #include "Animations.h"
 #include "PlayScene.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 #include "DataManager.h"
 #include "AutomationDriver.h"
 #include "InputRecorder.h"
 
 CGame* CGame::__instance = NULL;
 
-LPOBJECTPOOL objectPool = CObjectPool::getInstance();
 LPDATAMANAGER dataManager = CDataManager::getInstance();
 /*
 	Initialize DirectX, create a Direct3D device for rendering within the window, initial Sprite library for
@@ -593,7 +592,7 @@ void CGame::SwitchScene()
 	// A new scene never starts paused (pause is global in CGame).
 	isPauseGame = -1;
 	scenes[current_scene]->Unload();
-	objectPool->Unload();
+	FEffectPool::Get().Reset();
 	CSprites::GetInstance()->Clear();
 	CAnimations::GetInstance()->Clear();
 
@@ -601,7 +600,7 @@ void CGame::SwitchScene()
 	LPSCENE s = scenes[next_scene];
 	this->SetKeyHandler(s->GetKeyEventHandler());
 	s->Load();
-	objectPool->startInit();
+	FEffectPool::Get().Init();
 }
 
 void CGame::InitiateSwitchScene(int scene_id)
@@ -611,8 +610,7 @@ void CGame::InitiateSwitchScene(int scene_id)
 
 CGame::~CGame()
 {
-	objectPool->Unload();
-	objectPool->Release();
+	FEffectPool::Get().Reset();
 	dataManager->Release();
 	pBlendStateAlpha->Release();
 	spriteObject->Release();

@@ -1,6 +1,6 @@
 #include <unordered_set>
 #include <climits>
-#include "ObjectPool.h"
+#include "Effects.h"
 #include <algorithm>
 #include "Log.h"
 #include "DebugIds.h"
@@ -313,7 +313,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		gameOverMenu = (COverGameMenu*)obj;
 		break;
 	}
-	case OBJECT_TYPE_EFFECT_SWITCH_SCENE: obj = new CEffects(x, y, EFFECT_TYPE_SWITCH_SCENE); break;
+	case OBJECT_TYPE_EFFECT_SWITCH_SCENE: world->SpawnActor<AEffects>(FVector2D(x, y))->Init(EFFECT_TYPE_SWITCH_SCENE); return;
 	default:
 		DebugOut(L"[ERROR] Invalid object type: %d\n", object_type);
 		return;
@@ -875,7 +875,7 @@ void CPlayScene::Unload()
 	objects.clear();
 	// The effect pool's effects were objects of this scene: forget them, the next scene makes its own
 	// (the pool used to keep the deleted effects and reuse them after a reload).
-	CObjectPool::getInstance()->Unload();
+	FEffectPool::Get().Reset();
 	// The static map actors were freed with the world.
 	listStaticObjects.clear();
 	bStaticObjectsAdded = false;

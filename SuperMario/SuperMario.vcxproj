@@ -45,7 +45,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
@@ -60,7 +60,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -109,6 +109,7 @@
     <ClInclude Include="Source\Game\Bridge\LegacyCollision.h" />
     <ClInclude Include="Source\Game\Bridge\LegacyDraw.h" />
     <ClInclude Include="Source\Game\Bridge\RoleLookup.h" />
+    <ClInclude Include="Source\Game\Effects\Effects.h" />
     <ClInclude Include="Source\Game\Enemies\CheckFall.h" />
     <ClInclude Include="Source\Game\Enemies\FireBall.h" />
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
@@ -125,14 +126,12 @@
     <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
-    <ClInclude Include="Source\Game\Legacy\Effects.h" />
     <ClInclude Include="Source\Game\Legacy\Game.h" />
     <ClInclude Include="Source\Game\Legacy\GameObject.h" />
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Legacy\IntroScene.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\ObjectPool.h" />
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h" />
     <ClInclude Include="Source\Game\Legacy\Player.h" />
     <ClInclude Include="Source\Game\Legacy\PlayerTypes.h" />
@@ -179,6 +178,7 @@
     <ClCompile Include="Source\Game\Bridge\ActorProxy.cpp" />
     <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp" />
     <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp" />
+    <ClCompile Include="Source\Game\Effects\Effects.cpp" />
     <ClCompile Include="Source\Game\Enemies\CheckFall.cpp" />
     <ClCompile Include="Source\Game\Enemies\FireBall.cpp" />
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
@@ -192,12 +192,10 @@
     <ClCompile Include="Source\Game\Legacy\Collision.cpp" />
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Effects.cpp" />
     <ClCompile Include="Source\Game\Legacy\Game.cpp" />
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp" />
     <ClCompile Include="Source\Game\Legacy\IntroScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
-    <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp" />
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\Legacy\Player.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />

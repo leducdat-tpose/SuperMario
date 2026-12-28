@@ -6,7 +6,7 @@
 #include "RoleLookup.h"
 #include "LegacyDraw.h"
 #include "Mario.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 
 AMushroom::AMushroom()
 {
@@ -73,11 +73,11 @@ void AMushroom::OnPickedUp(IPlayer* Player, const FHitInfo& Hit)
 	if (Player->GetLevel() == MARIO_LEVEL_SMALL)
 	{
 		Player->SetLevel(MARIO_LEVEL_BIG);
-		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_POINT, 1000);
+		FEffectPool::Get().Play(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_POINT, 1000);
 	}
 	else if (Player->GetLevel() == MARIO_LEVEL_RACCOON)
 	{
-		CObjectPool::getInstance()->getEffect()->SetValue(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_1UP, 0);
+		FEffectPool::Get().Play(Player->GetPlayerX(), Player->GetPlayerY(), EFFECT_TYPE_1UP, 0);
 	}
 	Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 }

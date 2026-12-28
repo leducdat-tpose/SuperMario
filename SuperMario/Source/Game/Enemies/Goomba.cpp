@@ -8,7 +8,7 @@
 #include "Koopas.h"
 #include "LegacyDraw.h"
 #include "Mario.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 #include "World.h"
 
 AGoomba::AGoomba()
@@ -150,7 +150,7 @@ void AGoomba::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 	{
 		COVERAGE("Mario.Goomba.Stomp");
 		FVector2D Location = GetActorLocation();
-		CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
+		FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 		SetState(GOOMBA_STATE_DIE);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 	}
@@ -177,8 +177,8 @@ void AGoomba::TakeDamage(const FDamageEvent& Damage)
 		COVERAGE("HitBox.Goomba");
 		if (State != GOOMBA_STATE_DIE)
 		{
-			CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-			CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
+			FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
+			FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 			Die(true);
 		}
 		else COVERAGE("HitBox.Goomba.Dead");
@@ -196,8 +196,8 @@ void AGoomba::TakeDamage(const FDamageEvent& Damage)
 			}
 			else if (State != GOOMBA_STATE_DIE)
 			{
-				CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-				CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
+				FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
+				FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 				Die(true);
 			}
 		}

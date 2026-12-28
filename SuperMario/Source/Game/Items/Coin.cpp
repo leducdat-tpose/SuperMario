@@ -6,7 +6,7 @@
 #include "GameClock.h"
 #include "RoleLookup.h"
 #include "Mario.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 #include "World.h"
 
 ACoin::ACoin()
@@ -48,7 +48,7 @@ void ACoin::OnCollisionHit(const FHitResult& Hit)
 	if (Hit.NormalY < 0)
 	{
 		FVector2D Location = GetActorLocation();
-		CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
+		FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 		Destroy();
 	}
 }

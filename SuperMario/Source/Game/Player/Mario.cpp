@@ -7,12 +7,11 @@
 #include "Coverage.h"
 #include "DataManager.h"
 #include "Define.h"
-#include "Effects.h"
 #include "Game.h"
 #include "HitBox.h"
 #include "LegacyDraw.h"
 #include "Log.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 #include "RoleLookup.h"
 #include "World.h"
 #include "debug.h"
@@ -447,13 +446,13 @@ void AMario::SetLevel(int InLevel)
 	if (Level == MARIO_LEVEL_RACCOON && InLevel == MARIO_LEVEL_BIG)
 	{
 		StartTransform();
-		CObjectPool::getInstance()->getEffect()->SetValue(X(), Y(), EFFECT_TYPE_TRANSFORM, 0, 0, 0);
+		FEffectPool::Get().Play(X(), Y(), EFFECT_TYPE_TRANSFORM, 0, 0, 0);
 	}
 	Level = InLevel;
 	if (Level == MARIO_LEVEL_RACCOON)
 	{
 		StartTransform();
-		CObjectPool::getInstance()->getEffect()->SetValue(X(), Y(), EFFECT_TYPE_TRANSFORM, 0, 0, 0);
+		FEffectPool::Get().Play(X(), Y(), EFFECT_TYPE_TRANSFORM, 0, 0, 0);
 		AddHitBox();
 	}
 	UpdateBoxSize();

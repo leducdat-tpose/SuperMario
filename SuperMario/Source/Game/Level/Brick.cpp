@@ -8,7 +8,7 @@
 #include "HiddenButton.h"
 #include "ItemFactory.h"
 #include "Koopas.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 #include "PlayScene.h"
 #include "World.h"
 
@@ -97,7 +97,7 @@ void ABrick::TakeDamage(const FDamageEvent& Damage)
 		if (Damage.CauserState == KOOPAS_STATE_HIDE_MOVING)
 		{
 			if (Damage.NormalX != 0) Destroy();
-			CObjectPool::getInstance()->getEffectBreakBrick(Damage.CauserX, Damage.CauserY);
+			FEffectPool::Get().SpawnBrickCrumbs(Damage.CauserX, Damage.CauserY);
 		}
 	}
 }

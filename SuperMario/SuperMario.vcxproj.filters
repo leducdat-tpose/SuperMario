@@ -43,6 +43,9 @@
     <Filter Include="Source\Game\Bridge">
       <UniqueIdentifier>{b12a8f79-1d2d-5ce9-8f64-60d15d0ce087}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Effects">
+      <UniqueIdentifier>{cdfa4b29-39ed-56b5-8a7c-ec1f8b9410c4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Enemies">
       <UniqueIdentifier>{83e522e5-c6d1-5337-8c40-2733f1d888e3}</UniqueIdentifier>
     </Filter>
@@ -147,6 +150,9 @@
     <ClInclude Include="Source\Game\Bridge\RoleLookup.h">
       <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Effects\Effects.h">
+      <Filter>Source\Game\Effects</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Enemies\CheckFall.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
@@ -195,9 +201,6 @@
     <ClInclude Include="Source\Game\Legacy\Define.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Effects.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Game.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -214,9 +217,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\ObjectPool.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\OverGameMenu.h">
@@ -353,6 +353,9 @@
     <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp">
       <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Effects\Effects.cpp">
+      <Filter>Source\Game\Effects</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Enemies\CheckFall.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
@@ -392,9 +395,6 @@
     <ClCompile Include="Source\Game\Legacy\debug.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Effects.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Game.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -405,9 +405,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\ObjectPool.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp">

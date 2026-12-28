@@ -9,7 +9,8 @@
 #include "ItemFactory.h"
 #include "LegacyDraw.h"
 #include "Mario.h"
-#include "ObjectPool.h"
+#include "Effects.h"
+#include "debug.h"
 #include "RoleLookup.h"
 #include "World.h"
 
@@ -228,7 +229,7 @@ void AKoopas::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 		COVERAGE("Mario.Koopas.StompToShell");
 		SetState(KOOPAS_STATE_HIDE);
 		FVector2D Location = GetActorLocation();
-		CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
+		FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 	}
 	else if (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HIDE_FLIP)

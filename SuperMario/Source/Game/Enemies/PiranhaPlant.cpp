@@ -8,7 +8,7 @@
 #include "Koopas.h"
 #include "LegacyDraw.h"
 #include "Mario.h"
-#include "ObjectPool.h"
+#include "Effects.h"
 #include "PlayScene.h"
 
 APiranhaPlant::APiranhaPlant()
@@ -143,8 +143,8 @@ void APiranhaPlant::TakeDamage(const FDamageEvent& Damage)
 	}
 	FVector2D Location = GetActorLocation();
 	Destroy();
-	CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
-	CObjectPool::getInstance()->getEffect()->SetValue(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
+	FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_KABOOM, 0, 0.0f, 0.0f);
+	FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 }
 
 // Moved from CMario::OnCollisionWithPiranhaPlant, by way of CPiranhaPlant.
