@@ -68,6 +68,7 @@ protected:
 	void _ParseSection_ANIMATIONS(string line);
 	void _ParseSection_ASSETS(string line);
 	void _ParseSection_OBJECTS(string line);
+	static const class FActorClassRegistry& GetObjectClasses();
 	void _ParseSection_TILEMAP(string line);
 	void _ParseSection_PATHOVERWORLD(string line);
 

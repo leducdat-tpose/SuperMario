@@ -24,147 +24,147 @@ scene_1_map.txt	2816	626	16	16	30	320	96	Content/Maps/tileset_1.collision
 
 
 [OBJECTS]
-# type	x	y	extra_settings per object type
-# type: 0 = Mario , 1 = Brick, 2 = Goomba, 3 = Koopas
-# See OBJECT_TYPE constants in AssetIDs.h
+# class	x	y	extra fields per class
+# classes: see CPlayScene::GetObjectClasses (FActorClassRegistry)
+#
 
 #BRICK
-1	-8	320
-1	-8	336
-1	-8	352
-1	-8	368
-1	-8	384
-1	-8	400
+Brick	-8	320
+Brick	-8	336
+Brick	-8	352
+Brick	-8	368
+Brick	-8	384
+Brick	-8	400
 
-1	2816	336
-1	2816	400
-1	2816	384
-1	2816	368
-1	2816	352
+Brick	2816	336
+Brick	2816	400
+Brick	2816	384
+Brick	2816	368
+Brick	2816	352
 
-50	2800	384	2816	416	0
+Portal	2800	384	2816	416	0
 
 
 #piranhaPlant
-11	360	378	1
+PiranhaPlant	360	378	1
 
-11	1864	378	1
-15	1800	394	1
+PiranhaPlant	1864	378	1
+PiranhaPlantNoShoot	1800	394	1
 
-21	0	0
+StaticGeometry	0	0
 
 # MARIO
-0	48	384	1
+Player	48	384	1
 
 #LUCKYBOX
-6	176	352
-6	192	352
+LuckyBox	176	352
+LuckyBox	192	352
 
-6	224	304
-14	240	304
+LuckyBox	224	304
+LuckyBoxMushroom	240	304
 
-6	416	320
+LuckyBox	416	320
 
-14	656	384
- 6	704	352
+LuckyBoxMushroom	656	384
+LuckyBox	704	352
 
-14	1440	128
+LuckyBoxMushroom	1440	128
 
-6	1472	368
+LuckyBox	1472	368
 
 #Coin
-4	1072	320
-4	1104	288
-4	1136	256
-4	1168	224
-4	1200	192
+Coin	1072	320
+Coin	1104	288
+Coin	1136	256
+Coin	1168	224
+Coin	1200	192
 
-4	1328	80
-4	1344	80
-4	1360	80
+Coin	1328	80
+Coin	1344	80
+Coin	1360	80
 
-4	1472	112
-4	1488	112
+Coin	1472	112
+Coin	1488	112
 
-4	1536	128
-4	1552	128
-4	1568	128
-4	1584	128
+Coin	1536	128
+Coin	1552	128
+Coin	1568	128
+Coin	1584	128
 
-4	1616	112
-4	1632	112
-4	1648	112
-4	1664	112
+Coin	1616	112
+Coin	1632	112
+Coin	1648	112
+Coin	1664	112
 
-4	1696	144
-4	1728	112
-4	1760	128
-4	1808	96
-4	1840	128
+Coin	1696	144
+Coin	1728	112
+Coin	1760	128
+Coin	1808	96
+Coin	1840	128
 
-4	2176	480
-4	2192	464
-4	2208	464
-4	2224	480
-4	2224	496
-4	2192	512
-4	2208	512
-4	2224	528
-4	2224	544
-4	2208	560
-4	2192	560
-4	2176	544
+Coin	2176	480
+Coin	2192	464
+Coin	2208	464
+Coin	2224	480
+Coin	2224	496
+Coin	2192	512
+Coin	2208	512
+Coin	2224	528
+Coin	2224	544
+Coin	2208	560
+Coin	2192	560
+Coin	2176	544
 
 
 #Goomba
-2	304	384	1
+Goomba	304	384	1
 
-2	560	384	1
+Goomba	560	384	1
 
-2	800	368	1
-2	896	368	1
-7	976	368	1
+Goomba	800	368	1
+Goomba	896	368	1
+ParaGoomba	976	368	1
 
 #Koopas
-3	576	352	1
+Koopas	576	352	1
 
-9	1424	288	1
-9	1392	288	1
-9	1360	288	1
-3	1440	384	1
+ParaKoopas	1424	288	1
+ParaKoopas	1392	288	1
+ParaKoopas	1360	288	1
+Koopas	1440	384	1
 
-3	2176	384	1
+Koopas	2176	384	1
 
 #Teleport
-16	2264	112
-16	2328	448
+Teleport	2264	112
+Teleport	2328	448
 
 #HiddenButton
-17	2032	352
+HiddenButton	2032	352
 
 #GOLDBRICK
-18	1984	368
-18	2000	368
-18	2016	368
-18	2032	368
-18	1968	384
-18	1984	384
-18	2000	384
-18	2016	384
-18	2032	384
-18	2096	384
-18	1952	400
-18	1968	400
-18	1984	400
-18	2000	400
-18	2016	400
-18	2032	400
-18	2048	400
-18	2096	400
-18	2112	400
+GoldBrick	1984	368
+GoldBrick	2000	368
+GoldBrick	2016	368
+GoldBrick	2032	368
+GoldBrick	1968	384
+GoldBrick	1984	384
+GoldBrick	2000	384
+GoldBrick	2016	384
+GoldBrick	2032	384
+GoldBrick	2096	384
+GoldBrick	1952	400
+GoldBrick	1968	400
+GoldBrick	1984	400
+GoldBrick	2000	400
+GoldBrick	2016	400
+GoldBrick	2032	400
+GoldBrick	2048	400
+GoldBrick	2096	400
+GoldBrick	2112	400
 
-22	2688	336
+RandomGadget	2688	336
 
-200	150	185
+Hud	150	185
 
-23	150	89
+SceneFadeIn	150	89

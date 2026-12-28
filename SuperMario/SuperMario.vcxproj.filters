@@ -207,6 +207,9 @@
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\ActorClassRegistry.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h">
       <Filter>Source\Game\Gameplay</Filter>
     </ClInclude>

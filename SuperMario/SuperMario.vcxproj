@@ -124,6 +124,7 @@
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
     <ClInclude Include="Source\Game\Enemies\Koopas.h" />
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h" />
+    <ClInclude Include="Source\Game\Gameplay\ActorClassRegistry.h" />
     <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Gameplay\ItemFactory.h" />
     <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h" />

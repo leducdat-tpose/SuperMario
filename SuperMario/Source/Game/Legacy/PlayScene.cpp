@@ -32,6 +32,7 @@
 #include "RandomGadget.h"
 #include "OverGameMenu.h"
 
+#include "ActorClassRegistry.h"
 #include "PlatformerGameMode.h"
 #include "PlatformerPlayerController.h"
 #include "World.h"
@@ -217,129 +218,106 @@ void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
 /*
 	Parse a line in section [OBJECTS]
 */
-void CPlayScene::_ParseSection_OBJECTS(string line)
+// The classes a scene file can name in [OBJECTS] (see FActorClassRegistry). Every object takes its
+// creation id when its line is read, in file order.
+const FActorClassRegistry& CPlayScene::GetObjectClasses()
 {
-	vector<string> tokens = split(line);
-
-	// skip invalid lines - an object set must have at least id, x, y
-	if (tokens.size() < 2) return;
-
-	int object_type = atoi(tokens[0].c_str());
-	float x = (float)atof(tokens[1].c_str());
-	float y = (float)atof(tokens[2].c_str());
-	switch (object_type)
+	static FActorClassRegistry Classes;
+	static bool bRegistered = false;
+	if (bRegistered) return Classes;
+	bRegistered = true;
+	using FFields = const vector<string>&;
+	Classes.Register("Player", [](CPlayScene& S, float X, float Y, FFields)
 	{
-	case OBJECT_TYPE_MARIO:
-		if (player != NULL)
+		if (S.player != NULL)
 		{
 			DebugOut(L"[ERROR] MARIO object was created before!\n");
 			return;
 		}
-		if (id == SCENE_INTRO)
+		// On the world map the player stands on the current path node.
+		if (S.id == SCENE_INTRO)
 		{
-			x = GetCurrentPath()->GetPathX();
-			y = GetCurrentPath()->GetPathY();
+			X = S.GetCurrentPath()->GetPathX();
+			Y = S.GetCurrentPath()->GetPathY();
 		}
-		// An actor: it takes its creation id here, where the legacy CMario was created and added to
-		// the list (nothing in between), so it keeps its place in the order.
-		player = world->SpawnActor<APlayerCharacter>(FVector2D(x, y));
-		player->Init(id == SCENE_INTRO || id == SCENE_TITLE);
-
+		S.player = S.world->SpawnActor<APlayerCharacter>(FVector2D(X, Y));
+		S.player->Init(S.id == SCENE_INTRO || S.id == SCENE_TITLE);
 		DebugOut(L"[INFO] Player object has been created!\n");
-		return;
-	case OBJECT_TYPE_GOOMBA:
-	case OBJECT_TYPE_PARAGOOMBA:
-		// An actor: it takes its creation id here, in file order, like the legacy object did.
-		world->SpawnActor<AGoomba>(FVector2D(x, y))->Init(object_type == OBJECT_TYPE_PARAGOOMBA);
-		return;
-	case OBJECT_TYPE_BRICK: world->SpawnActor<ABrick>(FVector2D(x, y))->Init(TYPE_NORMAL_BRICK); return;
-	case OBJECT_TYPE_COIN:
-		// An actor: it takes its creation id here, in file order, like the legacy object did.
-		world->SpawnActor<ACoin>(FVector2D(x, y));
-		return;
-	case OBJECT_TYPE_LUCKYBOX: world->SpawnActor<ALuckyBox>(FVector2D(x, y))->Init(OBJECT_TYPE_COIN); return;
-	case OBJECT_TYPE_KOOPAS:
-	case OBJECT_TYPE_PARAKOOPAS:
-		// An actor: it takes its creation id here (its sensor the next one), in file order.
-		world->SpawnActor<AKoopas>(FVector2D(x, y))->Init(object_type == OBJECT_TYPE_PARAKOOPAS);
-		return;
-	case OBJECT_TYPE_MUSHROOM:
-		world->SpawnActor<AMushroom>(FVector2D(x, y))->Init(false);
-		return;
-	case OBJECT_TYPE_PIRANHAPLANT:
-		world->SpawnActor<APiranhaPlant>(FVector2D(x, y))->Init(PIRANHAPLANT_TYPE_SHOOT);
-		return;
-	case OBJECT_TYPE_FIREBALL:
-		world->SpawnActor<AFireBall>(FVector2D(x, y))->Init(0, 0);
-		return;
-	case OBJECT_TYPE_SUPERLEAF:
-		world->SpawnActor<ASuperLeaf>(FVector2D(x, y))->Init();
-		return;
-	case OBJECT_TYPE_LUCKYBOX_MUSHROOM: world->SpawnActor<ALuckyBox>(FVector2D(x, y))->Init(OBJECT_TYPE_MUSHROOM); return;
-	case OBJECT_TYPE_PIRANHAPLANT_NOT_SHOOT:
-		world->SpawnActor<APiranhaPlant>(FVector2D(x, y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT);
-		return;
-	case OBJECT_TYPE_TELEPORT: world->SpawnActor<ATeleport>(FVector2D(x, y)); return;
-	case OBJECT_TYPE_HIDDENBUTTON:
+	});
+	Classes.Register("Goomba", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(false); });
+	Classes.Register("ParaGoomba", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(true); });
+	// The koopa's sensor takes the next id.
+	Classes.Register("Koopas", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(false); });
+	Classes.Register("ParaKoopas", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(true); });
+	Classes.Register("Brick", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ABrick>(FVector2D(X, Y))->Init(TYPE_NORMAL_BRICK); });
+	Classes.Register("GoldBrick", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ABrick>(FVector2D(X, Y))->Init(TYPE_GOLD_BRICK); });
+	Classes.Register("Coin", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ACoin>(FVector2D(X, Y)); });
+	Classes.Register("LuckyBox", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ALuckyBox>(FVector2D(X, Y))->Init(OBJECT_TYPE_COIN); });
+	Classes.Register("LuckyBoxMushroom", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ALuckyBox>(FVector2D(X, Y))->Init(OBJECT_TYPE_MUSHROOM); });
+	Classes.Register("Mushroom", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AMushroom>(FVector2D(X, Y))->Init(false); });
+	Classes.Register("SuperLeaf", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ASuperLeaf>(FVector2D(X, Y))->Init(); });
+	Classes.Register("PiranhaPlant", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_SHOOT); });
+	Classes.Register("PiranhaPlantNoShoot", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT); });
+	Classes.Register("FireBall", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AFireBall>(FVector2D(X, Y))->Init(0, 0); });
+	Classes.Register("Teleport", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ATeleport>(FVector2D(X, Y)); });
+	Classes.Register("HiddenButton", [](CPlayScene& S, float X, float Y, FFields)
 	{
-		AHiddenButton* button = world->SpawnActor<AHiddenButton>(FVector2D(x, y));
-		button->Init();
-		hiddenbutton = button->GetHandle();
-		return;
-	}
-	case OBJECT_TYPE_GOLDBRICK: world->SpawnActor<ABrick>(FVector2D(x, y))->Init(TYPE_GOLD_BRICK); return;
-	case OBJECT_TYPE_PIPE:
+		AHiddenButton* Button = S.world->SpawnActor<AHiddenButton>(FVector2D(X, Y));
+		Button->Init();
+		S.hiddenbutton = Button->GetHandle();
+	});
+	// Marks where the static map geometry goes in the order (added once; without this line it
+	// goes at the end of the file).
+	Classes.Register("StaticGeometry", [](CPlayScene& S, float, float, FFields) { S.AddStaticObjects(); });
+	Classes.Register("RandomGadget", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ARandomGadget>(FVector2D(X, Y)); });
+	// Platform X Y cellWidth cellHeight length spriteBegin spriteMiddle spriteEnd
+	Classes.Register("Platform", [](CPlayScene& S, float X, float Y, FFields F)
 	{
-		// Marks where the static map objects go in the draw order. They are added once; if the scene
-		// has no such line, Load() appends them at the end.
-		AddStaticObjects();
-		return;
-	}
-	case OBJECT_TYPE_RANDOMGADGET: world->SpawnActor<ARandomGadget>(FVector2D(x, y)); return;
-	case OBJECT_TYPE_PLATFORM:
+		S.world->SpawnActor<APlatform>(FVector2D(X, Y))->Init((float)atof(F[3].c_str()), (float)atof(F[4].c_str()), atoi(F[5].c_str()),
+			atoi(F[6].c_str()), atoi(F[7].c_str()), atoi(F[8].c_str()), false);
+	});
+	// Portal Left Top Right Bottom SceneId: its box centred at (left, top), size right - left by bottom - top.
+	Classes.Register("Portal", [](CPlayScene& S, float X, float Y, FFields F)
 	{
-		float cell_width = (float)atof(tokens[3].c_str());
-		float cell_height = (float)atof(tokens[4].c_str());
-		int length = atoi(tokens[5].c_str());
-		int sprite_begin = atoi(tokens[6].c_str());
-		int sprite_middle = atoi(tokens[7].c_str());
-		int sprite_end = atoi(tokens[8].c_str());
+		float R = (float)atof(F[3].c_str());
+		float B = (float)atof(F[4].c_str());
+		S.world->SpawnActor<APortal>(FVector2D(X, Y))->Init(R - X, B - Y);
+	});
+	// WorldMapPicture X Y unused MapId
+	Classes.Register("WorldMapPicture", [](CPlayScene& S, float X, float Y, FFields F) { S.world->SpawnActor<AIntroScene>(FVector2D(X, Y))->Init(atoi(F[4].c_str())); });
+	Classes.Register("WorldMapTree", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_TREE); });
+	Classes.Register("HelpMessage", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_HELP_MESSAGE); });
+	Classes.Register("SelectOption", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_SELECT_OPTION); });
+	Classes.Register("TitleNumber", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_NUMBER_VERSION_3); });
+	Classes.Register("Hud", [](CPlayScene& S, float X, float Y, FFields)
+	{
+		S.hud = S.world->SpawnActor<AHud>(FVector2D(X, Y));
+		S.hud->Init();
+	});
+	Classes.Register("GameOverMenu", [](CPlayScene& S, float X, float Y, FFields)
+	{
+		S.gameOverMenu = S.world->SpawnActor<AOverGameMenu>(FVector2D(X, Y));
+		S.gameOverMenu->Init();
+	});
+	Classes.Register("SceneFadeIn", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AEffects>(FVector2D(X, Y))->Init(EFFECT_TYPE_SWITCH_SCENE); });
+	return Classes;
+}
 
-		world->SpawnActor<APlatform>(FVector2D(x, y))->Init(cell_width, cell_height, length, sprite_begin, sprite_middle, sprite_end, false);
-		return;
-	}
-
-	case OBJECT_TYPE_PORTAL:
+/*
+	Parse a line in section [OBJECTS]: ClassName X Y [fields...]
+*/
+void CPlayScene::_ParseSection_OBJECTS(string line)
+{
+	vector<string> tokens = split(line);
+	// skip invalid lines - an object needs at least class, x, y
+	if (tokens.size() < 3) return;
+	const FActorClassRegistry::FSpawnFunction* Spawn = GetObjectClasses().Find(tokens[0]);
+	if (Spawn == nullptr)
 	{
-		float r = (float)atof(tokens[3].c_str());
-		float b = (float)atof(tokens[4].c_str());
-		int scene_id = atoi(tokens[5].c_str());
-		// The legacy portal: positioned at (left, top), its box centred there, size right - left by bottom - top.
-		world->SpawnActor<APortal>(FVector2D(x, y))->Init(r - x, b - y);
+		DebugOut(L"[ERROR] Invalid object type: %hs\n", tokens[0].c_str());
 		return;
 	}
-	case OBJECT_TYPE_MAP: world->SpawnActor<AIntroScene>(FVector2D(x, y))->Init(atoi(tokens[4].c_str())); return;
-	case OBJECT_TYPE_MAP_ENTITY: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_TREE); return;
-	case OBJECT_TYPE_HELP_MESSAGE: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_HELP_MESSAGE); return;
-	case OBJECT_TYPE_SELECT_OPTION: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_SELECT_OPTION); return;
-	case OBJECT_TYPE_NUM_VERSION: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_NUMBER_VERSION_3); return;
-	case OBJECT_TYPE_PLAYER_INFORMATION:
-	{
-		hud = world->SpawnActor<AHud>(FVector2D(x, y));
-		hud->Init();
-		return;
-	}
-	case OBJECT_TYPE_GAMEOVER_MENU:
-	{
-		gameOverMenu = world->SpawnActor<AOverGameMenu>(FVector2D(x, y));
-		gameOverMenu->Init();
-		return;
-	}
-	case OBJECT_TYPE_EFFECT_SWITCH_SCENE: world->SpawnActor<AEffects>(FVector2D(x, y))->Init(EFFECT_TYPE_SWITCH_SCENE); return;
-	default:
-		DebugOut(L"[ERROR] Invalid object type: %d\n", object_type);
-		return;
-	}
+	(*Spawn)(*this, (float)atof(tokens[1].c_str()), (float)atof(tokens[2].c_str()), tokens);
 }
 
 void CPlayScene::LoadAssets(LPCWSTR assetFile)

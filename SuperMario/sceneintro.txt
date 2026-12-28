@@ -5,70 +5,70 @@ Content/Flipbooks/WorldMap
 Content/Flipbooks/Hud
 
 [OBJECTS]
-# type	x	y	extra_settings per object type
-# type: 0 = Mario , 1 = Brick, 2 = Goomba, 3 = Koopas
-# See OBJECT_TYPE constants in AssetIDs.h
+# class	x	y	extra fields per class
+# classes: see CPlayScene::GetObjectClasses (FActorClassRegistry)
+#
 
-100	150	88	0	1
+WorldMapPicture	150	88	0	1
 
-101	46	20
-101	62	20
-101	78	20
-101	238	20
-101	254	20
+WorldMapTree	46	20
+WorldMapTree	62	20
+WorldMapTree	78	20
+WorldMapTree	238	20
+WorldMapTree	254	20
 
-101	46	36
-101	62	36
-101	78	36
-101	110	36
-101	126	36
-101	142	36
-101	174	36
-101	190	36
-101	206	36
-101	238	36
-101	254	36
+WorldMapTree	46	36
+WorldMapTree	62	36
+WorldMapTree	78	36
+WorldMapTree	110	36
+WorldMapTree	126	36
+WorldMapTree	142	36
+WorldMapTree	174	36
+WorldMapTree	190	36
+WorldMapTree	206	36
+WorldMapTree	238	36
+WorldMapTree	254	36
 
-101	110	52
-101	126	52
-101	142	52
-101	238	52
-101	254	52
+WorldMapTree	110	52
+WorldMapTree	126	52
+WorldMapTree	142	52
+WorldMapTree	238	52
+WorldMapTree	254	52
 
-101	46	68
-101	62	68
-101	78	68
-101	110	68
-101	126	68
-101	142	68
-101	174	68
-101	190	68
-101	206	68
-101	222	68
-101	238	68
-101	254	68
+WorldMapTree	46	68
+WorldMapTree	62	68
+WorldMapTree	78	68
+WorldMapTree	110	68
+WorldMapTree	126	68
+WorldMapTree	142	68
+WorldMapTree	174	68
+WorldMapTree	190	68
+WorldMapTree	206	68
+WorldMapTree	222	68
+WorldMapTree	238	68
+WorldMapTree	254	68
 
 
-101	46	84
-101	62	84
-101	78	84
-101	174	84
-101	190	84
-101	254	84
+WorldMapTree	46	84
+WorldMapTree	62	84
+WorldMapTree	78	84
+WorldMapTree	174	84
+WorldMapTree	190	84
+WorldMapTree	254	84
 
-101	46	100
-101	126	100
-101	142	100
-101	158	100
-101	254	100
+WorldMapTree	46	100
+WorldMapTree	126	100
+WorldMapTree	142	100
+WorldMapTree	158	100
+WorldMapTree	254	100
 
-101	254	116
+WorldMapTree	254	116
 
-101	254	132
+WorldMapTree	254	132
 
-101	254	148
+WorldMapTree	254	148
 
-102	238	100
+HelpMessage	238	100
 
 [PATHOVERWORLD]
 0	62	52	0	0	1	0	0
@@ -77,10 +77,10 @@ Content/Flipbooks/Hud
 
 [OBJECTS]
 # MARIO
-0	62	52	1
+Player	62	52	1
 
-105	150	89
+GameOverMenu	150	89
 
-200	150	185
+Hud	150	185
 
-23	150	89
+SceneFadeIn	150	89

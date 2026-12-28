@@ -5,16 +5,16 @@ Content/Flipbooks/WorldMap
 Content/Flipbooks/Hud
 
 [OBJECTS]
-# type	x	y	extra_settings per object type
-# type: 0 = Mario , 1 = Brick, 2 = Goomba, 3 = Koopas
-# See OBJECT_TYPE constants in AssetIDs.h
+# class	x	y	extra fields per class
+# classes: see CPlayScene::GetObjectClasses (FActorClassRegistry)
+#
 
 # MARIO
-0	62	52	1
+Player	62	52	1
 
-100	150	97	0	0
+WorldMapPicture	150	97	0	0
 
-103	155	101
+TitleNumber	155	101
 
-104	95	141
+SelectOption	95	141
 
