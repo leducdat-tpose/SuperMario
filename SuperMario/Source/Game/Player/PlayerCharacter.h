@@ -213,7 +213,6 @@ private:
 	ULONGLONG AttackStartMs = (ULONGLONG)-1;
 	ULONGLONG KickStartMs = (ULONGLONG)-1;
 	ULONGLONG TransformStartMs = (ULONGLONG)-1;
-	ULONGLONG SwitchSceneStartMs = (ULONGLONG)-1;
 	bool bOnPlatform = false;
 	bool bNextToWall = false;
 	int Coin = 0;

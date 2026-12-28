@@ -15,6 +15,13 @@ TRole* FindRole(const ICollider* Target)
 	return nullptr;
 }
 
+// The actor a collision target belongs to, or nullptr.
+inline AActor* GetTargetOwner(const ICollider* Target)
+{
+	const UBoxComponent* Box = dynamic_cast<const UBoxComponent*>(Target);
+	return Box != nullptr ? Box->GetOwner() : nullptr;
+}
+
 // Whether a collision target is a box of an actor of class TActor (e.g. "ignore other goombas").
 template <typename TActor>
 bool IsBoxOf(const ICollider* Target)

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Actor.h"
+#include "GameModeBase.h"
 #include <functional>
 
 #include "TimerManager.h"
@@ -31,6 +32,12 @@
 class UWorld : public UObject
 {
 public:
+	// The rules of this world (set by the host when it creates the world; owned by the world as an
+	// actor like any other).
+	AGameModeBase* GetAuthGameMode() const { return GameMode; }
+	void SetGameMode(AGameModeBase* InGameMode) { GameMode = InGameMode; }
+	template <typename T> T* GetAuthGameModeAs() const { return dynamic_cast<T*>(GameMode); }
+
 	UWorld();
 	~UWorld() override;
 
@@ -144,6 +151,7 @@ private:
 	void FreeActor(AActor* Actor);
 	void TickGroup(ETickGroup Group, float DeltaMs);
 
+	AGameModeBase* GameMode = nullptr;
 	std::vector<FSlot> Slots;
 	std::vector<uint32_t> FreeSlots;
 	std::vector<uint32_t> Order;	// slot indices of actors in the world, in spawn order

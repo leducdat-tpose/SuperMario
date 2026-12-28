@@ -41,7 +41,7 @@ void APlatformerPlayerController::SetupInputComponent()
 
 CPlayScene* APlatformerPlayerController::GetScene() const
 {
-	return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	return CPlayScene::GetCurrent();
 }
 
 // The possessed pawn (the scene's player).

@@ -93,6 +93,8 @@ public:
 	IPlayer* GetPlayerFacade() const;
 	// The current play scene's player facade, or nullptr.
 	static IPlayer* GetCurrentPlayer();
+	// The current scene if it is a play scene, or nullptr.
+	static CPlayScene* GetCurrent();
 	class AHiddenButton* GetHiddenButton() const;
 	class AOverGameMenu* GetGameOverMenu() const { return gameOverMenu; }
 	void SetIsDone(bool isDoneScene) { this->isDoneScene = isDoneScene; }

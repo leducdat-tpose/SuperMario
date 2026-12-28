@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "PlatformerGameMode.h"
 #include "PlayerFlightComponent.h"
 #include "PowerForms.h"
 #include "BoxComponent.h"
@@ -46,13 +47,6 @@ void APlayerCharacter::UpdateBoxSize()
 
 void APlayerCharacter::Tick(float DeltaMs)
 {
-	// After dying, go back to the world map once the death animation had its time.
-	if (State == MARIO_STATE_DIE && SwitchSceneStartMs != (ULONGLONG)-1
-		&& FGameClock::NowMs() - SwitchSceneStartMs > MARIO_SWITCH_SCENE_OVERWORLD_TIME)
-	{
-		SwitchSceneStartMs = (ULONGLONG)-1;
-		CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
-	}
 	if (bInTransform)
 	{
 		Velocity() = FVector2D(0, 0);
@@ -124,7 +118,7 @@ void APlayerCharacter::CancelKickWhenBraking()
 #ifdef _DEBUG
 static int TargetDebugId(const ICollider* Target)
 {
-	if (const UBoxComponent* TargetBox = dynamic_cast<const UBoxComponent*>(Target)) return TargetBox->GetOwner()->GetDebugId();
+	if (const AActor* Owner = GetTargetOwner(Target)) return Owner->GetDebugId();
 	return 0;
 }
 #endif
@@ -308,8 +302,8 @@ void APlayerCharacter::SetState(int InState)
 		V.Y = -MARIO_JUMP_DEFLECT_SPEED;
 		V.X = 0;
 		Accel.X = 0;
-		CDataManager::getInstance()->AddLife(-1);
-		SwitchSceneStartMs = FGameClock::NowMs();
+		if (APlatformerGameMode* GameMode = GetWorld() != nullptr ? GetWorld()->GetAuthGameModeAs<APlatformerGameMode>() : nullptr)
+			GameMode->HandlePlayerDeath(this);
 		break;
 	case MARIO_STATE_KICK:
 		bKick = true;
@@ -409,7 +403,7 @@ void APlayerCharacter::StopKick()
 
 IHoldable* APlayerCharacter::GetHeldKoopas() const
 {
-	return GetWorld() != nullptr ? dynamic_cast<IHoldable*>(GetWorld()->Resolve(HeldKoopas)) : nullptr;
+	return GetWorld() != nullptr ? GetWorld()->ResolveAs<IHoldable>(HeldKoopas) : nullptr;
 }
 
 void APlayerCharacter::HoldKoopas()

@@ -32,6 +32,7 @@
 #include "RandomGadget.h"
 #include "OverGameMenu.h"
 
+#include "PlatformerGameMode.h"
 #include "PlatformerPlayerController.h"
 #include "World.h"
 #include "AssetManager.h"
@@ -377,7 +378,8 @@ CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr memb
 void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
-	// The player's controller (no debug id: the objects keep theirs); it possesses the player below.
+	// The rules (no debug id), then the player's controller (no debug id); it possesses the player below.
+	world->SetGameMode(world->SpawnActor<APlatformerGameMode>());
 	playerController = world->SpawnActor<APlatformerPlayerController>();
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
 	playerController->InitInput();
@@ -708,6 +710,8 @@ void CPlayScene::SetPlayerPositionOnPath()
 {
 	player->SetPlayerPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
 }
+
+CPlayScene* CPlayScene::GetCurrent() { return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene()); }
 
 IPlayer* CPlayScene::GetCurrentPlayer()
 {
