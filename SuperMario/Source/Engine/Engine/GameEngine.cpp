@@ -147,7 +147,7 @@ void UGameEngine::Render()
 	FLOAT NewBlendFactor[4] = { 0,0,0,0 };
 	pD3DDevice->OMSetBlendState(FRenderer::Get().GetAlphaBlending(), NewBlendFactor, 0xffffffff);
 
-	UGameInstance::Get().GetCurrentLevel()->Render();
+	if (ULevel* Level = UGameInstance::Get().GetCurrentLevel()) Level->Render();	// none: the start level is missing (logged)
 	FDebugOverlay::Get()->Render();
 	
 	spriteHandler->End();
@@ -169,7 +169,7 @@ void UGameEngine::RunStep(DWORD dt, bool bProcessInput, DWORD frameMs)
 	// Held keys every step, key events on the first step of the frame only.
 	FInputSystem::Get().ProcessKeyboard(bProcessInput);
 	FInputRecorder::Get()->EndFrame();
-	UGameInstance::Get().GetCurrentLevel()->Update(dt);
+	if (ULevel* Level = UGameInstance::Get().GetCurrentLevel()) Level->Update(dt);
 	FStateLog::Get()->WriteFrame();
 }
 
