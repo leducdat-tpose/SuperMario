@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "PlayerFlightComponent.h"
 #include "PowerForms.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
@@ -20,6 +21,7 @@
 
 APlayerCharacter::APlayerCharacter()
 {
+	Flight = CreateComponent<UPlayerFlightComponent>("Flight");
 	Form = UPowerForm::ForLevel(Level);
 	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
 	Sprite->AttachTo(GetRootComponent());
@@ -97,9 +99,9 @@ void APlayerCharacter::Tick(float DeltaMs)
 		{
 			if (FGameClock::NowMs() - KickStartMs > MARIO_KICK_ANIMATION_TIME) StopKick();
 		}
-		if (!bAllowFly) AllowToFly();
+		if (!Flight->IsAllowed()) AllowToFly();
 		Fly();
-		if (!bFly) bOnPlatform = false;
+		if (!Flight->IsFlying()) bOnPlatform = false;
 		else bOnPlatform = true;
 		if (Y() > 624) SetState(MARIO_STATE_DIE);
 	}
@@ -111,7 +113,7 @@ void APlayerCharacter::Tick(float DeltaMs)
 void APlayerCharacter::CancelKickWhenBraking()
 {
 	if (!bKick || State == MARIO_STATE_DIE || bInTransform || bInIntroScene) return;
-	if (Form->HasTail() && bAniFly) return;	// flying animation, no brace
+	if (Form->HasTail() && Flight->IsFlyAnimation()) return;	// flying animation, no brace
 	if (!bOnPlatform || bSitting) return;
 	float Vx = Velocity().X;
 	if (Vx == 0 || bNextToWall) return;
@@ -142,12 +144,8 @@ void APlayerCharacter::OnCollisionHit(const FHitResult& Hit)
 		Velocity().Y = 0;
 		if (Hit.NormalY < 0)
 		{
-			bAniFly = false;
 			bOnPlatform = true;
-			bFly = false;
-			bAllowFly = false;
-			FlyCooldownStartMs = (ULONGLONG)-1;
-			AllowFlyStartMs = (ULONGLONG)-1;
+			Flight->Land();
 		}
 	}
 	if (Hit.NormalX != 0 && Hit.Other->IsBlockingCollider())
@@ -219,7 +217,7 @@ void APlayerCharacter::Render() const
 		In.bSitting = bSitting;
 		In.bKick = bKick;
 		In.bAttack = bAttack;
-		In.bAniFly = bAniFly;
+		In.bAniFly = Flight->IsFlyAnimation();
 		In.bNextToWall = bNextToWall;
 		In.Vx = Velocity().X;
 		In.Ax = Accel.X;
@@ -267,7 +265,7 @@ void APlayerCharacter::SetState(int InState)
 		if (bSitting) break;
 		if (bOnPlatform)
 		{
-			if (!bFly)
+			if (!Flight->IsFlying())
 			{
 				if (IsRunningSpeed(V.X)) V.Y = -MARIO_JUMP_RUN_SPEED_Y;
 				else V.Y = -MARIO_JUMP_SPEED_Y;
@@ -323,6 +321,9 @@ void APlayerCharacter::SetState(int InState)
 }
 
 bool APlayerCharacter::HasTail() const { return Form->HasTail(); }
+bool APlayerCharacter::IsFlying() const { return Flight->IsFlying(); }
+bool APlayerCharacter::IsFlyAllowed() const { return Flight->IsAllowed(); }
+void APlayerCharacter::StartAllowFly() { Flight->StartAllowWindow(); }
 
 void APlayerCharacter::SetLevel(int InLevel)
 {
@@ -440,36 +441,19 @@ void APlayerCharacter::StartFly()
 {
 	if (State != MARIO_STATE_RUNNING_LEFT && State != MARIO_STATE_RUNNING_RIGHT
 		&& State != MARIO_STATE_JUMP && State != MARIO_STATE_RELEASE_JUMP) return;
-	bFly = true;
-	bAniFly = true;
-	FlyCooldownStartMs = FGameClock::NowMs();
+	Flight->Start();
 }
 
 void APlayerCharacter::Fly()
 {
-	if (!Form->HasTail() || bFly == false) return;
-	if (FGameClock::NowMs() - AllowFlyStartMs > MARIO_ALLOW_FLY_TIME)
-	{
-		bAllowFly = true;
-		AllowFlyStartMs = (ULONGLONG)-1;
-	}
-	if (bAllowFly == false) return;
-	if (FGameClock::NowMs() - FlyCooldownStartMs > MARIO_FLY_COOLDOWN_TIME)
-	{
-		bFly = false;
-		FlyCooldownStartMs = (ULONGLONG)-1;
-		Accel.Y = MARIO_GRAVITY;
-	}
+	if (!Form->HasTail()) return;
+	if (Flight->Update()) Accel.Y = MARIO_GRAVITY;	// the flight is over: normal gravity again
 }
 
 void APlayerCharacter::AllowToFly()
 {
 	if (!Form->HasTail()) return;
-	if (FGameClock::NowMs() - AllowFlyStartMs > MARIO_ALLOW_FLY_TIME)
-	{
-		AllowFlyStartMs = (ULONGLONG)-1;
-		bAllowFly = true;
-	}
+	Flight->AllowIfReady();
 }
 
 void APlayerCharacter::MarioDecelerate()

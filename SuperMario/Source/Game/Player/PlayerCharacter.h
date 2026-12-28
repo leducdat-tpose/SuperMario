@@ -132,7 +132,6 @@ public:
 
 	void StartUntouchable() { Untouchable = 1; UntouchableStartMs = FGameClock::NowMs(); }
 	void SetAttack(bool bInAttack) { bAttack = bInAttack; }
-	void SetFly(bool bInFly) { bFly = bInFly; }
 	void StartFly();
 	void StartAttack();
 	void SetAttackDone(bool bInAttackDone) { bAttackDone = bInAttackDone; }
@@ -141,7 +140,7 @@ public:
 		bInIntroScene = bInIntro;
 		if (bInIntroScene) Accel.Y = 0;
 	}
-	void StartAllowFly() { AllowFlyStartMs = FGameClock::NowMs(); }
+	void StartAllowFly();
 	void ReleaseKoopas();
 	// The carried shell, or nullptr (none, or it is gone).
 	IHoldable* GetHeldKoopas() const;
@@ -163,8 +162,8 @@ public:
 	bool HasFinishedLevel() const override { return bFinishScene; }
 
 	bool IsOnPlatform() const { return bOnPlatform; }
-	bool IsFlying() const { return bFly; }
-	bool IsFlyAllowed() const { return bAllowFly; }
+	bool IsFlying() const;
+	bool IsFlyAllowed() const;
 	bool IsAttackDone() const { return bAttackDone; }
 	// Horizontal speed (for the HUD power meter).
 	float GetSpeedX() const { return Velocity().X; }
@@ -201,22 +200,18 @@ private:
 	bool bAttack = false;		// only in the tail form
 	bool bAttackDone = false;	// one swing per press of the run button
 	bool bKick = false;
-	bool bFly = false;
-	bool bAllowFly = false;
 	bool bInTransform = false;
 	int TransformSmallToBig = 0;	// 1: small to big, -1: big to small, 0: other (tail)
-	bool bAniFly = false;		// the flying animation
 	float MaxVx = 0.0f;
 	float PreX = 0;				// x when it hit a wall (stops the walking animation)
 	int AutoMoving = 0;
 	int Level = MARIO_LEVEL_SMALL;
-	const class UPowerForm* Form = nullptr;	// UPowerForm::ForLevel(Level)
+	const class UPowerForm* Form = nullptr;
+	class UPlayerFlightComponent* Flight = nullptr;	// the tail form's flight	// UPowerForm::ForLevel(Level)
 	int Untouchable = 0;
 	ULONGLONG UntouchableStartMs = (ULONGLONG)-1;
 	ULONGLONG AttackStartMs = (ULONGLONG)-1;
 	ULONGLONG KickStartMs = (ULONGLONG)-1;
-	ULONGLONG AllowFlyStartMs = (ULONGLONG)-1;
-	ULONGLONG FlyCooldownStartMs = 0;
 	ULONGLONG TransformStartMs = (ULONGLONG)-1;
 	ULONGLONG SwitchSceneStartMs = (ULONGLONG)-1;
 	bool bOnPlatform = false;
