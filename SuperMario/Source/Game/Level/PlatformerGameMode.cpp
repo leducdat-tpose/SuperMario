@@ -2,7 +2,9 @@
 
 #include "DataManager.h"
 #include "Define.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "GameInstance.h"
 #include "debug.h"
 #include "PlayerCharacter.h"

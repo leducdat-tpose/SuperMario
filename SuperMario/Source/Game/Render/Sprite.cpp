@@ -32,9 +32,8 @@ CSprite::CSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex
 
 void CSprite::Draw(float x, float y)
 {
-	CGame* g = CGame::GetInstance();
 	float cx, cy;
-	g->GetCamPos(cx, cy);
+	FRenderer::Get().GetCamPos(cx, cy);
 
 	cx = (FLOAT)floor(cx);
 	cy = (FLOAT)floor(cy);
@@ -44,15 +43,15 @@ void CSprite::Draw(float x, float y)
 	x = (FLOAT)floor(x);
 	y = (FLOAT)floor(y);
 
-	D3DXMatrixTranslation(&matTranslation, x - cx, g->GetBackBufferHeight() - y + cy, 0.1f);
+	D3DXMatrixTranslation(&matTranslation, x - cx, FRenderer::Get().GetBackBufferHeight() - y + cy, 0.1f);
 
 	this->sprite.matWorld = (this->matScaling * matTranslation);
 
-	g->GetSpriteHandler()->DrawSpritesImmediate(&sprite, 1, 0, 0);
+	FRenderer::Get().GetSpriteHandler()->DrawSpritesImmediate(&sprite, 1, 0, 0);
 }
 
 void CSprite::Draw(float x, float y,float alpha)
 {
-	CGame::GetInstance()->Draw(x, y, this->texture, this->left, this->top, this->right, this->bottom, alpha);
+	FRenderer::Get().Draw(x, y, this->texture, this->left, this->top, this->right, this->bottom, alpha);
 }
 

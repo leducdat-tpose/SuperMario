@@ -136,7 +136,6 @@
     <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
-    <ClInclude Include="Source\Game\Legacy\Game.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
     <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
     <ClInclude Include="Source\Game\Legacy\Scene.h" />
@@ -158,6 +157,8 @@
     <ClInclude Include="Source\Game\Render\Animation.h" />
     <ClInclude Include="Source\Game\Render\AnimationFrame.h" />
     <ClInclude Include="Source\Game\Render\Animations.h" />
+    <ClInclude Include="Source\Game\Render\InputSystem.h" />
+    <ClInclude Include="Source\Game\Render\Renderer.h" />
     <ClInclude Include="Source\Game\Render\Sprite.h" />
     <ClInclude Include="Source\Game\Render\Sprites.h" />
     <ClInclude Include="Source\Game\Render\Texture.h" />
@@ -205,7 +206,6 @@
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Game.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
     <ClCompile Include="Source\Game\Level\Brick.cpp" />
@@ -224,6 +224,8 @@
     <ClCompile Include="Source\Game\Player\PowerForms.cpp" />
     <ClCompile Include="Source\Game\Render\Animation.cpp" />
     <ClCompile Include="Source\Game\Render\Animations.cpp" />
+    <ClCompile Include="Source\Game\Render\InputSystem.cpp" />
+    <ClCompile Include="Source\Game\Render\Renderer.cpp" />
     <ClCompile Include="Source\Game\Render\Sprite.cpp" />
     <ClCompile Include="Source\Game\Render\Sprites.cpp" />
     <ClCompile Include="Source\Game\Render\Textures.cpp" />

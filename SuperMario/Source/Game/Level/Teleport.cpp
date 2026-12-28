@@ -2,7 +2,9 @@
 
 #include "BoxComponent.h"
 #include "Coverage.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "Define.h"
 #include "BoundingBoxDraw.h"
 

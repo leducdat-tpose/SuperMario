@@ -77,7 +77,7 @@ public:
 		this->life += life;
 		if (this->life < 0)
 		{
-			CGame::GetInstance()->SetIsGameOver(1);
+			UGameInstance::Get().SetIsGameOver(1);
 			this->life = 0;
 		}
 	}

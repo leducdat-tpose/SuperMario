@@ -1,6 +1,8 @@
 #include "AutomationProbe.h"
 
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "BoundingBoxDraw.h"
 #include "Log.h"
 #include "Textures.h"
@@ -52,14 +54,14 @@ void AAutomationProbe::Render() const
 	if (Box == nullptr) return;
 
 	float CamX, CamY;
-	CGame::GetInstance()->GetCamPos(CamX, CamY);
+	FRenderer::Get().GetCamPos(CamX, CamY);
 
 	// Same drawing as DrawBoundingBox: centre position, screen space.
 	RECT Body = { 0, 0, 16, 16 };
 	FVector2D Location = GetActorLocation();
-	CGame::GetInstance()->Draw(Location.X - CamX, Location.Y - CamY, Box, &Body, 0.8f);
+	FRenderer::Get().Draw(Location.X - CamX, Location.Y - CamY, Box, &Body, 0.8f);
 
 	RECT Small = { 0, 0, 6, 6 };
 	FVector2D MarkerLocation = Marker->GetWorldLocation();
-	CGame::GetInstance()->Draw(MarkerLocation.X - CamX, MarkerLocation.Y - CamY, Box, &Small, 0.8f);
+	FRenderer::Get().Draw(MarkerLocation.X - CamX, MarkerLocation.Y - CamY, Box, &Small, 0.8f);
 }

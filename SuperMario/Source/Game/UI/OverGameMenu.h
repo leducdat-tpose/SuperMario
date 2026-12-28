@@ -10,7 +10,7 @@ class AIntroSceneEntity;
 
 /*
 	AOverGameMenu - the game over menu on the world map: continue or end (moved from the legacy
-	COverGameMenu). Shown while CGame's game over flag is set; the keys choose (ChooseOption) and
+	COverGameMenu). Shown while the game over flag (UGameInstance) is set; the keys choose (ChooseOption) and
 	confirm (RunOption). Its selection arrow is an AIntroSceneEntity spawned with it (the legacy id
 	order) that takes its place in the order at the menu's first tick, where the legacy menu added
 	it to the scene list.

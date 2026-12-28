@@ -3,7 +3,9 @@
 #include <algorithm>
 
 #include "DebugOverlay.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "PlayerCharacter.h"
 #include "OverGameMenu.h"
 #include "GameInstance.h"
@@ -51,7 +53,7 @@ APlayerCharacter* APlatformerPlayerController::GetPlayerCharacter() const { retu
 
 void APlatformerPlayerController::InputKey(int Key, EInputEvent Event)
 {
-	if (Event == EInputEvent::Released && CGame::GetInstance()->GetIsPauseGame() == 1)
+	if (Event == EInputEvent::Released && UGameInstance::Get().GetIsPauseGame() == 1)
 	{
 		if (std::find(KeyUpsWhilePaused.begin(), KeyUpsWhilePaused.end(), Key) == KeyUpsWhilePaused.end())
 			KeyUpsWhilePaused.push_back(Key);
@@ -62,7 +64,6 @@ void APlatformerPlayerController::InputKey(int Key, EInputEvent Event)
 
 void APlatformerPlayerController::OnPressed(const std::string& Action)
 {
-	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
@@ -71,7 +72,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 		if (Action == "Start") Scene->GetGameMode()->OpenNextLevel();
 		return;
 	}
-	if (Game->GetIsGameOver() == 1)
+	if (UGameInstance::Get().GetIsGameOver() == 1)
 	{
 		AOverGameMenu* Menu = Scene->GetGameOverMenu();
 		if (Action == "Up") Menu->ChooseOption(OPTION_CONTINUE);
@@ -95,7 +96,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 		return;
 	}
 	// While paused only the pause key works.
-	if (Game->GetIsPauseGame() == 1 && Action != "Start") return;
+	if (UGameInstance::Get().GetIsPauseGame() == 1 && Action != "Start") return;
 	if (Action == "Down") Mario->SetState(MARIO_STATE_SIT);
 	else if (Action == "Jump")
 	{
@@ -111,15 +112,15 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	else if (Action == "Start")
 	{
 		// Pausing stops the world in CPlayScene::Update and the game clock in UGameEngine.
-		Game->PauseGame();
-		if (Game->GetIsPauseGame() != 1)
+		UGameInstance::Get().PauseGame();
+		if (UGameInstance::Get().GetIsPauseGame() != 1)
 		{
 			// Resumed: deliver the releases that happened during the pause.
 			std::vector<int> Pending;
 			Pending.swap(KeyUpsWhilePaused);
 			for (int Key : Pending)
 			{
-				if (!Game->IsKeyDown(Key)) InputKey(Key, EInputEvent::Released);
+				if (!FInputSystem::Get().IsKeyDown(Key)) InputKey(Key, EInputEvent::Released);
 			}
 		}
 	}
@@ -135,7 +136,7 @@ void APlatformerPlayerController::OnDebugAction(const std::string& Action, APlay
 	else if (Action == "Debug.Tail") Mario->SetLevel(MARIO_LEVEL_RACCOON);
 	else if (Action == "Debug.Die") Mario->SetState(MARIO_STATE_DIE);
 	else if (Action == "Debug.SecretRoom") Mario->SetPlayerPosition(2264.0f, 64.0f);	// secret room of scene 1
-	else if (Action == "Debug.BoundingBoxes") CGame::GetInstance()->OnOffDisplayBoundingBox();
+	else if (Action == "Debug.BoundingBoxes") FRenderer::Get().OnOffDisplayBoundingBox();
 	else if (Action == "Debug.Overlay") FDebugOverlay::Get()->Toggle();
 	else if (Action == "Debug.WorldMap") UGameInstance::Get().OpenLevel("WorldMap");	// skip to world map
 	else if (Action == "Debug.Position") DebugOut(L"Mario's position X: %f\n", Mario->GetPlayerX());
@@ -170,7 +171,7 @@ void APlatformerPlayerController::ProcessHeldInput(const std::function<bool(int)
 	if (Scene == nullptr || Scene->GetGameMode()->UsesWorldMapControls()) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	// No movement input while paused (key releases are still handled).
-	if (CGame::GetInstance()->GetIsPauseGame() == 1) return;
+	if (UGameInstance::Get().GetIsPauseGame() == 1) return;
 	auto Held = [&](const char* Action) { return InputMap.IsActionDown(Action, IsKeyDown); };
 	bool bCanAttack = Mario->IsAttackDone() == false && Mario->HasTail();
 	if (Held("Right"))

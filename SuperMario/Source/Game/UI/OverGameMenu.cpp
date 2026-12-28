@@ -3,7 +3,9 @@
 #include "AssetIDs.h"
 #include "DataManager.h"
 #include "DebugIds.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "IntroScene.h"
 #include "PlatformerGameMode.h"
 #include "PlayScene.h"
@@ -38,7 +40,7 @@ void AOverGameMenu::Tick(float DeltaMs)
 		if (Arrow != nullptr) Arrow->SetOrderKey(FDebugIds::OrderKeyAfterLastId());
 		bSelectOptionAdded = true;
 	}
-	if (!bEnabled && CGame::GetInstance()->GetIsGameOver() == 1)
+	if (!bEnabled && UGameInstance::Get().GetIsGameOver() == 1)
 	{
 		if (Arrow != nullptr) Arrow->SetEnabled(true);
 		bEnabled = true;
@@ -47,7 +49,7 @@ void AOverGameMenu::Tick(float DeltaMs)
 
 void AOverGameMenu::Render() const
 {
-	if (CGame::GetInstance()->GetIsGameOver() != 1) return;
+	if (UGameInstance::Get().GetIsGameOver() != 1) return;
 	FVector2D Location = GetActorLocation();
 	CSprites::GetInstance()->Get(ID_SPRITE_GAMEOVER_MENU)->Draw(Location.X, Location.Y);
 }
@@ -68,7 +70,7 @@ void AOverGameMenu::RunOption()
 	if (AIntroSceneEntity* Arrow = GetSelectOption()) Arrow->SetEnabled(false);
 	bEnabled = false;
 	CDataManager::getInstance()->ResetData();
-	CGame::GetInstance()->SetIsGameOver(-1);
+	UGameInstance::Get().SetIsGameOver(-1);
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	if (Scene != nullptr) Scene->ResetCurrentIdPath();
 	if (Option == OPTION_END && Scene != nullptr) Scene->GetGameMode()->OpenNextLevel();

@@ -7,7 +7,9 @@
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "DataManager.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "GameClock.h"
 #include "BoundingBoxDraw.h"
 
@@ -54,7 +56,7 @@ void ARandomGadget::CollectGadget()
 	Collected = Distribution(Generator) * 10;
 	Accel.Y = RANDOMGADGET_GRAVITY;
 	DeleteStartMs = FGameClock::NowMs();
-	CDataManager::getInstance()->SetIsFinishStage(CGame::GetInstance()->GetCurrentScene()->GetId(), true);
+	CDataManager::getInstance()->SetIsFinishStage(UGameInstance::Get().GetCurrentScene()->GetId(), true);
 	CDataManager::getInstance()->UpdateGadget(Collected);
 }
 

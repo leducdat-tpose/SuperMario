@@ -4,7 +4,7 @@
 #include <d3dx10.h>
 
 //
-// Warpper class to simplify texture manipulation. See also CGame::LoadTexture
+// Warpper class to simplify texture manipulation. See also FRenderer::LoadTexture
 //
 class CTexture
 {

@@ -3,7 +3,9 @@
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "Define.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "PlatformerGameMode.h"
 #include "PlayScene.h"
 #include "BoundingBoxDraw.h"
@@ -32,9 +34,9 @@ void APortal::Render() const
 	int Right = (int)B.Max.X - (int)B.Min.X;
 	int Bottom = (int)B.Max.Y - (int)B.Min.Y;
 	float CamX, CamY;
-	CGame::GetInstance()->GetCamPos(CamX, CamY);
+	FRenderer::Get().GetCamPos(CamX, CamY);
 	FVector2D L = GetActorLocation();
-	CGame::GetInstance()->Draw(L.X - CamX, L.Y - CamY, Texture, nullptr, BBOX_ALPHA, Right - 1, Bottom - 1);
+	FRenderer::Get().Draw(L.X - CamX, L.Y - CamY, Texture, nullptr, BBOX_ALPHA, Right - 1, Bottom - 1);
 }
 
 // Moved from CMario::OnCollisionWithPortal, by way of CPortal.

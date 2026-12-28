@@ -5,7 +5,9 @@
 #include "AssetIDs.h"
 #include "DataManager.h"
 #include "Define.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "PlayerCharacter.h"
 #include "PlatformerGameMode.h"
 #include "PlayScene.h"
@@ -42,11 +44,10 @@ void AHud::UpdateIndex()
 
 void AHud::UpdateHud(float DeltaMs)
 {
-	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	UpdateIndex();
-	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetGameMode()->CountsLevelTime() && Game->GetIsPauseGame() == -1)
+	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetGameMode()->CountsLevelTime() && UGameInstance::Get().GetIsPauseGame() == -1)
 		Time += (int)DeltaMs;
 	int RemainTime = DEFAULT_TIME_PLAY - Time / CLOCKS_PER_SEC;
 	CDataManager::getInstance()->UpdatePlayTime(Time / CLOCKS_PER_SEC);
@@ -70,19 +71,18 @@ void AHud::UpdateHud(float DeltaMs)
 
 void AHud::Render() const
 {
-	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	FVector2D Location = GetActorLocation();
 	float PosHudX = Location.X, PosHudY = Location.Y;
 	Sprite->Draw(PosHudX, PosHudY, 10);
-	if (Game->GetIsPauseGame() == 1) PauseGameSprite->Draw((VIEW_WIDTH - 20) / 2, PosHudY - 120, 10);
+	if (UGameInstance::Get().GetIsPauseGame() == 1) PauseGameSprite->Draw((VIEW_WIDTH - 20) / 2, PosHudY - 120, 10);
 	int SpeedIndex = Mario != nullptr ? (int)((Mario->GetSpeedX() - MARIO_WALKING_SPEED) / MarioSpeedSub) - 1 : 0;
 	if (SpeedIndex < 0) SpeedIndex = 0;
 	MarioSpeed[SpeedIndex]->Draw(PosHudX - 31, PosHudY - 4, 10);
 	for (int i = 0; i < 3; i++) GadgetsSprite[i]->Draw(PosHudX + 52 + i * 26, PosHudY, 10);
 	RECT Rect;
 	SetRect(&Rect, 0, 175, SCREEN_WIDTH, SCREEN_HEIGHT);
-	if (Game->GetFont() != NULL)
-		Game->GetFont()->DrawTextA(Game->GetSpriteHandler(), Information.c_str(), -1, &Rect, DT_LEFT, D3DXCOLOR(255 / 255, 255 / 255, 255 / 255, 100));
+	if (FRenderer::Get().GetFont() != NULL)
+		FRenderer::Get().GetFont()->DrawTextA(FRenderer::Get().GetSpriteHandler(), Information.c_str(), -1, &Rect, DT_LEFT, D3DXCOLOR(255 / 255, 255 / 255, 255 / 255, 100));
 }

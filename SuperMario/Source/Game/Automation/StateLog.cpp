@@ -1,6 +1,8 @@
 #include "StateLog.h"
 
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "PlayScene.h"
 #include "PlayerCharacter.h"
 #include "DataManager.h"
@@ -58,10 +60,9 @@ void FStateLog::WriteFrame()
 	if (File == nullptr) return;
 	Frame++;
 
-	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	float CamX = 0, CamY = 0;
-	Game->GetCamPos(CamX, CamY);
+	FRenderer::Get().GetCamPos(CamX, CamY);
 
 	int World = 0, Coin = 0, Life = 0, Point = 0;
 	vector<int> Gadgets;

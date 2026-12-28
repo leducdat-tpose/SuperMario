@@ -243,9 +243,6 @@
     <ClInclude Include="Source\Game\Legacy\Define.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Game.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -307,6 +304,12 @@
       <Filter>Source\Game\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Render\Animations.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\InputSystem.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Renderer.h">
       <Filter>Source\Game\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Render\Sprite.h">
@@ -446,9 +449,6 @@
     <ClCompile Include="Source\Game\Legacy\debug.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Game.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -501,6 +501,12 @@
       <Filter>Source\Game\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Render\Animations.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\InputSystem.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\Renderer.cpp">
       <Filter>Source\Game\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Render\Sprite.cpp">

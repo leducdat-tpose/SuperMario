@@ -1,7 +1,9 @@
 #include <Windows.h>
 
 #include "debug.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "textures.h"
 
 CTextures* CTextures::__instance = NULL;
@@ -19,7 +21,7 @@ CTextures* CTextures::GetInstance()
 
 void CTextures::Add(int id, LPCWSTR filePath)
 {
-	textures[id] = CGame::GetInstance()->LoadTexture(filePath);
+	textures[id] = FRenderer::Get().LoadTexture(filePath);
 }
 
 LPTEXTURE CTextures::Get(unsigned int i)

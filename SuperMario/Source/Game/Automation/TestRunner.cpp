@@ -1,7 +1,9 @@
 #include "TestRunner.h"
 
 #include "BoxComponent.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "BoundingBoxDraw.h"
 #include "Log.h"
 #include "PlatformerMovementComponent.h"
@@ -59,8 +61,8 @@ void ATestRunner::Render() const
 	LPTEXTURE Texture = CTextures::GetInstance()->Get(ID_TEX_BBOX);
 	if (Texture == nullptr) return;
 	float CamX, CamY;
-	CGame::GetInstance()->GetCamPos(CamX, CamY);
+	FRenderer::Get().GetCamPos(CamX, CamY);
 	FVector2D Location = Box->GetWorldLocation();
 	RECT Rect = { 0, 0, (LONG)Box->BoxSize.X, (LONG)Box->BoxSize.Y };
-	CGame::GetInstance()->Draw(Location.X - CamX, Location.Y - CamY, Texture, &Rect, 0.85f);
+	FRenderer::Get().Draw(Location.X - CamX, Location.Y - CamY, Texture, &Rect, 0.85f);
 }

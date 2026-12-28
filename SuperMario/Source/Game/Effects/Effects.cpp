@@ -7,7 +7,9 @@
 #include "DataManager.h"
 #include "AssetIDs.h"
 #include "Define.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "ItemFactory.h"
 #include "Textures.h"
 #include "World.h"
@@ -61,7 +63,7 @@ void AEffects::Render() const
 		Rect.top = 0;
 		Rect.right = SCREEN_WIDTH;
 		Rect.bottom = SCREEN_HEIGHT;
-		CGame::GetInstance()->Draw(Location.X, Location.Y, SwitchScene, &Rect, AlphaSwitchScene);
+		FRenderer::Get().Draw(Location.X, Location.Y, SwitchScene, &Rect, AlphaSwitchScene);
 		return;
 	}
 	const char* AniId = "100Point";

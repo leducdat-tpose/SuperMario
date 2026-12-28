@@ -42,7 +42,7 @@ public:
 
 	// A key went down or up: dispatches the actions mapped to it.
 	virtual void InputKey(int Key, EInputEvent Event);
-	// Once per simulation step, before the scene updates (CGame::ProcessKeyboard, see UGameEngine::RunStep).
+	// Once per simulation step, before the scene updates (FInputSystem::ProcessKeyboard, see UGameEngine::RunStep).
 	virtual void ProcessHeldInput(const std::function<bool(int)>& IsKeyDown) {}
 
 	FInputMap& GetInputMap() { return InputMap; }

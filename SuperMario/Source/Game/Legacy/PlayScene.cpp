@@ -44,7 +44,7 @@
 
 using namespace std;
 
-// Hands CGame's key events to the scene's player controller (CGame still talks to a key handler).
+// Hands FInputSystem's key events to the scene's player controller.
 class CPlayerInputRouter : public CSceneKeyHandler
 {
 public:
@@ -52,7 +52,7 @@ public:
 	void KeyState(BYTE* states) override
 	{
 		if (APlayerController* Controller = Scene->GetPlayerController())
-			Controller->ProcessHeldInput([](int Key) { return CGame::GetInstance()->IsKeyDown(Key) != 0; });
+			Controller->ProcessHeldInput([](int Key) { return FInputSystem::Get().IsKeyDown(Key) != 0; });
 	}
 	void OnKeyDown(int KeyCode) override
 	{
@@ -609,7 +609,7 @@ void CPlayScene::Update(DWORD dt)
 {
 	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
 	// only the HUD and the camera are updated.
-	bool bWorldPaused = game->GetIsPauseGame() == 1;
+	bool bWorldPaused = UGameInstance::Get().GetIsPauseGame() == 1;
 	if (!bWorldPaused && world) world->StepInOrder((float)dt);
 
 	// The HUD is updated exactly once per step, after the world (also while paused).
@@ -630,9 +630,8 @@ void CPlayScene::UpdateCameraPosition()
 	FVector2D marioLocation = mario->GetActorLocation();
 	cx = marioLocation.X;
 	cy = marioLocation.Y;
-	CGame* game = CGame::GetInstance();
-	cx -= game->GetBackBufferWidth() / 2;
-	cy -= game->GetBackBufferHeight() / 2;
+	cx -= FRenderer::Get().GetBackBufferWidth() / 2;
+	cy -= FRenderer::Get().GetBackBufferHeight() / 2;
 	if (cx < 0) cx = 0;
 	if (cy < 0) cy = 0;
 	const FLevelSettings& L = levelSettings;
@@ -657,12 +656,12 @@ void CPlayScene::UpdateCameraPosition()
 			cx = L.SecretRoomCamera.X;
 		}
 	}
-	CGame::GetInstance()->SetCamPos(cx, cy);
+	FRenderer::Get().SetCamPos(cx, cy);
 }
 
 void CPlayScene::RenderMap()
 {
-	D3DXVECTOR3 camPosition = game->GetCameraPositon();
+	D3DXVECTOR3 camPosition = FRenderer::Get().GetCameraPositon();
 	int startColDraw = (int)camPosition.x/TILE_WIDTH;
 	// Tiles are drawn centred on j*16, so covering the view needs VIEW_WIDTH/16 + 2 more columns.
 	int endColDraw = startColDraw + VIEW_WIDTH / TILE_WIDTH + 2;
@@ -709,7 +708,7 @@ void CPlayScene::SetPlayerPositionOnPath()
 	player->SetPlayerPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
 }
 
-CPlayScene* CPlayScene::GetCurrent() { return Cast<CPlayScene>(CGame::GetInstance()->GetCurrentScene()); }
+CPlayScene* CPlayScene::GetCurrent() { return Cast<CPlayScene>(UGameInstance::Get().GetCurrentScene()); }
 
 IPlayer* CPlayScene::GetCurrentPlayer()
 {
@@ -726,12 +725,12 @@ void CPlayScene::AddStaticObjects()
 }
 
 /*
-	Unload scene. Sprites and animations are freed by CGame::SwitchScene; textures are global.
+	Unload scene. Sprites and animations are freed by UGameInstance::SwitchScene; textures are global.
 */
 void CPlayScene::Unload()
 {
 	// The update loop holds actor pointers and the world for the whole pass; scene switches are
-	// deferred to between steps (CGame::InitiateSwitchScene), never run from inside an update.
+	// deferred to between steps (UGameInstance::InitiateSwitchScene), never run from inside an update.
 	if (world && world->IsInOrderedStep()) LOG(LogScene, Error, "Unload called during the update loop");
 	if (world)
 	{

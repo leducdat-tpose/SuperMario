@@ -7,7 +7,9 @@
 #pragma comment(lib, "winmm.lib")
 
 #include "debug.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "AutomationDriver.h"
 #include "GameClock.h"
 #include "DebugOverlay.h"
@@ -109,12 +111,11 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 	HWND hWnd = CreateGameWindow(hInstance, nCmdShow, SCREEN_WIDTH, SCREEN_HEIGHT);
 
 	SetDebugWindow(hWnd);
-	CGame* game = CGame::GetInstance();
-	game->Init(hWnd, hInstance);
+	FRenderer::Get().Init(hWnd, hInstance);
 
-	game->InitKeyboard();
+	FInputSystem::Get().InitKeyboard();
 
-	game->Load(L"mario-sample.txt");
+	UGameInstance::Get().Load(L"mario-sample.txt");
 
 	// Size the window so its client area is exactly the view at VIEW_SCALE (sharp integer scaling).
 	RECT windowRect = { 0, 0, VIEW_WIDTH * viewScale, VIEW_HEIGHT * viewScale };
@@ -131,21 +132,20 @@ void UGameEngine::Shutdown()
 
 void UGameEngine::Render()
 {
-	CGame* g = CGame::GetInstance();
 
-	ID3D10Device* pD3DDevice = g->GetDirect3DDevice();
-	IDXGISwapChain* pSwapChain = g->GetSwapChain();
-	ID3D10RenderTargetView* pRenderTargetView = g->GetRenderTargetView();
-	ID3DX10Sprite* spriteHandler = g->GetSpriteHandler();
+	ID3D10Device* pD3DDevice = FRenderer::Get().GetDirect3DDevice();
+	IDXGISwapChain* pSwapChain = FRenderer::Get().GetSwapChain();
+	ID3D10RenderTargetView* pRenderTargetView = FRenderer::Get().GetRenderTargetView();
+	ID3DX10Sprite* spriteHandler = FRenderer::Get().GetSpriteHandler();
 
 	pD3DDevice->ClearRenderTargetView(pRenderTargetView, BACKGROUND_COLOR);
 
 	spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
 
 	FLOAT NewBlendFactor[4] = { 0,0,0,0 };
-	pD3DDevice->OMSetBlendState(g->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
+	pD3DDevice->OMSetBlendState(FRenderer::Get().GetAlphaBlending(), NewBlendFactor, 0xffffffff);
 
-	CGame::GetInstance()->GetCurrentScene()->Render();
+	UGameInstance::Get().GetCurrentScene()->Render();
 	FDebugOverlay::Get()->Render();
 	
 	spriteHandler->End();
@@ -160,14 +160,14 @@ void UGameEngine::RunStep(DWORD dt, bool bProcessInput, DWORD frameMs)
 {
 	// Paused is read before input: the step in which the pause key is pressed still advances the
 	// clock once (the world is already skipped in that step). Harmless, and keeps scripts identical.
-	if (CGame::GetInstance()->GetIsPauseGame() != 1) FGameClock::Advance(dt);
+	if (UGameInstance::Get().GetIsPauseGame() != 1) FGameClock::Advance(dt);
 	FInputRecorder::Get()->BeginFrame(dt);
 	FAutomationDriver::Get()->BeginFrame();
 	FDebugOverlay::Get()->OnFrame(dt, frameMs);
 	// Held keys every step, key events on the first step of the frame only.
-	CGame::GetInstance()->ProcessKeyboard(bProcessInput);
+	FInputSystem::Get().ProcessKeyboard(bProcessInput);
 	FInputRecorder::Get()->EndFrame();
-	CGame::GetInstance()->GetCurrentScene()->Update(dt);
+	UGameInstance::Get().GetCurrentScene()->Update(dt);
 	FStateLog::Get()->WriteFrame();
 }
 
@@ -190,7 +190,6 @@ int UGameEngine::Run()
 	double accumulator = 0;
 	FAutomationDriver* automation = FAutomationDriver::Get();
 	bool bScripted = automation->IsActive();
-	CGame* game = CGame::GetInstance();
 
 	while (!done)
 	{
@@ -210,7 +209,7 @@ int UGameEngine::Run()
 			DWORD scriptedDt = FAutomationDriver::Get()->GetNextFrameDt();
 			RunStep(scriptedDt, true, scriptedDt);
 			Render();
-			game->SwitchScene();
+			UGameInstance::Get().SwitchScene();
 			continue;
 		}
 
@@ -234,10 +233,10 @@ int UGameEngine::Run()
 			bFirstStep = false;
 			accumulator -= FixedStepMs;
 			// A scene switch takes effect after the frame; do not keep simulating the old scene.
-			if (game->IsSceneSwitchPending()) { accumulator = 0; break; }
+			if (UGameInstance::Get().IsSceneSwitchPending()) { accumulator = 0; break; }
 		}
 		Render();
-		game->SwitchScene();
+		UGameInstance::Get().SwitchScene();
 	}
 
 	timeEndPeriod(1);

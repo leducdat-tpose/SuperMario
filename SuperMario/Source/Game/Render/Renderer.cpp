@@ -1,29 +1,22 @@
-#include <fstream>
+#include "Renderer.h"
 
-#include "Game.h"
-#include "debug.h"
-#include "Utils.h"
 #include "Define.h"
+#define DIRECTINPUT_VERSION 0x0800
+#include <dinput.h>	// DI_OK
+#include "debug.h"
 
-#include "Texture.h"
-#include "Animations.h"
-#include "PlayScene.h"
-#include "Effects.h"
-#include "AssetManager.h"
-#include "GameInstance.h"
-#include "DataManager.h"
-#include "AutomationDriver.h"
-#include "InputRecorder.h"
+FRenderer& FRenderer::Get()
+{
+	static FRenderer* Instance = new FRenderer();	// never freed, like the legacy CGame
+	return *Instance;
+}
 
-CGame* CGame::__instance = NULL;
-
-LPDATAMANAGER dataManager = CDataManager::getInstance();
 /*
 	Initialize DirectX, create a Direct3D device for rendering within the window, initial Sprite library for
 	rendering 2D images
 	- hWnd: Application window handle
 */
-void CGame::Init(HWND hWnd, HINSTANCE hInstance)
+void FRenderer::Init(HWND hWnd, HINSTANCE hInstance)
 {
 	this->hWnd = hWnd;
 	this->hInstance = hInstance;
@@ -172,7 +165,7 @@ void CGame::Init(HWND hWnd, HINSTANCE hInstance)
 	return;
 }
 
-void CGame::SetPointSamplerState()
+void FRenderer::SetPointSamplerState()
 {
 	pD3DDevice->VSSetSamplers(0, 1, &pPointSamplerState);
 	pD3DDevice->GSSetSamplers(0, 1, &pPointSamplerState);
@@ -184,7 +177,7 @@ void CGame::SetPointSamplerState()
 	NOTE: This function is very inefficient because it has to convert
 	from texture to sprite every time we need to draw it
 */
-void CGame::Draw(float x, float y, LPTEXTURE tex, RECT* rect, float alpha, int sprite_width, int sprite_height)
+void FRenderer::Draw(float x, float y, LPTEXTURE tex, RECT* rect, float alpha, int sprite_width, int sprite_height)
 {
 	if (tex == NULL) return;
 
@@ -249,10 +242,8 @@ void CGame::Draw(float x, float y, LPTEXTURE tex, RECT* rect, float alpha, int s
 	spriteObject->DrawSpritesImmediate(&sprite, 1, 0, 0);
 }
 
-/*
-	Utility function to wrap D3DXCreateTextureFromFileEx
-*/
-LPTEXTURE CGame::LoadTexture(LPCWSTR texturePath)
+// Loads a texture file into a CTexture (the shader resource view of the sprite batch).
+LPTEXTURE FRenderer::LoadTexture(LPCWSTR texturePath)
 {
 	ID3D10Resource* pD3D10Resource = NULL;
 	ID3D10Texture2D* tex = NULL;
@@ -335,300 +326,11 @@ LPTEXTURE CGame::LoadTexture(LPCWSTR texturePath)
 	return new CTexture(tex, gSpriteTextureRV);
 }
 
-int CGame::IsKeyDown(int KeyCode)
+FRenderer::~FRenderer()
 {
-	return (keyStates[KeyCode] & 0x80) > 0;
-}
-
-void CGame::InitKeyboard()
-{
-	HRESULT hr = DirectInput8Create(this->hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8, (VOID**)&di, NULL);
-	if (hr != DI_OK)
-	{
-		DebugOut(L"[ERROR] DirectInput8Create failed!\n");
-		return;
-	}
-
-	hr = di->CreateDevice(GUID_SysKeyboard, &didv, NULL);
-	if (hr != DI_OK)
-	{
-		DebugOut(L"[ERROR] CreateDevice failed!\n");
-		return;
-	}
-
-	// Set the data format to "keyboard format" - a predefined data format 
-	//
-	// A data format specifies which controls on a device we
-	// are interested in, and how they should be reported.
-	//
-	// This tells DirectInput that we will be passing an array
-	// of 256 bytes to IDirectInputDevice::GetDeviceState.
-
-	hr = didv->SetDataFormat(&c_dfDIKeyboard);
-
-	hr = didv->SetCooperativeLevel(hWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-
-
-	// IMPORTANT STEP TO USE BUFFERED DEVICE DATA!
-	//
-	// DirectInput uses unbuffered I/O (buffer size = 0) by default.
-	// If you want to read buffered data, you need to set a nonzero
-	// buffer size.
-	//
-	// Set the buffer size to DINPUT_BUFFERSIZE (defined above) elements.
-	//
-	// The buffer size is a DWORD property associated with the device.
-	DIPROPDWORD dipdw;
-
-	dipdw.diph.dwSize = sizeof(DIPROPDWORD);
-	dipdw.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-	dipdw.diph.dwObj = 0;
-	dipdw.diph.dwHow = DIPH_DEVICE;
-	dipdw.dwData = KEYBOARD_BUFFER_SIZE;
-
-	hr = didv->SetProperty(DIPROP_BUFFERSIZE, &dipdw.diph);
-
-	hr = didv->Acquire();
-	if (hr != DI_OK)
-	{
-		DebugOut(L"[ERROR] DINPUT8::Acquire failed!\n");
-		return;
-	}
-
-	DebugOut(L"[INFO] Keyboard has been initialized successfully\n");
-}
-
-// KeyState (held keys) runs on every simulation step; OnKeyDown/OnKeyUp events only when
-// bDeliverEvents is true, which the engine passes on the first step of a rendered frame.
-void CGame::ProcessKeyboard(bool bDeliverEvents)
-{
-	HRESULT hr;
-
-	// Scripted input replaces the physical keyboard entirely.
-	FAutomationDriver* automation = FAutomationDriver::Get();
-	if (automation->IsActive())
-	{
-		// Replay of a frame whose keyboard could not be read: process no input, like the original.
-		if (automation->IsNoInputFrame())
-		{
-			FInputRecorder::Get()->MarkNoInput();
-			return;
-		}
-		memcpy(keyStates, automation->GetKeyStates(), sizeof(keyStates));
-
-		FInputRecorder::Get()->SetKeyStates(keyStates);
-		keyHandler->KeyState((BYTE*)&keyStates);
-		if (!bDeliverEvents) return;
-
-		if (automation->HasFrameEvents())
-		{
-			// Replay: the recorded events, in their original order.
-			for (const auto& keyEvent : automation->GetFrameEvents())
-			{
-				FInputRecorder::Get()->AddEvent(keyEvent.first, keyEvent.second);
-				if (keyEvent.second) keyHandler->OnKeyDown(keyEvent.first);
-				else keyHandler->OnKeyUp(keyEvent.first);
-			}
-			return;
-		}
-
-		// Script: events derived from state changes since the last time events were delivered.
-		for (int keyCode = 0; keyCode < KEYBOARD_STATE_SIZE; keyCode++)
-		{
-			bool wasDown = (deliveredKeyStates[keyCode] & 0x80) != 0;
-			bool isDown = (keyStates[keyCode] & 0x80) != 0;
-			if (isDown && !wasDown) { FInputRecorder::Get()->AddEvent(keyCode, true); keyHandler->OnKeyDown(keyCode); }
-			else if (!isDown && wasDown) { FInputRecorder::Get()->AddEvent(keyCode, false); keyHandler->OnKeyUp(keyCode); }
-		}
-		memcpy(deliveredKeyStates, keyStates, sizeof(keyStates));
-		return;
-	}
-
-	// Collect all key states first
-	hr = didv->GetDeviceState(sizeof(keyStates), keyStates);
-	if (FAILED(hr))
-	{
-		// If the keyboard lost focus or was not acquired then try to get control back.
-		if ((hr == DIERR_INPUTLOST) || (hr == DIERR_NOTACQUIRED))
-		{
-			HRESULT h = didv->Acquire();
-			if (h == DI_OK)
-			{
-				DebugOut(L"[INFO] Keyboard re-acquired!\n");
-			}
-			else
-			{
-				FInputRecorder::Get()->MarkNoInput();
-				return;
-			}
-		}
-		else
-		{
-			//DebugOut(L"[ERROR] DINPUT::GetDeviceState failed. Error: %d\n", hr);
-			FInputRecorder::Get()->MarkNoInput();
-			return;
-		}
-	}
-
-	FInputRecorder::Get()->SetKeyStates(keyStates);
-	keyHandler->KeyState((BYTE*)&keyStates);
-	if (!bDeliverEvents) return;	// buffered events stay queued for the next frame's first step
-
-	// Collect all buffered events
-	DWORD dwElements = KEYBOARD_BUFFER_SIZE;
-	hr = didv->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), keyEvents, &dwElements, 0);
-	if (FAILED(hr))
-	{
-		DebugOut(L"[ERROR] DINPUT::GetDeviceData failed. Error: %d\n", hr);
-		return;
-	}
-
-	// Scan through all buffered events, check if the key is pressed or released
-	for (DWORD i = 0; i < dwElements; i++)
-	{
-		int KeyCode = keyEvents[i].dwOfs;
-		int KeyState = keyEvents[i].dwData;
-		FInputRecorder::Get()->AddEvent(KeyCode, (KeyState & 0x80) > 0);
-		if ((KeyState & 0x80) > 0)
-			keyHandler->OnKeyDown(KeyCode);
-		else
-			keyHandler->OnKeyUp(KeyCode);
-	}
-}
-
-#define MAX_GAME_LINE 1024
-
-
-#define GAME_FILE_SECTION_UNKNOWN -1
-#define GAME_FILE_SECTION_SETTINGS 1
-#define GAME_FILE_SECTION_SCENES 2
-#define GAME_FILE_SECTION_TEXTURES 3
-#define GAME_FILE_SECTION_SCENES_TEXTURES 4
-
-
-void CGame::_ParseSection_SETTINGS(string line)
-{
-	vector<string> tokens = split(line);
-
-	if (tokens.size() < 2) return;
-	// start: the first level, by name (resolved once [SCENES] is read).
-	if (tokens[0] == "start") startLevelName = tokens[1];
-}
-
-void CGame::_ParseSection_TEXTURES(string line)
-{
-	vector<string> tokens = split(line);
-
-	if (tokens.size() < 2) return;
-
-	int texID = atoi(tokens[0].c_str());
-	wstring path = ToWSTR(tokens[1]);
-
-	CTextures::GetInstance()->Add(texID, path.c_str());
-}
-
-void CGame::_ParseSection_SCENES(string line)
-{
-	vector<string> tokens = split(line);
-
-	if (tokens.size() < 2) return;
-	int id = atoi(tokens[0].c_str());
-	LPCWSTR path = ToLPCWSTR(tokens[1]);   // file: ASCII format (single-byte char) => Wide Char
-	
-	LPSCENE scene = new CPlayScene(id, path);
-	scenes[id] = scene;
-	if (tokens.size() >= 3) UGameInstance::Get().RegisterLevel(tokens[2], id);
-}
-
-/*
-	Load game campaign file and load/initiate first scene
-*/
-void CGame::Load(LPCWSTR gameFile)
-{
-	DebugOut(L"[INFO] Start loading game file : %s\n", gameFile);
-
-	ifstream f;
-	f.open(gameFile);
-	char str[MAX_GAME_LINE];
-
-	// current resource section flag
-	int section = GAME_FILE_SECTION_UNKNOWN;
-
-	while (f.getline(str, MAX_GAME_LINE))
-	{
-		string line(str);
-
-		if (line[0] == '#') continue;	// skip comment lines	
-
-		if (line == "[SETTINGS]") { section = GAME_FILE_SECTION_SETTINGS; continue; }
-		if (line == "[TEXTURES]") { section = GAME_FILE_SECTION_TEXTURES; continue; }
-		if (line == "[SCENES]") { section = GAME_FILE_SECTION_SCENES; continue; }
-		if(line == "[SCENES_TEXTURES]") { section = GAME_FILE_SECTION_SCENES_TEXTURES; continue; }
-		if (line[0] == '[')
-		{
-			section = GAME_FILE_SECTION_UNKNOWN;
-			DebugOut(L"[ERROR] Unknown section: %s\n", ToLPCWSTR(line));
-			continue;
-		}
-
-		//
-		// data section
-		//
-		switch (section)
-		{
-		case GAME_FILE_SECTION_SETTINGS: _ParseSection_SETTINGS(line); break;
-		case GAME_FILE_SECTION_SCENES: _ParseSection_SCENES(line); break;
-		case GAME_FILE_SECTION_TEXTURES: _ParseSection_TEXTURES(line); break;
-		}
-	}
-	f.close();
-	next_scene = UGameInstance::Get().FindLevelId(startLevelName);
-	if (next_scene < 0) DebugOut(L"[ERROR] start level %hs is not in [SCENES]\n", startLevelName.c_str());
-
-	DebugOut(L"[INFO] Loading game file : %s has been loaded successfully\n", gameFile);
-
-	SwitchScene();
-}
-
-void CGame::SwitchScene()
-{
-	if (next_scene < 0 || next_scene == current_scene) return;
-	DebugOut(L"[INFO] Switching to scene %d\n", next_scene);
-	// A new scene never starts paused (pause is global in CGame).
-	isPauseGame = -1;
-	// Nothing to unload before the first scene.
-	if (LPSCENE old = GetCurrentScene()) old->Unload();
-	FEffectPool::Get().Reset();
-	CSprites::GetInstance()->Clear();
-	CAnimations::GetInstance()->Clear();
-	UAssetManager::Get().Clear();	// its flipbooks were the animations just freed
-
-	current_scene = next_scene;
-	LPSCENE s = scenes[next_scene];
-	this->SetKeyHandler(s->GetKeyEventHandler());
-	s->Load();
-	FEffectPool::Get().Init();
-}
-
-void CGame::InitiateSwitchScene(int scene_id)
-{
-	next_scene = scene_id;
-}
-
-CGame::~CGame()
-{
-	FEffectPool::Get().Reset();
-	dataManager->Release();
 	pBlendStateAlpha->Release();
 	spriteObject->Release();
 	pRenderTargetView->Release();
 	pSwapChain->Release();
 	pD3DDevice->Release();
 }
-
-CGame* CGame::GetInstance()
-{
-	if (__instance == NULL) __instance = new CGame();
-	return __instance;
-}
-

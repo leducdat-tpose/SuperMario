@@ -1,5 +1,7 @@
 #include "Sprites.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "debug.h"
 
 CSprites* CSprites::__instance = NULL;

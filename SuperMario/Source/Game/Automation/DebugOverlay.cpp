@@ -2,7 +2,9 @@
 
 #include <cstdio>
 
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "PlayScene.h"
 #include "World.h"
 
@@ -24,8 +26,7 @@ void FDebugOverlay::Render()
 {
 	if (!bVisible) return;
 
-	CGame* Game = CGame::GetInstance();
-	ID3DX10Font* Font = Game->GetFont();
+	ID3DX10Font* Font = FRenderer::Get().GetFont();
 	if (Font == nullptr) return;
 
 	int ObjectCount = -1;
@@ -44,6 +45,6 @@ void FDebugOverlay::Render()
 	// Shadow first, then the text, so it stays readable on any background.
 	RECT Shadow = { 3, 3, VIEW_WIDTH, 20 };
 	RECT Front = { 2, 2, VIEW_WIDTH, 20 };
-	Font->DrawTextA(Game->GetSpriteHandler(), Text, -1, &Shadow, DT_LEFT | DT_NOCLIP, D3DXCOLOR(0.0f, 0.0f, 0.0f, 1.0f));
-	Font->DrawTextA(Game->GetSpriteHandler(), Text, -1, &Front, DT_LEFT | DT_NOCLIP, D3DXCOLOR(1.0f, 1.0f, 0.2f, 1.0f));
+	Font->DrawTextA(FRenderer::Get().GetSpriteHandler(), Text, -1, &Shadow, DT_LEFT | DT_NOCLIP, D3DXCOLOR(0.0f, 0.0f, 0.0f, 1.0f));
+	Font->DrawTextA(FRenderer::Get().GetSpriteHandler(), Text, -1, &Front, DT_LEFT | DT_NOCLIP, D3DXCOLOR(1.0f, 1.0f, 0.2f, 1.0f));
 }

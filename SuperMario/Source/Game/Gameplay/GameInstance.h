@@ -1,12 +1,17 @@
 #pragma once
 
+#include <Windows.h>
 #include <map>
 #include <string>
+#include <unordered_map>
+
+#include "Scene.h"
 
 /*
-	UGameInstance - what lives across levels (Unreal style). For now: the levels by name, from the
-	game file's [SCENES] (id, file, name), and OpenLevel(name). The numeric id stays the level's
-	identity in logs and in the finished-level record.
+	UGameInstance - what lives across levels (Unreal style): the game file (Load: settings, the
+	levels of [SCENES] by id and name, the textures), switching levels (OpenLevel by name; the switch
+	itself happens between steps, SwitchScene), and the pause and game over flags. Moved out of the
+	legacy CGame. The numeric id stays the level's identity in logs and in the finished-level record.
 */
 class UGameInstance
 {
@@ -21,6 +26,28 @@ public:
 	// and returns false for an unknown name.
 	bool OpenLevel(const std::string& Name);
 
+	void Load(LPCWSTR gameFile);
+	LPSCENE GetCurrentScene() { auto it = scenes.find(current_scene); return it != scenes.end() ? it->second : nullptr; }
+	void SwitchScene();
+	void InitiateSwitchScene(int scene_id);
+	bool IsSceneSwitchPending() const { return next_scene >= 0 && next_scene != current_scene; }
+
+	void PauseGame() { isPauseGame *= -1; }
+	int GetIsPauseGame() const { return isPauseGame; }
+	void SetIsGameOver(int InIsGameOver) { isGameOver = InIsGameOver; }
+	int GetIsGameOver() const { return isGameOver; }
+
+
 private:
+	void _ParseSection_SETTINGS(std::string line);
+	void _ParseSection_SCENES(std::string line);
+	void _ParseSection_TEXTURES(std::string line);
+
 	std::map<std::string, int> Levels;
+	std::unordered_map<int, LPSCENE> scenes;
+	int current_scene = -1;	// none until the first switch
+	int next_scene = -1;
+	std::string startLevelName;	// [SETTINGS] start
+	int isPauseGame = -1;
+	int isGameOver = -1;
 };

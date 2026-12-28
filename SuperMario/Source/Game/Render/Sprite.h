@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Texture.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 
 class CSprite
 {

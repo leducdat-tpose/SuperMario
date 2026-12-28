@@ -4,7 +4,9 @@
 
 #include <vector>
 
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "Textures.h"
 #include "Scene.h"
 #include "Animations.h"
@@ -24,7 +26,6 @@ class ICollider;
 
 class CPlayScene : public CScene
 {
-	CGame* game = CGame::GetInstance();
 	CTextures* textures = CTextures::GetInstance();
 	CAnimations* animations = CAnimations::GetInstance();
 	vector<vector<LPSPRITE>> map;

@@ -7,7 +7,9 @@
 #include <sstream>
 #include <shellapi.h>
 
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "PlayScene.h"
 #include "PlayerCharacter.h"
 #include "DataManager.h"
@@ -435,7 +437,6 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 void FAutomationDriver::ExecuteAction(const FCommand& Command)
 {
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
-	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 
@@ -444,7 +445,7 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 		bool bOn = Arg(0) != "off";
 		if (Command.Name == "bbox")
 		{
-			if ((Game->GetIsDisplayBoundingBox() == 1) != bOn) Game->OnOffDisplayBoundingBox();
+			if ((FRenderer::Get().GetIsDisplayBoundingBox() == 1) != bOn) FRenderer::Get().OnOffDisplayBoundingBox();
 		}
 		else if (FDebugOverlay::Get()->IsVisible() != bOn) FDebugOverlay::Get()->Toggle();
 		return;
@@ -525,9 +526,8 @@ void FAutomationDriver::AfterRender()
 
 void FAutomationDriver::SaveBackBuffer(const std::string& Path)
 {
-	CGame* Game = CGame::GetInstance();
 	ID3D10Texture2D* BackBuffer = nullptr;
-	HRESULT Hr = Game->GetSwapChain()->GetBuffer(0, __uuidof(ID3D10Texture2D), (LPVOID*)&BackBuffer);
+	HRESULT Hr = FRenderer::Get().GetSwapChain()->GetBuffer(0, __uuidof(ID3D10Texture2D), (LPVOID*)&BackBuffer);
 	if (FAILED(Hr) || BackBuffer == nullptr)
 	{
 		Log("[ERROR] frame %d: cannot get back buffer", Frame);
@@ -549,7 +549,7 @@ void FAutomationDriver::SaveBackBuffer(const std::string& Path)
 	Desc.CPUAccessFlags = D3D10_CPU_ACCESS_READ | D3D10_CPU_ACCESS_WRITE;
 	Desc.MiscFlags = 0;
 
-	ID3D10Device* Device = Game->GetDirect3DDevice();
+	ID3D10Device* Device = FRenderer::Get().GetDirect3DDevice();
 	ID3D10Texture2D* Staging = nullptr;
 	Hr = Device->CreateTexture2D(&Desc, nullptr, &Staging);
 	if (FAILED(Hr))
@@ -583,7 +583,6 @@ void FAutomationDriver::SaveBackBuffer(const std::string& Path)
 
 void FAutomationDriver::LogState(const std::string& Label)
 {
-	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	if (Scene == nullptr)
 	{
@@ -593,7 +592,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 
 	APlayerCharacter* Mario = Scene->GetPlayerCharacter();
 	float CamX = 0, CamY = 0;
-	Game->GetCamPos(CamX, CamY);
+	FRenderer::Get().GetCamPos(CamX, CamY);
 	if (Mario == nullptr)
 	{
 		Log("[STATE] frame %d %s scene=%d player=none cam=(%.1f,%.1f)", Frame, Label.c_str(), Scene->GetId(), CamX, CamY);
@@ -605,7 +604,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 	float X = Location.X, Y = Location.Y, Vx = Speed.X, Vy = Speed.Y;
 	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d paused=%d enable=%d cam=(%.1f,%.1f)",
 		Frame, Label.c_str(), Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(),
-		(int)Mario->IsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(Game->GetIsPauseGame() == 1), (int)Mario->IsDebugEnabled(), CamX, CamY);
+		(int)Mario->IsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(UGameInstance::Get().GetIsPauseGame() == 1), (int)Mario->IsDebugEnabled(), CamX, CamY);
 }
 
 void FAutomationDriver::LogObjects(float Radius)

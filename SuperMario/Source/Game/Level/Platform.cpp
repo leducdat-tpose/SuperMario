@@ -1,7 +1,9 @@
 #include "Platform.h"
 
 #include "BoxComponent.h"
-#include "Game.h"
+#include "GameInstance.h"
+#include "InputSystem.h"
+#include "Renderer.h"
 #include "BoundingBoxDraw.h"
 #include "Sprites.h"
 #include "Textures.h"
@@ -32,8 +34,7 @@ void APlatform::Init(float InCellWidth, float InCellHeight, int InLength, int In
 
 void APlatform::RenderBoundingBox() const
 {
-	CGame* Game = CGame::GetInstance();
-	if (Game->GetIsDisplayBoundingBox() == -1) return;
+	if (FRenderer::Get().GetIsDisplayBoundingBox() == -1) return;
 	LPTEXTURE Texture = CTextures::GetInstance()->Get(ID_TEX_BBOX);
 	FBox2D B = Box->GetCollisionBox();
 	RECT Rect;
@@ -42,10 +43,10 @@ void APlatform::RenderBoundingBox() const
 	Rect.right = (int)B.Max.X - (int)B.Min.X;
 	Rect.bottom = (int)B.Max.Y - (int)B.Min.Y;
 	float CamX, CamY;
-	Game->GetCamPos(CamX, CamY);
+	FRenderer::Get().GetCamPos(CamX, CamY);
 	FVector2D Location = GetActorLocation();
 	float XX = Location.X - CellWidth / 2 + Rect.right / 2;
-	Game->Draw(XX - CamX, Location.Y - CamY, Texture, nullptr, BBOX_ALPHA, Rect.right - 1, Rect.bottom - 1);
+	FRenderer::Get().Draw(XX - CamX, Location.Y - CamY, Texture, nullptr, BBOX_ALPHA, Rect.right - 1, Rect.bottom - 1);
 }
 
 void APlatform::Render() const
