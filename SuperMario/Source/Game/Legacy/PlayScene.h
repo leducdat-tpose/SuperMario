@@ -13,6 +13,7 @@
 #include "Define.h"
 #include "Effects.h"
 #include "IntroScene.h"
+#include "OverGameMenu.h"
 #include "DataManager.h"
 
 #include <memory>
@@ -74,7 +75,7 @@ protected:
 	//Player information or player status
 	LPGAMEOBJECT hud;
 	//Game over menu
-	LPGAMEOBJECT gameOverMenu;
+	class AOverGameMenu* gameOverMenu;	// the world owns it
 
 	void _ParseSection_SPRITES(string line);
 	void _ParseSection_ANIMATIONS(string line);
@@ -106,7 +107,7 @@ public:
 	// The current play scene's player facade, or nullptr.
 	static IPlayer* GetCurrentPlayer();
 	class AHiddenButton* GetHiddenButton() const;
-	LPGAMEOBJECT GetGameOverMenu() const { return gameOverMenu; }
+	class AOverGameMenu* GetGameOverMenu() const { return gameOverMenu; }
 	void SetIsDone(bool isDoneScene) { this->isDoneScene = isDoneScene; }
 	bool GetIsDone() const { return isDoneScene; }
 	void SetIsGameOver(bool isGameOver) { this->isGameOver = isGameOver; }

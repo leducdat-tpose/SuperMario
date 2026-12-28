@@ -179,9 +179,7 @@ void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
 	CPath* path = new CPath(idPath, pathX, pathY, directUp, directDown, directRight, directLeft, scene_id);
 	if (CDataManager::getInstance()->getIsFinishStage(scene_id))
 	{
-		CGameObject* obj = new CIntroSceneEntity(pathX, pathY, ENTITY_TYPE_FINISH_MARK);
-		obj->SetPosition(pathX, pathY);
-		PushObject(obj);
+		world->SpawnActor<AIntroSceneEntity>(FVector2D(pathX, pathY))->Init(ENTITY_TYPE_FINISH_MARK);
 	}
 	listPaths.push_back(path);
 }
@@ -293,25 +291,22 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		world->SpawnActor<APortal>(FVector2D(x, y))->Init(r - x, b - y);
 		return;
 	}
-	case OBJECT_TYPE_MAP:
-	{
-		obj = new CIntroScene(atoi(tokens[4].c_str()), x, y); break;
-	}
-	case OBJECT_TYPE_MAP_ENTITY: obj = new CIntroSceneEntity(x, y); break;
-	case OBJECT_TYPE_HELP_MESSAGE: obj = new CIntroSceneEntity(x, y, ENTITY_TYPE_HELP_MESSAGE); break;
-	case OBJECT_TYPE_SELECT_OPTION: obj = new CIntroSceneEntity(x, y, ENTITY_TYPE_SELECT_OPTION); break;
-	case OBJECT_TYPE_NUM_VERSION: obj = new CIntroSceneEntity(x, y, ENTITY_TYPE_NUMBER_VERSION_3); break;
+	case OBJECT_TYPE_MAP: world->SpawnActor<AIntroScene>(FVector2D(x, y))->Init(atoi(tokens[4].c_str())); return;
+	case OBJECT_TYPE_MAP_ENTITY: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_TREE); return;
+	case OBJECT_TYPE_HELP_MESSAGE: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_HELP_MESSAGE); return;
+	case OBJECT_TYPE_SELECT_OPTION: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_SELECT_OPTION); return;
+	case OBJECT_TYPE_NUM_VERSION: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_NUMBER_VERSION_3); return;
 	case OBJECT_TYPE_PLAYER_INFORMATION: 
 	{
 		obj = new CPlayer(x, y);
 		hud = (CPlayer*)obj;
 		break;
 	}
-	case OBJECT_TYPE_GAMEOVER_MENU: 
+	case OBJECT_TYPE_GAMEOVER_MENU:
 	{
-		obj = new COverGameMenu(x, y);
-		gameOverMenu = (COverGameMenu*)obj;
-		break;
+		gameOverMenu = world->SpawnActor<AOverGameMenu>(FVector2D(x, y));
+		gameOverMenu->Init();
+		return;
 	}
 	case OBJECT_TYPE_EFFECT_SWITCH_SCENE: world->SpawnActor<AEffects>(FVector2D(x, y))->Init(EFFECT_TYPE_SWITCH_SCENE); return;
 	default:

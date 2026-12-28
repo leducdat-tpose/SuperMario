@@ -1,0 +1,73 @@
+#include "OverGameMenu.h"
+
+#include "AssetIDs.h"
+#include "DataManager.h"
+#include "DebugIds.h"
+#include "Game.h"
+#include "IntroScene.h"
+#include "PlayScene.h"
+#include "Sprites.h"
+#include "World.h"
+
+AOverGameMenu::AOverGameMenu()
+{
+	RenderLayer = ERenderLayer::Background;	// drawn by order key, see AIntroScene
+}
+
+void AOverGameMenu::Init()
+{
+	FVector2D Location = GetActorLocation();
+	AIntroSceneEntity* Arrow = GetWorld()->SpawnActor<AIntroSceneEntity>(FVector2D(Location.X - 15, Location.Y + 12));
+	Arrow->Init(ENTITY_TYPE_SELECT_OPTION);
+	Arrow->SetEnabled(false);
+	SelectOption = Arrow->GetHandle();
+}
+
+AIntroSceneEntity* AOverGameMenu::GetSelectOption() const
+{
+	return GetWorld() != nullptr ? GetWorld()->ResolveAs<AIntroSceneEntity>(SelectOption) : nullptr;
+}
+
+void AOverGameMenu::Tick(float DeltaMs)
+{
+	AIntroSceneEntity* Arrow = GetSelectOption();
+	if (!bSelectOptionAdded)
+	{
+		// The legacy menu added its arrow to the scene list here: that list position is its order.
+		if (Arrow != nullptr) Arrow->SetOrderKey(FDebugIds::ListOrderKeyNow());
+		bSelectOptionAdded = true;
+	}
+	if (!bEnabled && CGame::GetInstance()->GetIsGameOver() == 1)
+	{
+		if (Arrow != nullptr) Arrow->SetEnabled(true);
+		bEnabled = true;
+	}
+}
+
+void AOverGameMenu::Render() const
+{
+	if (CGame::GetInstance()->GetIsGameOver() != 1) return;
+	FVector2D Location = GetActorLocation();
+	CSprites::GetInstance()->Get(ID_SPRITE_GAMEOVER_MENU)->Draw(Location.X, Location.Y);
+}
+
+void AOverGameMenu::ChooseOption(int InOption)
+{
+	Option = InOption;
+	FVector2D Location = GetActorLocation();
+	if (AIntroSceneEntity* Arrow = GetSelectOption())
+	{
+		if (Option == OPTION_END) Arrow->SetActorLocation(FVector2D(Location.X - 15, Location.Y + 20));
+		else Arrow->SetActorLocation(FVector2D(Location.X - 15, Location.Y + 12));
+	}
+}
+
+void AOverGameMenu::RunOption()
+{
+	if (AIntroSceneEntity* Arrow = GetSelectOption()) Arrow->SetEnabled(false);
+	bEnabled = false;
+	CDataManager::getInstance()->ResetData();
+	CGame::GetInstance()->SetIsGameOver(-1);
+	if (CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene())) Scene->ResetCurrentIdPath();
+	if (Option == OPTION_END) CGame::GetInstance()->InitiateSwitchScene(SCENE_TITLE);
+}

@@ -64,6 +64,12 @@
     <Filter Include="Source\Game\Tests">
       <UniqueIdentifier>{19d0510f-ab59-5272-8bd1-c6b2ea35f06f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\UI">
+      <UniqueIdentifier>{44cd7333-51c8-5b45-93aa-615722709afb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Game\WorldMap">
+      <UniqueIdentifier>{e071a0cf-f63b-5300-8d63-75346940cc4e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\Components\BoxComponent.h">
@@ -210,16 +216,10 @@
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\IntroScene.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\OverGameMenu.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Player.h">
@@ -290,6 +290,12 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Tests\GameTests.h">
       <Filter>Source\Game\Tests</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\OverGameMenu.h">
+      <Filter>Source\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\WorldMap\IntroScene.h">
+      <Filter>Source\Game\WorldMap</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -401,13 +407,7 @@
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\IntroScene.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\OverGameMenu.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Player.cpp">
@@ -469,6 +469,12 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp">
       <Filter>Source\Game\Tests</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\UI\OverGameMenu.cpp">
+      <Filter>Source\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\WorldMap\IntroScene.cpp">
+      <Filter>Source\Game\WorldMap</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

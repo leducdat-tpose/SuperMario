@@ -1,9 +1,6 @@
 #pragma once
-#include "GameObject.h"
-#include "Animation.h"
-#include "Animations.h"
-#include "Sprites.h"
-#include "Textures.h"
+
+#include "Actor.h"
 
 #define ID_ANI_INTRO_SCENE_1_ENTITY 31000
 #define ID_ANI_INTRO_SCENE_1_HELP_MESSAGE 32000
@@ -16,29 +13,41 @@
 #define ENTITY_TYPE_NUMBER_VERSION_3 3
 #define ENTITY_TYPE_SELECT_OPTION 4
 
-class CIntroScene:public CGameObject
+/*
+	AIntroScene - the background picture of the world map or the title screen (moved from the
+	legacy CIntroScene). No box, no tick.
+*/
+class AIntroScene : public AActor
 {
-	int id;
 public:
-	CIntroScene(int id, float x, float y);
-	~CIntroScene(){}
-	void Render();
-	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
-	void GetBoundingBox(float& l, float& t, float& r, float& b) { l = r = x; t = b = y; }
-	bool IsCollisionEnabled() override { return false; }
+	AIntroScene();
+	void Init(int InMapId) { MapId = InMapId; }
+	void Render() const override;
+
+private:
+	int MapId = 0;
 };
 
-class CIntroSceneEntity :public CGameObject
+/*
+	AIntroSceneEntity - a decoration of the world map or the title screen: tree, help message,
+	finished-level mark, the "3" of the title, the game over menu's selection arrow (moved from the
+	legacy CIntroSceneEntity). Hidden while disabled (the legacy enable flag, kept in state logs).
+*/
+class AIntroSceneEntity : public AActor
 {
-	int type;
 public:
-	CIntroSceneEntity(float x, float y, int type = ENTITY_TYPE_TREE);
-	void Render();
-	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
-	void GetBoundingBox(float& l, float& t, float& r, float& b) { l = r = x; t = b = y; }
-	bool IsCollisionEnabled() override { return false; }
+	AIntroSceneEntity();
+	void Init(int InType) { Type = InType; }
+	void Render() const override;
+	bool IsDebugEnabled() const override { return bEnabled; }
+	void SetEnabled(bool bInEnabled) { bEnabled = bInEnabled; }
+
+private:
+	int Type = ENTITY_TYPE_TREE;
+	bool bEnabled = true;
 };
 
+// A node of the world map's path: where the player stands, its neighbours, the level it enters.
 class CPath {
 private:
 	int idPath;

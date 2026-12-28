@@ -21,7 +21,7 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 	}
 	if (CGame::GetInstance()->GetIsGameOver() == 1)
 	{
-		COverGameMenu* gameOverMenu = (COverGameMenu*)playScene->GetGameOverMenu();
+		AOverGameMenu* gameOverMenu = playScene->GetGameOverMenu();
 		if (KeyCode == DIK_UP)
 		{
 			gameOverMenu->ChooseOption(OPTION_CONTINUE);
