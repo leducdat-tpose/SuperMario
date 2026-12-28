@@ -98,7 +98,8 @@ public:
 	virtual void Unload();
 
 	// The player class itself, for the code that drives or shows it (keys, HUD, automation, state
-	// log, camera). Gameplay code uses GetPlayerFacade.
+	// log, camera). Gameplay code uses GetPlayerFacade. The world owns it and it is never destroyed
+	// before Unload (no death or respawn path calls Destroy); a respawn must reset this pointer.
 	class AMario* GetMario() const { return player; }
 	// The player as gameplay code sees it (nullptr when there is none). Prefer it to GetPlayer.
 	IPlayer* GetPlayerFacade() const;

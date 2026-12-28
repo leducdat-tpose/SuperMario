@@ -27,11 +27,7 @@ AMario::AMario()
 	UpdateBoxSize();
 }
 
-void AMario::Init(bool bInIntro)
-{
-	bInIntroScene = bInIntro;
-	if (bInIntroScene) Accel.Y = 0;
-}
+void AMario::Init(bool bInIntro) { SetInIntroScene(bInIntro); }
 
 // The legacy GetBoundingBox (integer half sizes; UBoxComponent rounds the same way).
 void AMario::UpdateBoxSize()
@@ -74,6 +70,7 @@ void AMario::Tick(float DeltaMs)
 	{
 		IntegrateVelocity(DeltaMs);
 		MarioDecelerate();
+		// fabsf: the legacy abs(vx) was the float overload (MSVC <cmath>), never the int one.
 		if (fabsf(Velocity().X) > fabsf(MaxVx)) Velocity().X = MaxVx;
 		CheckingNextToWall();
 		// Drop a held shell that is gone instead of using a stale reference.
@@ -609,7 +606,7 @@ void AMario::StartTransform()
 {
 	bInTransform = true;
 	TransformStartMs = FGameClock::NowMs();
-	UpdateBoxSize();
+	// The box is updated by the callers (SetLevel ends with UpdateBoxSize).
 }
 
 void AMario::CheckingNextToWall()
