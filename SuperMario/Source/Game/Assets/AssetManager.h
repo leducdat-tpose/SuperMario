@@ -3,6 +3,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "Animation.h"
 #include "Object.h"
@@ -44,8 +45,9 @@ public:
 
 	// The flipbook "Character/Name", or nullptr (logged as an error).
 	UFlipbook* FindFlipbook(const std::string& Name) const;
-	void Clear() { Flipbooks.clear(); }
+	void Clear() { Flipbooks.clear(); LoadedFolders.clear(); }
 
 private:
+	std::vector<std::wstring> LoadedFolders;	// a folder loads once per scene (components cache its flipbooks)
 	std::map<std::string, std::unique_ptr<UFlipbook>> Flipbooks;
 };

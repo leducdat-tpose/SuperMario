@@ -4,7 +4,8 @@
 
 void UFlipbookComponent::Play(const std::string& Name) const
 {
-	if (Current != nullptr && Name == CurrentName) return;
+	// Also when the last lookup failed: a missing flipbook is reported once, not every frame.
+	if (Name == CurrentName && (Current != nullptr || !CurrentName.empty())) return;
 	CurrentName = Name;
 	Current = UAssetManager::Get().FindFlipbook(Character + "/" + Name);
 }

@@ -30,6 +30,15 @@ static bool ReadJson(const std::wstring& Path, FJsonValue& Out)
 
 bool UAssetManager::LoadCharacter(const std::wstring& Folder)
 {
+	for (const std::wstring& Loaded : LoadedFolders)
+	{
+		if (Loaded == Folder)
+		{
+			DebugOut(L"[WARNING] %s is already loaded\n", Folder.c_str());
+			return true;
+		}
+	}
+	LoadedFolders.push_back(Folder);
 	DebugOut(L"[INFO] Loading flipbooks from %s\n", Folder.c_str());
 	FJsonValue Sheet, Index;
 	if (!ReadJson(Folder + L"/Sprites.json", Sheet) || !ReadJson(Folder + L"/index.json", Index)) return false;

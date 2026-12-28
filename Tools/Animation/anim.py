@@ -71,6 +71,8 @@ def atoi(text):
     return int(m.group(1)) if m else 0
 
 
+MAX_SCENE_LINE = 1024  # CPlayScene / CGame line buffer
+
 # When set (check --legacy-rev), the legacy files are read from that git revision.
 LEGACY_REV = None
 
@@ -82,8 +84,18 @@ def read_lines(path):
         import subprocess
         rel = path.resolve().relative_to(ROOT).as_posix()
         text = subprocess.run(["git", "show", f"{LEGACY_REV}:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
-        return text.decode("latin-1").splitlines()
-    return path.read_text(encoding="latin-1").splitlines()
+        text = text.decode("latin-1")
+    else:
+        text = path.read_bytes().decode("latin-1")
+    # getline in text mode: only \n ends a line (\r\n is folded); the loaders read lines of at most
+    # MAX_SCENE_LINE - 1 characters and stop at the first longer one.
+    lines = text.replace("\r\n", "\n").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for number, line in enumerate(lines, 1):
+        if len(line) >= MAX_SCENE_LINE - 1:
+            fail(f"{path.name}:{number}: line longer than the game's loaders read ({MAX_SCENE_LINE - 1})")
+    return lines
 
 
 def parse_game_textures(game_file):
@@ -272,6 +284,9 @@ def cmd_build(args):
         fail(f"no *.anim.json in {src}")
     errors = []
     all_names = set()
+    # The game registers sprites and legacy animation ids globally: a clash between characters
+    # would make the name and the id lookups disagree.
+    sprite_owner, legacy_owner = {}, {}
     for source in sources:
         doc = json.loads(source.read_text(encoding="utf-8"))
         character = doc["character"]
@@ -290,6 +305,11 @@ def cmd_build(args):
                 # Allowed (a blank frame makes things blink), but usually a wrong rect.
                 print(f"warning: {source.name}: sprite {s['id']}: frame is empty (fully transparent)")
             sprites[s["id"]] = s
+            if sprite_owner.setdefault(s["id"], character) != character:
+                errors.append(f"{source.name}: sprite id {s['id']} is also {sprite_owner[s['id']]}'s")
+        for anim in doc["animations"]:
+            if legacy_owner.setdefault(anim["legacyId"], character) != character:
+                errors.append(f"{source.name}: legacy id {anim['legacyId']} is also {legacy_owner[anim['legacyId']]}'s")
         folder = out / character
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob("*.flipbook"):

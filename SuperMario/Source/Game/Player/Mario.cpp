@@ -296,7 +296,7 @@ const char* AMario::GetAnimationRaccoon() const
 		else if (bKick) AniId = "RaccoonKickRight";
 		else if (IsRunningSpeed(Vx)) AniId = "RaccoonRunningRight";
 		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "RaccoonWalkingRight";
-		if (bAttack && strcmp(AniId, "RaccoonWalkingRight") == 0) AniId = "RaccoonAttackRight";
+		if (bAttack && AniId != nullptr && strcmp(AniId, "RaccoonWalkingRight") == 0) AniId = "RaccoonAttackRight";
 	}
 	else // Vx < 0
 	{
@@ -304,7 +304,7 @@ const char* AMario::GetAnimationRaccoon() const
 		else if (bKick) AniId = "RaccoonKickLeft";
 		else if (IsRunningSpeed(Vx)) AniId = "RaccoonRunningLeft";
 		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "RaccoonWalkingLeft";
-		if (bAttack && strcmp(AniId, "RaccoonWalkingLeft") == 0) AniId = "RaccoonAttackLeft";
+		if (bAttack && AniId != nullptr && strcmp(AniId, "RaccoonWalkingLeft") == 0) AniId = "RaccoonAttackLeft";
 	}
 
 	if (AniId == nullptr) AniId = "RaccoonIdleRight";
