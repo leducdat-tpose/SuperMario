@@ -202,9 +202,66 @@ bool UWorld::IsCollisionTarget(const AActor* Actor) const
 	return std::find(EnteredThisStep.begin(), EnteredThisStep.end(), Actor->GetHandle().Index) == EnteredThisStep.end();
 }
 
+void UWorld::StepInOrder(float DeltaMs)
+{
+	if (bTornDown) return;
+	BeginStep(DeltaMs);
+	// Actors are not freed during the loop (only at the step boundaries), so the pointers stay valid.
+	OrderedStepActors.clear();
+	ForEachActor([this](AActor* Actor) { if (Actor->HasBegunPlay()) OrderedStepActors.push_back(Actor); });
+	std::stable_sort(OrderedStepActors.begin(), OrderedStepActors.end(), AActor::OrderLess);
+	bInOrderedStep = true;
+	for (size_t Next = 0; ; Next++)
+	{
+		// Actors spawned during the loop enter now and update in this loop.
+		EnterPendingSpawns(&OrderedStepActors);
+		if (Next >= OrderedStepActors.size()) break;
+		TickActor(OrderedStepActors[Next], DeltaMs);	// skips pending-kill and filtered-out actors
+	}
+	bInOrderedStep = false;
+	OrderedStepActors.clear();
+	EndStep();
+}
+
+void UWorld::RenderInOrder() const
+{
+	std::vector<const AActor*> Actors;
+	std::vector<const AActor*> Overlays;
+	ForEachActor([&](const AActor* Actor)
+	{
+		(Actor->RenderLayer >= ERenderLayer::Effects ? Overlays : Actors).push_back(Actor);
+	});
+	std::stable_sort(Actors.begin(), Actors.end(), AActor::OrderLess);
+	for (const AActor* Actor : Actors) Actor->Render();
+	std::stable_sort(Overlays.begin(), Overlays.end(),
+		[](const AActor* A, const AActor* B) { return A->RenderLayer < B->RenderLayer; });
+	for (const AActor* Actor : Overlays) Actor->Render();
+}
+
 void UWorld::GatherColliders(std::vector<ICollider*>& Out) const
 {
 	if (ColliderGatherer) { ColliderGatherer(Out); return; }
+	if (bOrderByKey)
+	{
+		// During an ordered step the step's list is already sorted (actors entering mid-step are
+		// appended and are not targets); outside it, sort now.
+		std::vector<AActor*> Sorted;
+		if (!bInOrderedStep)
+		{
+			ForEachActor([&Sorted](AActor* Actor) { Sorted.push_back(Actor); });
+			std::stable_sort(Sorted.begin(), Sorted.end(), AActor::OrderLess);
+		}
+		for (AActor* Actor : bInOrderedStep ? OrderedStepActors : Sorted)
+		{
+			if (!IsCollisionTarget(Actor)) continue;
+			for (const auto& Component : Actor->GetComponents())
+			{
+				UBoxComponent* Box = dynamic_cast<UBoxComponent*>(Component.get());
+				if (Box != nullptr && Box->IsColliderActive()) Out.push_back(Box);
+			}
+		}
+		return;
+	}
 	ForEachActor([this, &Out](AActor* Actor)
 	{
 		if (!IsCollisionTarget(Actor)) return;

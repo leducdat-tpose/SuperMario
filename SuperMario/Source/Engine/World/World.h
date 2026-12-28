@@ -101,8 +101,19 @@ public:
 	// Ends play for every actor and frees them (scene unload).
 	void TearDown();
 
+	// Order by key (AActor::OrderLess) instead of spawn order: StepInOrder, RenderInOrder and
+	// GatherColliders then all follow the actors' order keys (the play levels use it).
+	bool bOrderByKey = false;
+	// One step, actors ticked one by one in order-key order (BeginStep, TickActor, EndStep); actors
+	// spawned during the step enter at once and tick in it (appended: their keys are larger).
+	void StepInOrder(float DeltaMs);
+	bool IsInOrderedStep() const { return bInOrderedStep; }
+	// Draws the gameplay actors (layers below Effects) by order key, then the others (debug, HUD)
+	// by layer.
+	void RenderInOrder() const;
+
 	// Colliders for FCollisionSystem this step: every active UBoxComponent of the actors that are
-	// collision targets, in spawn order (unless a gatherer is set).
+	// collision targets, in spawn order or (bOrderByKey) order-key order, unless a gatherer is set.
 	void GatherColliders(std::vector<ICollider*>& Out) const;
 	using FColliderSource = std::function<void(std::vector<ICollider*>&)>;
 	// Replaces GatherColliders, for a host that needs its own target order (the play scene sorts by
@@ -147,6 +158,8 @@ private:
 	// Actors that entered during the current step (EnterPendingSpawns): not collision targets yet.
 	std::vector<uint32_t> EnteredThisStep;
 	FColliderSource ColliderGatherer;
+	bool bInOrderedStep = false;
+	std::vector<AActor*> OrderedStepActors;	// the step's actors in order, while bInOrderedStep
 	void FlushPendingDestroys();
 	void FreeActor(AActor* Actor);
 	void TickGroup(ETickGroup Group, float DeltaMs);

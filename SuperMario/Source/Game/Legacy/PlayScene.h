@@ -59,12 +59,6 @@ class CPlayScene : public CScene
 	bool bStaticObjectsAdded = false;
 	// Every object of the scene is an actor of this world.
 	std::unique_ptr<UWorld> world;
-	// True while Update runs its actor loop (see Unload).
-	bool bInUpdateLoop = false;
-	// The step's actors sorted by id, valid while bInUpdateLoop (see Update).
-	std::vector<class AActor*> stepActors;
-	// Collision targets for actors (UWorld::SetColliderGatherer).
-	void GatherColliders(std::vector<ICollider*>& Out);
 
 protected:
 	// The player (an actor in the world; the world owns it).

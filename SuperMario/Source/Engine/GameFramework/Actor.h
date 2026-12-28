@@ -51,6 +51,12 @@ public:
 	// sets FDebugIds::OrderKeyAfterLastId() at the right moment.
 	int GetOrderKey() const { return OrderKeyOverride != 0 ? OrderKeyOverride : FDebugIds::ActorOrderKey(DebugId); }
 	void SetOrderKey(int Key) { OrderKeyOverride = Key; }
+	// The order of update, collision targets and drawing: by order key, ties by creation id.
+	static bool OrderLess(const AActor* A, const AActor* B)
+	{
+		if (A->GetOrderKey() != B->GetOrderKey()) return A->GetOrderKey() < B->GetOrderKey();
+		return A->GetDebugId() < B->GetDebugId();
+	}
 	virtual FVector2D GetDebugVelocity() const { return FVector2D(); }
 	// The legacy enable flag a migrated class reports in state logs.
 	virtual bool IsDebugEnabled() const { return true; }

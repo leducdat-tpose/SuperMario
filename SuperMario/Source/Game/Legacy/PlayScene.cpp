@@ -97,13 +97,6 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 
 #define MAX_SCENE_LINE 1024
 
-// Order of actors: by order key, ties (the static map actors share one) by creation id.
-static bool OrderLess(const AActor* a, const AActor* b)
-{
-	if (a->GetOrderKey() != b->GetOrderKey()) return a->GetOrderKey() < b->GetOrderKey();
-	return a->GetDebugId() < b->GetDebugId();
-}
-
 void CPlayScene::_ParseSection_SPRITES(string line)
 {
 	vector<string> tokens = split(line);
@@ -443,7 +436,7 @@ void CPlayScene::Load()
 	playerController = world->SpawnActor<APlatformerPlayerController>();
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
 	playerController->InitInput();
-	world->SetColliderGatherer([this](std::vector<ICollider*>& Out) { GatherColliders(Out); });
+	world->bOrderByKey = true;	// update, collision targets and drawing by order key
 	// Actors more than 300 px (horizontally) from the player wait (the update range of the original game code).
 	world->SetTickFilter([this](const AActor* Actor)
 	{
@@ -617,27 +610,7 @@ void CPlayScene::Update(DWORD dt)
 	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
 	// only the HUD and the camera are updated.
 	bool bWorldPaused = game->GetIsPauseGame() == 1;
-	if (!bWorldPaused && world)
-	{
-		world->BeginStep((float)dt);
-		// The step's actors by order key. Actors entering during the loop have larger ids than
-		// anything updated so far, so they are appended and the list stays sorted. Actors are not
-		// freed during the loop (only at the step boundaries), so the pointers stay valid.
-		stepActors.clear();
-		world->ForEachActor([this](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
-		std::stable_sort(stepActors.begin(), stepActors.end(), OrderLess);
-		bInUpdateLoop = true;
-		for (size_t next = 0; ; next++)
-		{
-			// Actors spawned during the loop enter now and update in this loop.
-			world->EnterPendingSpawns(&stepActors);
-			if (next >= stepActors.size()) break;
-			world->TickActor(stepActors[next], (float)dt);	// skips pending-kill and filtered-out actors
-		}
-		bInUpdateLoop = false;
-		stepActors.clear();
-		world->EndStep();
-	}
+	if (!bWorldPaused && world) world->StepInOrder((float)dt);
 
 	// The HUD is updated exactly once per step, after the world (also while paused).
 	if (hud != nullptr) hud->UpdateHud((float)dt);
@@ -711,45 +684,8 @@ void CPlayScene::Render()
 {
 	// The tile map, if the scene has one ([TILEMAP]).
 	if (IsMapLoaded()) RenderMap();
-	// Gameplay actors (layers below Effects) are drawn by order key, the order the scene file and
-	// play created them in. Effects and debug actors (Effects layer and above) are drawn over the
-	// world, by layer; the HUD last.
-	std::vector<const AActor*> actors;
-	std::vector<const AActor*> overlays;
-	if (world) world->ForEachActor([&](const AActor* actor)
-	{
-		if (actor == hud) return;
-		(actor->RenderLayer >= ERenderLayer::Effects ? overlays : actors).push_back(actor);
-	});
-	std::stable_sort(actors.begin(), actors.end(), OrderLess);
-	for (const AActor* actor : actors) actor->Render();
-	std::stable_sort(overlays.begin(), overlays.end(),
-		[](const AActor* a, const AActor* b) { return a->RenderLayer < b->RenderLayer; });
-	for (const AActor* actor : overlays) actor->Render();
-	if (hud != nullptr) hud->Render();
-}
-
-void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
-{
-	// An actor's targets: the boxes of the actors by order key, so ties between targets resolve
-	// the same way every time. During the update loop the step's actor list is already sorted
-	// (actors entering mid-step are appended and are not targets); outside it, build one.
-	std::vector<AActor*> sorted;
-	if (!bInUpdateLoop)
-	{
-		world->ForEachActor([&sorted](AActor* actor) { sorted.push_back(actor); });
-		std::stable_sort(sorted.begin(), sorted.end(), OrderLess);
-	}
-	const std::vector<AActor*>& candidates = bInUpdateLoop ? stepActors : sorted;
-	for (AActor* actor : candidates)
-	{
-		if (!world->IsCollisionTarget(actor)) continue;
-		for (const auto& component : actor->GetComponents())
-		{
-			UBoxComponent* box = Cast<UBoxComponent>(component.get());
-			if (box != nullptr && box->IsColliderActive()) Out.push_back(box);
-		}
-	}
+	// Gameplay actors by order key, then debug actors and the HUD (the top layer) by layer.
+	if (world) world->RenderInOrder();
 }
 
 AHiddenButton* CPlayScene::GetHiddenButton() const
@@ -796,7 +732,7 @@ void CPlayScene::Unload()
 {
 	// The update loop holds actor pointers and the world for the whole pass; scene switches are
 	// deferred to between steps (CGame::InitiateSwitchScene), never run from inside an update.
-	if (bInUpdateLoop) LOG(LogScene, Error, "Unload called during the update loop");
+	if (world && world->IsInOrderedStep()) LOG(LogScene, Error, "Unload called during the update loop");
 	if (world)
 	{
 		world->TearDown();
