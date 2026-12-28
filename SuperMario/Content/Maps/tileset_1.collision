@@ -1,0 +1,36 @@
+# Collision of the tiles of tileset 1 (scene_1_texture.png), read by CPlayScene::LoadObjectsFromMap.
+# tile_id	role
+# ground: a solid 16x16 block (AGround)
+# platform-begin / platform-middle / platform-end: a row of tiles that becomes one APlatform,
+#   from its begin tile to its end tile; platform-end-oneway ends a platform the player can
+#   jump through from below.
+8	ground
+9	ground
+11	ground
+12	ground
+24	ground
+42	ground
+93	ground
+95	ground
+97	ground
+98	ground
+103	ground
+109	ground
+110	ground
+116	ground
+117	ground
+13	platform-begin
+48	platform-begin
+31	platform-begin
+39	platform-begin
+89	platform-begin
+14	platform-middle
+49	platform-middle
+32	platform-middle
+40	platform-middle
+90	platform-middle
+15	platform-end
+50	platform-end
+33	platform-end
+41	platform-end
+91	platform-end-oneway

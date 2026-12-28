@@ -17,9 +17,9 @@ Content/Flipbooks/WorldMap
 Content/Flipbooks/Hud
 Content/Flipbooks/RandomGadget
 
-#filePath	mapWidth	mapHeight	tileWidth	tileHeight	texID	texWidth	texHeight
+#filePath	mapWidth	mapHeight	tileWidth	tileHeight	texID	texWidth	texHeight	collision
 [TILEMAP]
-scene_1_map.txt	2816	626	16	16	30	320	96
+scene_1_map.txt	2816	626	16	16	30	320	96	Content/Maps/tileset_1.collision
 #scene1sim.txt	2816	240	16	16	30	320	96
 
 

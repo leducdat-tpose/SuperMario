@@ -18,6 +18,7 @@
 #include "DataManager.h"
 
 #include <memory>
+#include <unordered_map>
 
 class UWorld;
 class ICollider;
@@ -72,6 +73,9 @@ protected:
 
 	void LoadAssets(LPCWSTR assetFile);
 	void LoadObjectsFromMap();
+	void LoadTileCollision(const wstring& filePath);
+	enum class ETileRole { Ground, PlatformBegin, PlatformMiddle, PlatformEnd, PlatformEndOneWay };
+	std::unordered_map<int, ETileRole> tileRoles;
 	// Gives the static map actors their place in the order, exactly once.
 	void AddStaticObjects();
 	void LoadMap(LPCWSTR filePath);

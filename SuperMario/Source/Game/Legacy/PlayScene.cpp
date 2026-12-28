@@ -190,6 +190,9 @@ void CPlayScene::_ParseSection_TILEMAP(string line)
 			IDSprite++;
 		}
 	}
+	// Optional 9th field: the tile collision table (no table: the map has no static geometry).
+	tileRoles.clear();
+	if (tokens.size() > 8) LoadTileCollision(ToWSTR(tokens[8]));
 	LoadMap(filePath);
 }
 
@@ -463,92 +466,77 @@ void CPlayScene::LoadMap(LPCWSTR filePath) {
 }
 //This function only use to load static object, which has dynamic sprite e.g: ground, platform,... base on big picture(map)
 //Not use for specific object has only 1 sprite such as coin, luckybox, goldbrick,...
+// The collision table of the tile map (Content/Maps/*.collision): tile id -> role.
+void CPlayScene::LoadTileCollision(const wstring& filePath)
+{
+	tileRoles.clear();
+	ifstream f(filePath);
+	if (!f)
+	{
+		DebugOut(L"[ERROR] Tile collision file %s not found\n", filePath.c_str());
+		return;
+	}
+	string line;
+	while (getline(f, line))
+	{
+		if (line.empty() || line[0] == '#') continue;
+		stringstream ss(line);
+		int tileId;
+		string role;
+		if (!(ss >> tileId >> role)) continue;
+		if (role == "ground") tileRoles[tileId] = ETileRole::Ground;
+		else if (role == "platform-begin") tileRoles[tileId] = ETileRole::PlatformBegin;
+		else if (role == "platform-middle") tileRoles[tileId] = ETileRole::PlatformMiddle;
+		else if (role == "platform-end") tileRoles[tileId] = ETileRole::PlatformEnd;
+		else if (role == "platform-end-oneway") tileRoles[tileId] = ETileRole::PlatformEndOneWay;
+		else DebugOut(L"[ERROR] %s: unknown tile role %hs\n", filePath.c_str(), role.c_str());
+	}
+}
+
+// The static level geometry made from the tile map (ground blocks, platforms), by the collision
+// table. Objects with a single sprite (coins, lucky boxes, bricks) are in [OBJECTS] instead.
 void CPlayScene::LoadObjectsFromMap()
 {
-	CSprites* sprites = CSprites::GetInstance();
-	//This is for platform in map
+	// The platform being read along the row
 	float posXSpriteBegin = 0;
 	float posYSpriteBegin = 0;
 	int idSpriteBegin = 0;
 	int idSpriteMiddle = 0;
 	int idSpriteEnd = 0;
-	//
 	for (int i = 0; i < numsRowInMap; i++)
 	{
 		int lengthPlatform = 0;
 		for (int j = 0; j < numsColInMap; j++)
 		{
 			int idSprite = map[i][j]->GetID();
-			switch (idSprite)
+			auto role = tileRoles.find(idSprite);
+			if (role == tileRoles.end()) continue;
+			switch (role->second)
 			{
-			case 8:
-			case 9:
-			case 11:
-			case 12:
-			{
-				AGround* obj = world->SpawnActor<AGround>(FVector2D(j * 16.0f, i * 16.0f));
-				obj->Init(idSprite);
-				listStaticObjects.push_back(obj);
-				break;
-			}
-			case 24:
-			case 42:
-			case 93:
-			case 95:
-			case 97:
-			case 98:
-			case 103:
-			case 109:
-			case 110:
-			case 116:
-			case 117:
+			case ETileRole::Ground:
 			{
 				AGround* obj = world->SpawnActor<AGround>(FVector2D(j * 16.0f, i * 16.0f));
 				obj->Init(idSprite);
 				listStaticObjects.push_back(obj);
 				break;
 			}
-			case 13:
-			case 48:
-			case 31:
-			case 39:
-			case 89:
-			{
+			case ETileRole::PlatformBegin:
 				idSpriteBegin = idSprite;
 				posXSpriteBegin = j * TILE_WIDTH * 1.0f;
 				posYSpriteBegin = i * TILE_HEIGHT * 1.0f;
 				lengthPlatform += 1;
 				break;
-			}
-			case 14:
-			case 49:
-			case 32:
-			case 40:
-			case 90:
-			{
+			case ETileRole::PlatformMiddle:
 				idSpriteMiddle = idSprite;
 				lengthPlatform += 1;
 				break;
-			}
-			case 15:
-			case 50:
-			case 33:
-			case 41:
+			case ETileRole::PlatformEnd:
+			case ETileRole::PlatformEndOneWay:
 			{
 				idSpriteEnd = idSprite;
 				lengthPlatform += 1;
 				APlatform* obj = world->SpawnActor<APlatform>(FVector2D(posXSpriteBegin, posYSpriteBegin));
-				obj->Init(16.0f, 16.0f, lengthPlatform, idSpriteBegin, idSpriteMiddle, idSpriteEnd, false);
-				listStaticObjects.push_back(obj);
-				lengthPlatform = 0;
-				break;
-			}
-			case 91:
-			{
-				idSpriteEnd = idSprite;
-				lengthPlatform += 1;
-				APlatform* obj = world->SpawnActor<APlatform>(FVector2D(posXSpriteBegin, posYSpriteBegin));
-				obj->Init(16.0f, 16.0f, lengthPlatform, idSpriteBegin, idSpriteMiddle, idSpriteEnd, true);
+				obj->Init(16.0f, 16.0f, lengthPlatform, idSpriteBegin, idSpriteMiddle, idSpriteEnd, role->second == ETileRole::PlatformEndOneWay);
 				listStaticObjects.push_back(obj);
 				lengthPlatform = 0;
 				break;
