@@ -2,7 +2,7 @@
 
 File này dành cho agent tiếp quản. Đọc hết trước khi sửa code. Kế hoạch đầy đủ ở [REFACTOR_PLAN.md](REFACTOR_PLAN.md); file này nói **đang ở đâu, làm thế nào, và làm gì tiếp**.
 
-Cập nhật: 2026-12-28, HEAD `0850baa` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
+Cập nhật: 2026-12-28, HEAD `2a2174f` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
 
 ---
 
@@ -32,7 +32,7 @@ python Tools\Automation\run_tests.py
 - **Thêm / xoá file .cpp/.h** → chạy `python Tools/Project/sync_project.py` để đồng bộ `.vcxproj` (giữ nguyên `/w14263` trong AdditionalOptions — cảnh báo hàm che hàm virtual, rất hữu ích khi port).
 - `run_tests.py`: selftest engine (98 check) + 26 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
 - **Không build lại trong lúc test đang chạy nền** (thay exe giữa chừng → kết quả sai).
-- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `0850baa`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
+- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `2a2174f`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
 
 ### Đọc golden
 
@@ -60,19 +60,21 @@ Cơ chế quan trọng:
 - **`ABoxMoverActor`:** `Velocity()`, `Accel`, `IntegrateVelocity`, `MoveAndCollide`, `bCanScan`, `OnNoCollision`.
 - **Interface gameplay** (`Gameplay/GameplayInterfaces.h`): `IStompable`, `IPressable`, `IPickup`, `IBumpable`, `IHarmful`, `ITrigger` `(IPlayer*, const FHitInfo&)`; `IDamageable` + `FDamageEvent`; `IHoldable`. `FindRole<T>(ICollider*)` (`Actors/RoleLookup.h`).
 - **Player:** `APlayerCharacter : ACharacter` (`ACharacter = TBoxMover<APawn>`, `Engine/GameFramework/Pawn.h`, `BoxMover.h`). Vị trí ở root, vận tốc ở box, gia tốc `Accel`. Dạng sức mạnh: `UPowerForm` (`USmallForm`, `UBigForm`, `UTailForm`, `Player/PowerForms.*`) quyết định box, animation, ngồi, cầm mai, đuôi (quất + bay), dạng sau khi bị đánh; số `Level` vẫn là state (log, script, HUD). Bay: `UPlayerFlightComponent`. Chết: `APlatformerGameMode::HandlePlayerDeath` (`UWorld::GetAuthGameMode`), mode không có debug id. Actor hạ tầng (controller, game mode) có id 0: `AActor::IsGameplayObject()` false, state log / automation / overlay bỏ qua. `SetLevel` với level lạ giờ báo lỗi và không làm gì (trước đây dịch y rồi không vẽ gì). Gameplay dùng `CPlayScene::GetPlayerFacade()` / `GetCurrentPlayer()` (`IPlayer*`); phím, HUD, automation, state log, camera dùng `GetPlayerCharacter()`.
+- **File scene** (`SuperMario/scene*.txt`, tách bằng tab): `[GAMEMODE]` (đầu file: `PlatformerGameMode` / `WorldMapGameMode` / `TitleGameMode`, quyết định điều khiển, player, đếm giờ), `[ASSETS]` (thư mục `Content/Flipbooks/<Tên>`), `[TILEMAP]` (cột 9: bảng va chạm `Content/Maps/*.collision`), `[LEVEL]` (camera, `killY`), `[PATHOVERWORLD]`, `[OBJECTS]` (`TênClass x y [cột thêm]`, đăng ký ở `CPlayScene::GetObjectClasses`). Id scene chỉ còn dùng để chuyển scene (`InitiateSwitchScene`) và đánh dấu màn đã qua.
 - **Effect:** `FEffectPool::Get().Play(x, y, type, point, ...)` (12 effect xoay vòng, tạo sau khi load scene).
 - **Input:** `FInputMap` (phím → tên action), `UInputComponent`, `AController` / `APlayerController` (`Engine/Input`, `Engine/GameFramework/Controller.*`). `APlatformerPlayerController` (`Game/Player`) thay `CSampleKeyHandler`; `CPlayerInputRouter` trong `PlayScene.cpp` chuyển phím từ `CGame` sang controller. Controller không có debug id (`AActor(ENoDebugId)`), state log bỏ qua id 0.
 - **Animation:** nguồn `SuperMario/Content/Source/Characters/<Tên>.anim.json` (sửa file này) → `python Tools/Animation/anim.py build` → `Content/Flipbooks/<Tên>/`. `UAssetManager` nạp theo `[ASSETS]` của scene; actor có `UFlipbookComponent` (`SetCharacter("Goomba")`, `Play("Walking")`). Playback dùng chung theo flipbook như `CAnimation` cũ. Sprite vẽ thẳng (HUD, tile, map) vẫn dùng `CSprites` theo `ID_SPRITE_*`. Không còn code nào vẽ animation theo id: `UAssetManager` vẫn đăng ký flipbook vào `CAnimations` theo legacy id, nhưng chỉ để `CAnimations` sở hữu và giải phóng `CAnimation`; khi bỏ `CAnimations` thì để `UFlipbook` sở hữu animation và xoá `legacyId`. `anim.py build` báo lỗi khi hai nhân vật trùng sprite id hoặc legacy id. `anim.py slice` để cắt frame của sheet mới; `check --legacy-rev 11ec53e` chứng minh dữ liệu không đổi.
 
 ## 5. Đã xong gần đây
 
-`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*` · Phase 4: `b6bbab9` `APawn`/`ACharacter`/`APlayerCharacter` (log đổi tên `Mario` → `PlayerCharacter`) · `3d03ecc` `UPowerForm` · `0c82627` `UPlayerFlightComponent` · `457669d` GameMode xử lý chết · Phase 5: `0add7d6` `Cast<T>`, `ApplyDamage` · `9512d82` base class actor · `0850baa` dọn `Legacy/`. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
+`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*` · Phase 4: `b6bbab9` `APawn`/`ACharacter`/`APlayerCharacter` (log đổi tên `Mario` → `PlayerCharacter`) · `3d03ecc` `UPowerForm` · `0c82627` `UPlayerFlightComponent` · `457669d` GameMode xử lý chết · Phase 5: `0add7d6` `Cast<T>`, `ApplyDamage` · `9512d82` base class actor · `0850baa` dọn `Legacy/` · Phase 6: `897e0ab` bảng va chạm tile · `bde0e0a` `[OBJECTS]` theo tên class · `f75493c` `[LEVEL]` + đích của ống · `2a2174f` `[GAMEMODE]`. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
 
 ## 6. Việc tiếp theo
 
 1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
-2. Phase 5 — còn lại: volume (`AKillVolume` thay `y > 624`, `ACameraBoundsVolume` thay số cứng của camera) làm cùng Phase 6; `UWingComponent` (cánh của paragoomba / parakoopa); không đổi tên class sang tên chung (chỉ làm đổi tên log).
-3. Phase 4 — phần còn lại (đã làm: pawn/character, power form, flight, game mode; golden giống từng byte):
+2. Phase 6 — còn lại: `UGameInstance::OpenLevel(tên)` thay id scene và `CGame` / `CPlayScene` / `CScene`; `AWorldMapNode` thay `CPath`; bước 2 tuỳ chọn (Tiled).
+3. Phase 5 — còn lại: volume (`AKillVolume` thay `y > 624`, `ACameraBoundsVolume` thay số cứng của camera) làm cùng Phase 6; `UWingComponent` (cánh của paragoomba / parakoopa); không đổi tên class sang tên chung (chỉ làm đổi tên log).
+4. Phase 4 — phần còn lại (đã làm: pawn/character, power form, flight, game mode; golden giống từng byte):
    - **Không** gộp cờ thành một enum `EPlayerAction`: kick / attack / ngồi / transform / chết / bay chồng lên nhau (ngồi khi đang biến hình hoặc chết, đá khi đang chạy…), một enum sẽ đổi hành vi. Nếu muốn làm, đó là thay đổi hành vi có chủ ý: cần so log có sai số (±1 px, sự kiện giống hệt) và ghi lại golden.
    - `PlayerCharacter.cpp` ~490 dòng (mục tiêu plan < 400): có thể tách tiếp transform, cầm mai, timer kick/attack.
    - Đuôi vẫn là actor `AHitBox` (plan: component). Đổi sang component sẽ bỏ id của hitbox → mọi id sau đó lệch → cần so log có ánh xạ id.
