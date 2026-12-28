@@ -4,6 +4,8 @@
 #include "Coverage.h"
 #include "Define.h"
 #include "Game.h"
+#include "PlatformerGameMode.h"
+#include "PlayScene.h"
 #include "BoundingBoxDraw.h"
 #include "Textures.h"
 
@@ -40,5 +42,5 @@ void APortal::OnPlayerTouch(IPlayer* Player, const FHitInfo& Hit)
 {
 	COVERAGE("Mario.Portal");
 	if (!Player->HasFinishedLevel()) return;
-	CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
+	if (CPlayScene* Scene = CPlayScene::GetCurrent()) Scene->GetGameMode()->OpenNextLevel();
 }

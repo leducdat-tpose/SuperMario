@@ -1,14 +1,14 @@
 [SETTINGS]
-start	3
+start	Title
 width	320
 height	240
 
-#id	type	file
+#id	file	name (OpenLevel)
 [SCENES]
-0	scene00.txt
-1	scene01.txt
-2	sceneintro.txt
-3	scenetitle.txt
+0	scene00.txt	Scene00
+1	scene01.txt	Level1
+2	sceneintro.txt	WorldMap
+3	scenetitle.txt	Title
 
 # id	file 
 [TEXTURES]

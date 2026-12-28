@@ -6,6 +6,7 @@
 #include "Game.h"
 #include "PlayerCharacter.h"
 #include "OverGameMenu.h"
+#include "GameInstance.h"
 #include "PlatformerGameMode.h"
 #include "PlayScene.h"
 #include "debug.h"
@@ -67,7 +68,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	if (Scene->GetGameMode()->StartOpensWorldMap())
 	{
-		if (Action == "Start") Game->InitiateSwitchScene(SCENE_INTRO);
+		if (Action == "Start") Scene->GetGameMode()->OpenNextLevel();
 		return;
 	}
 	if (Game->GetIsGameOver() == 1)
@@ -88,8 +89,8 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 		else if (Action == "Left") Scene->UpdateCurrentIdPath(CurrentPath->GetDirectLeft());
 		else if (Action == "Jump")
 		{
-			if (CurrentPath->GetSceneId() == 0) return;
-			Game->InitiateSwitchScene(CurrentPath->GetSceneId());
+			if (!CurrentPath->HasLevel()) return;
+			UGameInstance::Get().OpenLevel(CurrentPath->GetLevelName());
 		}
 		return;
 	}
@@ -136,7 +137,7 @@ void APlatformerPlayerController::OnDebugAction(const std::string& Action, APlay
 	else if (Action == "Debug.SecretRoom") Mario->SetPlayerPosition(2264.0f, 64.0f);	// secret room of scene 1
 	else if (Action == "Debug.BoundingBoxes") CGame::GetInstance()->OnOffDisplayBoundingBox();
 	else if (Action == "Debug.Overlay") FDebugOverlay::Get()->Toggle();
-	else if (Action == "Debug.WorldMap") CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);	// skip to world map
+	else if (Action == "Debug.WorldMap") UGameInstance::Get().OpenLevel("WorldMap");	// skip to world map
 	else if (Action == "Debug.Position") DebugOut(L"Mario's position X: %f\n", Mario->GetPlayerX());
 #else
 	(void)Action;

@@ -2,6 +2,8 @@
 
 #include "Actor.h"
 
+#include <string>
+
 
 #define ENTITY_TYPE_TREE 0
 #define ENTITY_TYPE_HELP_MESSAGE 1
@@ -56,10 +58,10 @@ private:
 	int directDown;
 	int directRight;
 	int directLeft;
-	int scene_id;
+	std::string levelName;	// the level it enters, or "-" (none)
 	int isFinish;
 public:
-	CPath(int idPath, float x, float y, int directUp = 0, int directDown = 0, int directRight = 0, int directLeft = 0, int scene_id = 0)
+	CPath(int idPath, float x, float y, int directUp = 0, int directDown = 0, int directRight = 0, int directLeft = 0, const std::string& levelName = "-")
 	{
 		this->idPath = idPath;
 		this->x = x;
@@ -68,7 +70,7 @@ public:
 		this->directDown = directDown;
 		this->directRight = directRight;
 		this->directLeft = directLeft;
-		this->scene_id = scene_id;
+		this->levelName = levelName;
 		this->isFinish = 0;
 	}
 	int GetIdPath() const { return this->idPath; }
@@ -78,6 +80,7 @@ public:
 	int GetDirectDown() const { return this->directDown; }
 	int GetDirectRight() const { return this->directRight; }
 	int GetDirectLeft() const { return this->directLeft; }
-	int GetSceneId() const { return this->scene_id; }
+	const std::string& GetLevelName() const { return levelName; }
+	bool HasLevel() const { return levelName != "-" && !levelName.empty(); }
 	void SetFinish(int isFinish) { this->isFinish = isFinish; }
 };

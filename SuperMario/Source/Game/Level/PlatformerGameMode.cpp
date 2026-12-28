@@ -3,6 +3,8 @@
 #include "DataManager.h"
 #include "Define.h"
 #include "Game.h"
+#include "GameInstance.h"
+#include "debug.h"
 #include "PlayerCharacter.h"
 
 void APlatformerGameMode::HandlePlayerDeath(APlayerCharacter* Player)
@@ -11,11 +13,17 @@ void APlatformerGameMode::HandlePlayerDeath(APlayerCharacter* Player)
 	ReturnToMapStartMs = FGameClock::NowMs();
 }
 
+void APlatformerGameMode::OpenNextLevel() const
+{
+	if (NextLevel.empty()) DebugOut(L"[ERROR] the scene's [GAMEMODE] names no next level\n");
+	else UGameInstance::Get().OpenLevel(NextLevel);
+}
+
 void APlatformerGameMode::Tick(float DeltaMs)
 {
 	if (ReturnToMapStartMs != (ULONGLONG)-1 && FGameClock::NowMs() - ReturnToMapStartMs > MARIO_SWITCH_SCENE_OVERWORLD_TIME)
 	{
 		ReturnToMapStartMs = (ULONGLONG)-1;
-		CGame::GetInstance()->InitiateSwitchScene(SCENE_INTRO);
+		OpenNextLevel();
 	}
 }

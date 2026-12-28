@@ -1,6 +1,7 @@
 # The rules of this scene (see CPlayScene::_ParseSection_GAMEMODE)
 [GAMEMODE]
-TitleGameMode
+# class	next level (Start)
+TitleGameMode	WorldMap
 
 # list of object assets to load in this scene
 [ASSETS]

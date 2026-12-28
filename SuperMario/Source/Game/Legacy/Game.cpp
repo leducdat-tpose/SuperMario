@@ -10,6 +10,7 @@
 #include "PlayScene.h"
 #include "Effects.h"
 #include "AssetManager.h"
+#include "GameInstance.h"
 #include "DataManager.h"
 #include "AutomationDriver.h"
 #include "InputRecorder.h"
@@ -510,8 +511,8 @@ void CGame::_ParseSection_SETTINGS(string line)
 	vector<string> tokens = split(line);
 
 	if (tokens.size() < 2) return;
-	if (tokens[0] == "start")
-		next_scene = atoi(tokens[1].c_str());
+	// start: the first level, by name (resolved once [SCENES] is read).
+	if (tokens[0] == "start") startLevelName = tokens[1];
 }
 
 void CGame::_ParseSection_TEXTURES(string line)
@@ -536,6 +537,7 @@ void CGame::_ParseSection_SCENES(string line)
 	
 	LPSCENE scene = new CPlayScene(id, path);
 	scenes[id] = scene;
+	if (tokens.size() >= 3) UGameInstance::Get().RegisterLevel(tokens[2], id);
 }
 
 /*
@@ -580,6 +582,8 @@ void CGame::Load(LPCWSTR gameFile)
 		}
 	}
 	f.close();
+	next_scene = UGameInstance::Get().FindLevelId(startLevelName);
+	if (next_scene < 0) DebugOut(L"[ERROR] start level %hs is not in [SCENES]\n", startLevelName.c_str());
 
 	DebugOut(L"[INFO] Loading game file : %s has been loaded successfully\n", gameFile);
 

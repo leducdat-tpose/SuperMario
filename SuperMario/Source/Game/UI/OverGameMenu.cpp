@@ -5,6 +5,7 @@
 #include "DebugIds.h"
 #include "Game.h"
 #include "IntroScene.h"
+#include "PlatformerGameMode.h"
 #include "PlayScene.h"
 #include "Sprites.h"
 #include "World.h"
@@ -68,6 +69,7 @@ void AOverGameMenu::RunOption()
 	bEnabled = false;
 	CDataManager::getInstance()->ResetData();
 	CGame::GetInstance()->SetIsGameOver(-1);
-	if (CPlayScene* Scene = CPlayScene::GetCurrent()) Scene->ResetCurrentIdPath();
-	if (Option == OPTION_END) CGame::GetInstance()->InitiateSwitchScene(SCENE_TITLE);
+	CPlayScene* Scene = CPlayScene::GetCurrent();
+	if (Scene != nullptr) Scene->ResetCurrentIdPath();
+	if (Option == OPTION_END && Scene != nullptr) Scene->GetGameMode()->OpenNextLevel();
 }

@@ -210,6 +210,9 @@
     <ClInclude Include="Source\Game\Gameplay\ActorClassRegistry.h">
       <Filter>Source\Game\Gameplay</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\GameInstance.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h">
       <Filter>Source\Game\Gameplay</Filter>
     </ClInclude>
@@ -421,6 +424,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp">
       <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Gameplay\GameInstance.cpp">
+      <Filter>Source\Game\Gameplay</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp">
       <Filter>Source\Game\Gameplay</Filter>

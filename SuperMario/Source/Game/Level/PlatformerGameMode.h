@@ -3,6 +3,8 @@
 #include "GameClock.h"
 #include "GameModeBase.h"
 
+#include <string>
+
 class APlayerCharacter;
 
 /*
@@ -29,8 +31,16 @@ public:
 	// The HUD counts the level time.
 	virtual bool CountsLevelTime() const { return true; }
 
+	// Where the scene leads ([GAMEMODE] Class NextLevel): a level goes back to the world map when the
+	// player dies or finishes it, the title opens the world map, the world map's game over "end"
+	// goes to the title.
+	const std::string& GetNextLevel() const { return NextLevel; }
+	void SetNextLevel(const std::string& InNextLevel) { NextLevel = InNextLevel; }
+	void OpenNextLevel() const;
+
 private:
 	ULONGLONG ReturnToMapStartMs = (ULONGLONG)-1;
+	std::string NextLevel;
 };
 
 // The world map: walk the path between levels, Jump enters one.

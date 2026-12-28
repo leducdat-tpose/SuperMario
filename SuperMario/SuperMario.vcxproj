@@ -125,6 +125,7 @@
     <ClInclude Include="Source\Game\Enemies\Koopas.h" />
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h" />
     <ClInclude Include="Source\Game\Gameplay\ActorClassRegistry.h" />
+    <ClInclude Include="Source\Game\Gameplay\GameInstance.h" />
     <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Gameplay\ItemFactory.h" />
     <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h" />
@@ -197,6 +198,7 @@
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
     <ClCompile Include="Source\Game\Enemies\Koopas.cpp" />
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp" />
+    <ClCompile Include="Source\Game\Gameplay\GameInstance.cpp" />
     <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
     <ClCompile Include="Source\Game\Items\Mushroom.cpp" />

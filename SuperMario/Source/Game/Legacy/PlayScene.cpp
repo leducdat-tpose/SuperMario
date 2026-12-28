@@ -34,6 +34,7 @@
 #include "OverGameMenu.h"
 
 #include "ActorClassRegistry.h"
+#include "GameInstance.h"
 #include "PlatformerGameMode.h"
 #include "PlatformerPlayerController.h"
 #include "World.h"
@@ -211,9 +212,9 @@ void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
 	int directDown = atoi(tokens[4].c_str());
 	int directRight = atoi(tokens[5].c_str());
 	int directLeft = atoi(tokens[6].c_str());
-	int scene_id = atoi(tokens[7].c_str());
-	CPath* path = new CPath(idPath, pathX, pathY, directUp, directDown, directRight, directLeft, scene_id);
-	if (CDataManager::getInstance()->getIsFinishStage(scene_id))
+	// The level the node enters, by name ("-": none).
+	CPath* path = new CPath(idPath, pathX, pathY, directUp, directDown, directRight, directLeft, tokens[7]);
+	if (path->HasLevel() && CDataManager::getInstance()->getIsFinishStage(UGameInstance::Get().FindLevelId(tokens[7])))
 	{
 		world->SpawnActor<AIntroSceneEntity>(FVector2D(pathX, pathY))->Init(ENTITY_TYPE_FINISH_MARK);
 	}
@@ -362,6 +363,7 @@ void CPlayScene::_ParseSection_GAMEMODE(string line)
 		DebugOut(L"[ERROR] Unknown game mode %hs\n", tokens[0].c_str());
 		return;
 	}
+	if (tokens.size() >= 2) gameMode->SetNextLevel(tokens[1]);
 	world->SetGameMode(gameMode);
 }
 

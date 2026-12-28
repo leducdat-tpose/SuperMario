@@ -62,12 +62,6 @@
 
 #define OBJECT_TYPE_PLAYER_INFORMATION 200
 
-enum SCENE
-{
-	SCENE_MENU = 0,
-	SCENE_1 = 1,
-	SCENE_2 = 2
-};
 
 #define ID_SPRITE_TILE 0
 

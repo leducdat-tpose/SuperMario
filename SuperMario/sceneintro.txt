@@ -1,6 +1,7 @@
 # The rules of this scene (see CPlayScene::_ParseSection_GAMEMODE)
 [GAMEMODE]
-WorldMapGameMode
+# class	next level (game over, End)
+WorldMapGameMode	Title
 
 # list of object assets to load in this scene
 [ASSETS]
@@ -78,9 +79,10 @@ WorldMapTree	254	148
 HelpMessage	238	100
 
 [PATHOVERWORLD]
-0	62	52	0	0	1	0	0
-1	94	52	1	0	0	-1	0
-2	94	20	0	-1	0	0	1
+# node	x	y	up	down	right	left	level (- for none)
+0	62	52	0	0	1	0	-
+1	94	52	1	0	0	-1	-
+2	94	20	0	-1	0	0	Level1
 
 [OBJECTS]
 # MARIO

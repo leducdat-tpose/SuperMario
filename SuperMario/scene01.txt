@@ -1,6 +1,7 @@
 # The rules of this scene (see CPlayScene::_ParseSection_GAMEMODE)
 [GAMEMODE]
-PlatformerGameMode
+# class	next level (after death or the goal)
+PlatformerGameMode	WorldMap
 
 # list of object assets to load in this scene
 [ASSETS]
