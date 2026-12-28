@@ -28,6 +28,18 @@ bool FInputMap::IsActionDown(const std::string& Action, const std::function<bool
 	return false;
 }
 
+std::vector<std::string> FInputMap::GetActions() const
+{
+	std::vector<std::string> Out;
+	for (const FMapping& Mapping : Mappings)
+	{
+		bool bSeen = false;
+		for (const std::string& Name : Out) bSeen = bSeen || Name == Mapping.Action;
+		if (!bSeen) Out.push_back(Mapping.Action);
+	}
+	return Out;
+}
+
 bool FInputMap::HasAction(const std::string& Action) const
 {
 	for (const FMapping& Mapping : Mappings)

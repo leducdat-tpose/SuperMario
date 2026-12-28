@@ -16,7 +16,8 @@ class CPlayScene;
 	A pressed action is handled by the first context that applies, in this order: the title screen
 	(Start), the game over menu (Up, Down, Start), the world map (moving on the path, Jump enters
 	the level), a paused game (only Start), playing (Down sits, Jump jumps/flies, Run, Start
-	pauses, cheats). Keys released while paused are delivered when the game resumes.
+	pauses, cheats). Keys released while paused are delivered when the game resumes (the queue
+	belongs to this scene's controller, so it is dropped when the scene unloads).
 */
 class APlatformerPlayerController : public APlayerController
 {

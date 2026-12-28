@@ -20,6 +20,8 @@ public:
 	// Whether any key of Action is held, as IsKeyDown reports it.
 	bool IsActionDown(const std::string& Action, const std::function<bool(int)>& IsKeyDown) const;
 	bool HasAction(const std::string& Action) const;
+	// Every action name, once each, in mapping order.
+	std::vector<std::string> GetActions() const;
 
 private:
 	struct FMapping

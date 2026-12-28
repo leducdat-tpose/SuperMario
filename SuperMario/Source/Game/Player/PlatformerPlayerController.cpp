@@ -9,11 +9,6 @@
 #include "PlayScene.h"
 #include "debug.h"
 
-static const char* const AllActions[] = {
-	"Left", "Right", "Up", "Down", "Jump", "Run", "Start",
-	"Debug.Small", "Debug.Big", "Debug.Tail", "Debug.Die", "Debug.SecretRoom", "Debug.BoundingBoxes",
-	"Debug.Overlay", "Debug.WorldMap", "Debug.Position"
-};
 
 void APlatformerPlayerController::MakeDefaultInputMap(FInputMap& Map)
 {
@@ -37,9 +32,8 @@ void APlatformerPlayerController::MakeDefaultInputMap(FInputMap& Map)
 
 void APlatformerPlayerController::SetupInputComponent()
 {
-	for (const char* Action : AllActions)
+	for (const std::string& Name : InputMap.GetActions())
 	{
-		std::string Name = Action;
 		InputComponent->BindAction(Name, EInputEvent::Pressed, [this, Name]() { OnPressed(Name); });
 		InputComponent->BindAction(Name, EInputEvent::Released, [this, Name]() { OnReleased(Name); });
 	}
@@ -50,11 +44,8 @@ CPlayScene* APlatformerPlayerController::GetScene() const
 	return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
 }
 
-AMario* APlatformerPlayerController::GetMario() const
-{
-	CPlayScene* Scene = GetScene();
-	return Scene != nullptr ? Scene->GetMario() : nullptr;
-}
+// The possessed pawn (the scene's player).
+AMario* APlatformerPlayerController::GetMario() const { return GetPawnAs<AMario>(); }
 
 void APlatformerPlayerController::InputKey(int Key, EInputEvent Event)
 {
@@ -72,7 +63,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr) return;
-	AMario* Mario = Scene->GetMario();
+	AMario* Mario = GetMario();
 	if (Scene->GetId() == SCENE_TITLE)
 	{
 		if (Action == "Start") Game->InitiateSwitchScene(SCENE_INTRO);
@@ -156,7 +147,7 @@ void APlatformerPlayerController::OnReleased(const std::string& Action)
 {
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr || Scene->GetId() == SCENE_INTRO) return;
-	AMario* Mario = Scene->GetMario();
+	AMario* Mario = GetMario();
 	if (Action == "Jump")
 	{
 		Mario->bKeyJumpDown = false;
@@ -175,7 +166,7 @@ void APlatformerPlayerController::ProcessHeldInput(const std::function<bool(int)
 {
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr || Scene->GetId() == SCENE_INTRO) return;
-	AMario* Mario = Scene->GetMario();
+	AMario* Mario = GetMario();
 	// No movement input while paused (key releases are still handled).
 	if (CGame::GetInstance()->GetIsPauseGame() == 1) return;
 	auto Held = [&](const char* Action) { return InputMap.IsActionDown(Action, IsKeyDown); };

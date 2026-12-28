@@ -743,6 +743,7 @@ void CPlayScene::Unload()
 	listPaths.clear();
 	// These pointed into the deleted objects and the freed world.
 	player = NULL;
+	playerController = nullptr;
 	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;
