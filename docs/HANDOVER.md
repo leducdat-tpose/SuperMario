@@ -2,7 +2,7 @@
 
 File này dành cho agent tiếp quản. Đọc hết trước khi sửa code. Kế hoạch đầy đủ ở [REFACTOR_PLAN.md](REFACTOR_PLAN.md); file này nói **đang ở đâu, làm thế nào, và làm gì tiếp**.
 
-Cập nhật: 2026-12-28, HEAD `457669d` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
+Cập nhật: 2026-12-28, HEAD `0850baa` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
 
 ---
 
@@ -32,7 +32,7 @@ python Tools\Automation\run_tests.py
 - **Thêm / xoá file .cpp/.h** → chạy `python Tools/Project/sync_project.py` để đồng bộ `.vcxproj` (giữ nguyên `/w14263` trong AdditionalOptions — cảnh báo hàm che hàm virtual, rất hữu ích khi port).
 - `run_tests.py`: selftest engine (98 check) + 26 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
 - **Không build lại trong lúc test đang chạy nền** (thay exe giữa chừng → kết quả sai).
-- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `457669d`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
+- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `0850baa`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
 
 ### Đọc golden
 
@@ -48,8 +48,8 @@ Mọi object của scene là actor trong `UWorld` của `CPlayScene`; không cò
 Thư mục:
 
 - `SuperMario/Source/Engine/` — `Core` (MathTypes, Delegate, Log, DebugIds, GameClock, Coverage), `GameFramework` (Object, Actor, ActorComponent, SceneComponent), `Components` (BoxComponent, PlatformerMovementComponent), `Physics` (FCollisionSystem), `World` (UWorld, FTimerManager), `Engine` (UGameEngine), `Launch/main.cpp`, `Tests`.
-- `SuperMario/Source/Game/` — `Actors` (ABoxMoverActor, RoleLookup, BoundingBoxDraw), `Enemies`, `Items`, `Level`, `Player` (AMario, AHitBox), `Effects` (AEffects, FEffectPool), `UI` (AHud, AOverGameMenu), `WorldMap` (AIntroScene, AIntroSceneEntity, CPath), `Automation`, `Legacy`.
-- Còn trong `Legacy/`: `CPlayScene` / `CScene` (loader + vòng update), `CGame`, `CDataManager`, `CSampleKeyHandler`, `FItemFactory`, `GameplayInterfaces.h`, `PlayerTypes.h`, sprite/texture/animation/tilemap, `Define.h` / `AssetIDs.h`.
+- `SuperMario/Source/Game/` — `Actors` (AGameplayActor + AEnemyBase / APickupBase / ABlockBase, RoleLookup, GameplayStatics, BoundingBoxDraw), `Gameplay` (GameplayInterfaces, PlayerTypes, FItemFactory), `Render` (sprite/texture/animation/tilemap D3D10), `Assets` (UAssetManager, UFlipbook, UFlipbookComponent), `Enemies`, `Items`, `Level`, `Player` (AMario, AHitBox), `Effects` (AEffects, FEffectPool), `UI` (AHud, AOverGameMenu), `WorldMap` (AIntroScene, AIntroSceneEntity, CPath), `Automation`, `Legacy`.
+- Còn trong `Legacy/`: `CPlayScene` / `CScene` (loader + vòng update), `CGame`, `CDataManager`, `Define.h` / `AssetIDs.h`, `Utils`, `debug`. Engine có `Cast<T>` (`Casts.h`); `Source/Game` không còn `dynamic_cast`.
 
 Cơ chế quan trọng:
 
@@ -66,12 +66,13 @@ Cơ chế quan trọng:
 
 ## 5. Đã xong gần đây
 
-`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*` · Phase 4: `b6bbab9` `APawn`/`ACharacter`/`APlayerCharacter` (log đổi tên `Mario` → `PlayerCharacter`) · `3d03ecc` `UPowerForm` · `0c82627` `UPlayerFlightComponent` · `457669d` GameMode xử lý chết. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
+`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*` · Phase 4: `b6bbab9` `APawn`/`ACharacter`/`APlayerCharacter` (log đổi tên `Mario` → `PlayerCharacter`) · `3d03ecc` `UPowerForm` · `0c82627` `UPlayerFlightComponent` · `457669d` GameMode xử lý chết · Phase 5: `0add7d6` `Cast<T>`, `ApplyDamage` · `9512d82` base class actor · `0850baa` dọn `Legacy/`. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
 
 ## 6. Việc tiếp theo
 
 1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
-2. Phase 4 — phần còn lại (đã làm: pawn/character, power form, flight, game mode; golden giống từng byte):
+2. Phase 5 — còn lại: volume (`AKillVolume` thay `y > 624`, `ACameraBoundsVolume` thay số cứng của camera) làm cùng Phase 6; `UWingComponent` (cánh của paragoomba / parakoopa); không đổi tên class sang tên chung (chỉ làm đổi tên log).
+3. Phase 4 — phần còn lại (đã làm: pawn/character, power form, flight, game mode; golden giống từng byte):
    - **Không** gộp cờ thành một enum `EPlayerAction`: kick / attack / ngồi / transform / chết / bay chồng lên nhau (ngồi khi đang biến hình hoặc chết, đá khi đang chạy…), một enum sẽ đổi hành vi. Nếu muốn làm, đó là thay đổi hành vi có chủ ý: cần so log có sai số (±1 px, sự kiện giống hệt) và ghi lại golden.
    - `PlayerCharacter.cpp` ~490 dòng (mục tiêu plan < 400): có thể tách tiếp transform, cầm mai, timer kick/attack.
    - Đuôi vẫn là actor `AHitBox` (plan: component). Đổi sang component sẽ bỏ id của hitbox → mọi id sau đó lệch → cần so log có ánh xạ id.
