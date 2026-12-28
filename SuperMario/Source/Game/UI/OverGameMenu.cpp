@@ -8,7 +8,7 @@
 #include "Renderer.h"
 #include "IntroScene.h"
 #include "PlatformerGameMode.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "Sprites.h"
 #include "World.h"
 
@@ -71,7 +71,7 @@ void AOverGameMenu::RunOption()
 	bEnabled = false;
 	CDataManager::getInstance()->ResetData();
 	UGameInstance::Get().SetIsGameOver(-1);
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	if (Scene != nullptr) Scene->ResetCurrentIdPath();
 	if (Option == OPTION_END && Scene != nullptr) Scene->GetGameMode()->OpenNextLevel();
 }

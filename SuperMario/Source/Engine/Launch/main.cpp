@@ -9,8 +9,7 @@
 		2/ Handle multiple scenes in game
 
 	Key classes/functions:
-		CScene
-		CPlayScene
+		ULevel
 
 
 HOW TO INSTALL Microsoft.DXSDK.D3DX

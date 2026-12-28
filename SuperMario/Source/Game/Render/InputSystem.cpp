@@ -1,6 +1,8 @@
 #include "InputSystem.h"
 
 #include "AutomationDriver.h"
+#include "Controller.h"
+#include "Level.h"
 #include "InputRecorder.h"
 #include "debug.h"
 
@@ -8,6 +10,24 @@ FInputSystem& FInputSystem::Get()
 {
 	static FInputSystem Instance;
 	return Instance;
+}
+
+// The current level's player controller (none before the first level, or between levels).
+static APlayerController* GetPlayerController()
+{
+	ULevel* Level = ULevel::GetCurrent();
+	return Level != nullptr ? Level->GetPlayerController() : nullptr;
+}
+
+void FInputSystem::DeliverHeldKeys()
+{
+	if (APlayerController* Controller = GetPlayerController())
+		Controller->ProcessHeldInput([this](int Key) { return IsKeyDown(Key) != 0; });
+}
+
+void FInputSystem::DeliverKey(EInputEvent Event, int KeyCode)
+{
+	if (APlayerController* Controller = GetPlayerController()) Controller->InputKey(KeyCode, Event);
 }
 
 int FInputSystem::IsKeyDown(int KeyCode)
@@ -92,7 +112,7 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		memcpy(keyStates, automation->GetKeyStates(), sizeof(keyStates));
 
 		FInputRecorder::Get()->SetKeyStates(keyStates);
-		keyHandler->KeyState((BYTE*)&keyStates);
+		DeliverHeldKeys();
 		if (!bDeliverEvents) return;
 
 		if (automation->HasFrameEvents())
@@ -101,8 +121,8 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 			for (const auto& keyEvent : automation->GetFrameEvents())
 			{
 				FInputRecorder::Get()->AddEvent(keyEvent.first, keyEvent.second);
-				if (keyEvent.second) keyHandler->OnKeyDown(keyEvent.first);
-				else keyHandler->OnKeyUp(keyEvent.first);
+				if (keyEvent.second) DeliverKey(EInputEvent::Pressed, keyEvent.first);
+				else DeliverKey(EInputEvent::Released, keyEvent.first);
 			}
 			return;
 		}
@@ -112,8 +132,8 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		{
 			bool wasDown = (deliveredKeyStates[keyCode] & 0x80) != 0;
 			bool isDown = (keyStates[keyCode] & 0x80) != 0;
-			if (isDown && !wasDown) { FInputRecorder::Get()->AddEvent(keyCode, true); keyHandler->OnKeyDown(keyCode); }
-			else if (!isDown && wasDown) { FInputRecorder::Get()->AddEvent(keyCode, false); keyHandler->OnKeyUp(keyCode); }
+			if (isDown && !wasDown) { FInputRecorder::Get()->AddEvent(keyCode, true); DeliverKey(EInputEvent::Pressed, keyCode); }
+			else if (!isDown && wasDown) { FInputRecorder::Get()->AddEvent(keyCode, false); DeliverKey(EInputEvent::Released, keyCode); }
 		}
 		memcpy(deliveredKeyStates, keyStates, sizeof(keyStates));
 		return;
@@ -146,7 +166,7 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 	}
 
 	FInputRecorder::Get()->SetKeyStates(keyStates);
-	keyHandler->KeyState((BYTE*)&keyStates);
+	DeliverHeldKeys();
 	if (!bDeliverEvents) return;	// buffered events stay queued for the next frame's first step
 
 	// Collect all buffered events
@@ -165,8 +185,8 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		int KeyState = keyEvents[i].dwData;
 		FInputRecorder::Get()->AddEvent(KeyCode, (KeyState & 0x80) > 0);
 		if ((KeyState & 0x80) > 0)
-			keyHandler->OnKeyDown(KeyCode);
+			DeliverKey(EInputEvent::Pressed, KeyCode);
 		else
-			keyHandler->OnKeyUp(KeyCode);
+			DeliverKey(EInputEvent::Released, KeyCode);
 	}
 }

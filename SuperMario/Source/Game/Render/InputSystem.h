@@ -4,15 +4,16 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 
-#include "KeyEventHandler.h"
+#include "InputComponent.h"
 
 #define KEYBOARD_BUFFER_SIZE 1024
 #define KEYBOARD_STATE_SIZE 256
 
 /*
 	FInputSystem - the keyboard (DirectInput; moved out of the legacy CGame, unchanged), or the
-	automation's scripted keys. Held keys go to the key handler every step, key events on the first
-	step of a frame (ProcessKeyboard); the inputs are recorded for replays.
+	automation's scripted keys. Held keys are delivered every step, key events on the first
+	step of a frame (ProcessKeyboard), to the current level's player controller; the inputs are
+	recorded for replays.
 */
 class FInputSystem
 {
@@ -23,7 +24,6 @@ public:
 	void InitKeyboard();
 	int IsKeyDown(int KeyCode);
 	void ProcessKeyboard(bool bDeliverEvents = true);
-	void SetKeyHandler(LPKEYEVENTHANDLER handler) { keyHandler = handler; }
 
 private:
 	HWND hWnd = NULL;
@@ -33,5 +33,7 @@ private:
 	BYTE keyStates[KEYBOARD_STATE_SIZE] = {};			// DirectInput keyboard state buffer
 	BYTE deliveredKeyStates[KEYBOARD_STATE_SIZE] = {};	// scripted input: states when events were last delivered
 	DIDEVICEOBJECTDATA keyEvents[KEYBOARD_BUFFER_SIZE];	// Buffered keyboard data
-	LPKEYEVENTHANDLER keyHandler = NULL;
+	// To the current level's player controller: held keys (ProcessHeldInput) and key events (InputKey).
+	void DeliverHeldKeys();
+	void DeliverKey(EInputEvent Event, int KeyCode);
 };

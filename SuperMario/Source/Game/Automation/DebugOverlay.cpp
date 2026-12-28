@@ -5,7 +5,7 @@
 #include "GameInstance.h"
 #include "InputSystem.h"
 #include "Renderer.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "World.h"
 
 FDebugOverlay* FDebugOverlay::Get()
@@ -30,7 +30,7 @@ void FDebugOverlay::Render()
 	if (Font == nullptr) return;
 
 	int ObjectCount = -1;
-	if (CPlayScene* Scene = CPlayScene::GetCurrent())
+	if (ULevel* Scene = ULevel::GetCurrent())
 	{
 		ObjectCount = 0;
 		if (UWorld* World = Scene->GetWorld())

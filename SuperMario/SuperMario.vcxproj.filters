@@ -243,15 +243,6 @@
     <ClInclude Include="Source\Game\Legacy\Define.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\PlayScene.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Scene.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Utils.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -262,6 +253,9 @@
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Level\HiddenButton.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\Level.h">
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Level\LuckyBox.h">
@@ -449,9 +443,6 @@
     <ClCompile Include="Source\Game\Legacy\debug.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Utils.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -462,6 +453,9 @@
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Level\HiddenButton.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\Level.cpp">
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Level\LuckyBox.cpp">

@@ -136,13 +136,11 @@
     <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
-    <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
-    <ClInclude Include="Source\Game\Legacy\Scene.h" />
     <ClInclude Include="Source\Game\Legacy\Utils.h" />
     <ClInclude Include="Source\Game\Level\Brick.h" />
     <ClInclude Include="Source\Game\Level\Ground.h" />
     <ClInclude Include="Source\Game\Level\HiddenButton.h" />
+    <ClInclude Include="Source\Game\Level\Level.h" />
     <ClInclude Include="Source\Game\Level\LuckyBox.h" />
     <ClInclude Include="Source\Game\Level\Platform.h" />
     <ClInclude Include="Source\Game\Level\PlatformerGameMode.h" />
@@ -206,11 +204,11 @@
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
-    <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
     <ClCompile Include="Source\Game\Level\Brick.cpp" />
     <ClCompile Include="Source\Game\Level\Ground.cpp" />
     <ClCompile Include="Source\Game\Level\HiddenButton.cpp" />
+    <ClCompile Include="Source\Game\Level\Level.cpp" />
     <ClCompile Include="Source\Game\Level\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Level\Platform.cpp" />
     <ClCompile Include="Source\Game\Level\PlatformerGameMode.cpp" />

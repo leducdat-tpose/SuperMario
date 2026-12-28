@@ -8,7 +8,7 @@
 #include "InputSystem.h"
 #include "Renderer.h"
 #include "Textures.h"
-#include "Scene.h"
+#include "Object.h"
 #include "Animations.h"
 #include "Sprites.h"
 #include "PlayerCharacter.h"
@@ -24,8 +24,15 @@
 class UWorld;
 class ICollider;
 
-class CPlayScene : public CScene
+/*
+	ULevel - one level of the game (a scene file: the title, the world map, a stage): its actors in a
+	UWorld, its tile map, its settings and rules (the game mode). UGameInstance creates every level
+	at start-up and loads the current one (Load / Unload); the engine updates and draws it.
+*/
+class ULevel : public UObject
 {
+	int id;
+	LPCWSTR sceneFilePath;
 	CTextures* textures = CTextures::GetInstance();
 	CAnimations* animations = CAnimations::GetInstance();
 	vector<vector<LPSPRITE>> map;
@@ -97,12 +104,13 @@ protected:
 	void LoadMap(LPCWSTR filePath);
 	void RenderMap();
 public:
-	CPlayScene(int id, LPCWSTR filePath);
-	~CPlayScene();
-	virtual void Load();
-	virtual void Update(DWORD dt);
-	virtual void Render();
-	virtual void Unload();
+	ULevel(int id, LPCWSTR filePath);
+	~ULevel();
+	void Load();
+	void Update(DWORD dt);
+	void Render();
+	void Unload();
+	int GetId() const { return id; }
 
 	// The player class itself, for the code that drives or shows it (keys, HUD, automation, state
 	// log, camera). Gameplay code uses GetPlayerFacade. The world owns it and it is never destroyed
@@ -114,7 +122,7 @@ public:
 	// The current play scene's player facade, or nullptr.
 	static IPlayer* GetCurrentPlayer();
 	// The current scene if it is a play scene, or nullptr.
-	static CPlayScene* GetCurrent();
+	static ULevel* GetCurrent();
 	class AHiddenButton* GetHiddenButton() const;
 	class AOverGameMenu* GetGameOverMenu() const { return gameOverMenu; }
 	void SetIsDone(bool isDoneScene) { this->isDoneScene = isDoneScene; }
@@ -137,5 +145,5 @@ public:
 	void SetPlayerPositionOnPath();
 };
 
-typedef CPlayScene* LPPLAYSCENE;
+
 

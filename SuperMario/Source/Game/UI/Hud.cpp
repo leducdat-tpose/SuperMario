@@ -10,7 +10,7 @@
 #include "Renderer.h"
 #include "PlayerCharacter.h"
 #include "PlatformerGameMode.h"
-#include "PlayScene.h"
+#include "Level.h"
 
 AHud::AHud()
 {
@@ -44,7 +44,7 @@ void AHud::UpdateIndex()
 
 void AHud::UpdateHud(float DeltaMs)
 {
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	UpdateIndex();
 	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetGameMode()->CountsLevelTime() && UGameInstance::Get().GetIsPauseGame() == -1)
@@ -71,7 +71,7 @@ void AHud::UpdateHud(float DeltaMs)
 
 void AHud::Render() const
 {
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	FVector2D Location = GetActorLocation();
 	float PosHudX = Location.X, PosHudY = Location.Y;

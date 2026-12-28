@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-class CPlayScene;
+class ULevel;
 
 /*
 	FActorClassRegistry - the object classes a scene file can name in its [OBJECTS] section
@@ -15,7 +15,7 @@ class CPlayScene;
 class FActorClassRegistry
 {
 public:
-	using FSpawnFunction = std::function<void(CPlayScene& Scene, float X, float Y, const std::vector<std::string>& Fields)>;
+	using FSpawnFunction = std::function<void(ULevel& Scene, float X, float Y, const std::vector<std::string>& Fields)>;
 
 	void Register(const std::string& ClassName, FSpawnFunction Spawn) { Classes[ClassName] = std::move(Spawn); }
 	// The spawn function of ClassName, or nullptr.

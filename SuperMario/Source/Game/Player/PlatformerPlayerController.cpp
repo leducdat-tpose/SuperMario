@@ -10,7 +10,7 @@
 #include "OverGameMenu.h"
 #include "GameInstance.h"
 #include "PlatformerGameMode.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "debug.h"
 
 
@@ -43,9 +43,9 @@ void APlatformerPlayerController::SetupInputComponent()
 	}
 }
 
-CPlayScene* APlatformerPlayerController::GetScene() const
+ULevel* APlatformerPlayerController::GetScene() const
 {
-	return CPlayScene::GetCurrent();
+	return ULevel::GetCurrent();
 }
 
 // The possessed pawn (the scene's player).
@@ -64,7 +64,7 @@ void APlatformerPlayerController::InputKey(int Key, EInputEvent Event)
 
 void APlatformerPlayerController::OnPressed(const std::string& Action)
 {
-	CPlayScene* Scene = GetScene();
+	ULevel* Scene = GetScene();
 	if (Scene == nullptr) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	if (Scene->GetGameMode()->StartOpensWorldMap())
@@ -111,7 +111,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	else if (Action == "Run") Mario->bKeyRunDown = true;
 	else if (Action == "Start")
 	{
-		// Pausing stops the world in CPlayScene::Update and the game clock in UGameEngine.
+		// Pausing stops the world in ULevel::Update and the game clock in UGameEngine.
 		UGameInstance::Get().PauseGame();
 		if (UGameInstance::Get().GetIsPauseGame() != 1)
 		{
@@ -148,7 +148,7 @@ void APlatformerPlayerController::OnDebugAction(const std::string& Action, APlay
 
 void APlatformerPlayerController::OnReleased(const std::string& Action)
 {
-	CPlayScene* Scene = GetScene();
+	ULevel* Scene = GetScene();
 	if (Scene == nullptr || Scene->GetGameMode()->UsesWorldMapControls()) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	if (Action == "Jump")
@@ -167,7 +167,7 @@ void APlatformerPlayerController::OnReleased(const std::string& Action)
 
 void APlatformerPlayerController::ProcessHeldInput(const std::function<bool(int)>& IsKeyDown)
 {
-	CPlayScene* Scene = GetScene();
+	ULevel* Scene = GetScene();
 	if (Scene == nullptr || Scene->GetGameMode()->UsesWorldMapControls()) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	// No movement input while paused (key releases are still handled).

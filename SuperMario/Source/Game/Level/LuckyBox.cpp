@@ -7,7 +7,7 @@
 #include "GameClock.h"
 #include "ItemFactory.h"
 #include "Koopas.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "PlayerTypes.h"
 
 ALuckyBox::ALuckyBox() : ABlockBase("LuckyBox")
@@ -93,7 +93,7 @@ void ALuckyBox::TakeDamage(const FDamageEvent& Damage)
 		Bump();
 		if (!bCollected)
 		{
-			IPlayer* Player = CPlayScene::GetCurrentPlayer();
+			IPlayer* Player = ULevel::GetCurrentPlayer();
 			if (Player == nullptr)
 			{
 				DebugOut(L"[ERROR] Collect coin in Koopas\n");

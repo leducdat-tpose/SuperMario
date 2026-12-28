@@ -8,6 +8,7 @@
 
 #include "debug.h"
 #include "GameInstance.h"
+#include "Level.h"
 #include "InputSystem.h"
 #include "Renderer.h"
 #include "AutomationDriver.h"
@@ -145,7 +146,7 @@ void UGameEngine::Render()
 	FLOAT NewBlendFactor[4] = { 0,0,0,0 };
 	pD3DDevice->OMSetBlendState(FRenderer::Get().GetAlphaBlending(), NewBlendFactor, 0xffffffff);
 
-	UGameInstance::Get().GetCurrentScene()->Render();
+	UGameInstance::Get().GetCurrentLevel()->Render();
 	FDebugOverlay::Get()->Render();
 	
 	spriteHandler->End();
@@ -167,7 +168,7 @@ void UGameEngine::RunStep(DWORD dt, bool bProcessInput, DWORD frameMs)
 	// Held keys every step, key events on the first step of the frame only.
 	FInputSystem::Get().ProcessKeyboard(bProcessInput);
 	FInputRecorder::Get()->EndFrame();
-	UGameInstance::Get().GetCurrentScene()->Update(dt);
+	UGameInstance::Get().GetCurrentLevel()->Update(dt);
 	FStateLog::Get()->WriteFrame();
 }
 

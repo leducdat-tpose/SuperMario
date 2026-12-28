@@ -6,7 +6,7 @@
 #include "Controller.h"
 
 class APlayerCharacter;
-class CPlayScene;
+class ULevel;
 
 /*
 	APlatformerPlayerController - the player's input in every scene (replaces the legacy
@@ -32,7 +32,7 @@ protected:
 	void SetupInputComponent() override;
 
 private:
-	CPlayScene* GetScene() const;
+	ULevel* GetScene() const;
 	APlayerCharacter* GetPlayerCharacter() const;
 	void OnPressed(const std::string& Action);
 	void OnReleased(const std::string& Action);

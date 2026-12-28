@@ -3,7 +3,7 @@
 #include "GameInstance.h"
 #include "InputSystem.h"
 #include "Renderer.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "PlayerCharacter.h"
 #include "DataManager.h"
 
@@ -60,7 +60,7 @@ void FStateLog::WriteFrame()
 	if (File == nullptr) return;
 	Frame++;
 
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	float CamX = 0, CamY = 0;
 	FRenderer::Get().GetCamPos(CamX, CamY);
 

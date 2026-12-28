@@ -10,7 +10,7 @@
 #include "BoundingBoxDraw.h"
 #include "PlayerCharacter.h"
 #include "Effects.h"
-#include "PlayScene.h"
+#include "Level.h"
 
 APiranhaPlant::APiranhaPlant() : AEnemyBase("PiranhaPlant")
 {
@@ -67,7 +67,7 @@ void APiranhaPlant::GoUpAndDown()
 
 void APiranhaPlant::CalPosPlayer()
 {
-	IPlayer* Player = CPlayScene::GetCurrentPlayer();
+	IPlayer* Player = ULevel::GetCurrentPlayer();
 	if (Player == nullptr) return;
 	float PlayerX = 0, PlayerY = 0;
 	Player->GetPlayerPosition(PlayerX, PlayerY);

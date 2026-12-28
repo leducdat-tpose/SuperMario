@@ -27,7 +27,7 @@
 	timers): during TearDown the world is half freed. Clean-up that needs the world goes in EndPlay.
 	Render draws actors sorted by (RenderLayer, spawn order).
 
-	CPlayScene owns the world and ticks its actors one by one in order-key order (TickActor).
+	ULevel owns the world and ticks its actors one by one in order-key order (TickActor).
 */
 class UWorld : public UObject
 {

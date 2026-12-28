@@ -10,7 +10,7 @@
 #include "ItemFactory.h"
 #include "Koopas.h"
 #include "Effects.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "World.h"
 
 ABrick::ABrick() : ABlockBase("Brick")
@@ -35,7 +35,7 @@ void ABrick::SetChangedToCoin(bool bInChanged)
 void ABrick::Tick(float DeltaMs)
 {
 	if (Type != TYPE_GOLD_BRICK) return;
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	AHiddenButton* HiddenButton = Scene != nullptr ? Scene->GetHiddenButton() : nullptr;
 	if (HiddenButton != nullptr && HiddenButton->IsClicked() && HiddenButton->IsEnabled() && !bChangedToCoin)
 	{

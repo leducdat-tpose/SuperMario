@@ -10,7 +10,7 @@
 #include "GameInstance.h"
 #include "InputSystem.h"
 #include "Renderer.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "PlayerCharacter.h"
 #include "DataManager.h"
 #include "InputRecorder.h"
@@ -373,7 +373,7 @@ struct FSceneEntity
 	AActor* Actor = nullptr;
 };
 
-static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
+static std::vector<FSceneEntity> GatherEntities(ULevel* Scene)
 {
 	std::vector<FSceneEntity> Out;
 	if (Scene == nullptr) return Out;
@@ -400,7 +400,7 @@ static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
 bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 {
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	const std::string& What = Arg(0);
 
 	if (What == "scene") return Scene != nullptr && Scene->GetId() == atoi(Arg(1).c_str());
@@ -437,7 +437,7 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 void FAutomationDriver::ExecuteAction(const FCommand& Command)
 {
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 
 	if (Command.Name == "bbox" || Command.Name == "overlay")
@@ -583,7 +583,7 @@ void FAutomationDriver::SaveBackBuffer(const std::string& Path)
 
 void FAutomationDriver::LogState(const std::string& Label)
 {
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	if (Scene == nullptr)
 	{
 		Log("[STATE] frame %d %s scene=? (not a play scene)", Frame, Label.c_str());
@@ -609,7 +609,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 
 void FAutomationDriver::LogObjects(float Radius)
 {
-	CPlayScene* Scene = CPlayScene::GetCurrent();
+	ULevel* Scene = ULevel::GetCurrent();
 	if (Scene == nullptr || Scene->GetPlayerCharacter() == nullptr) return;
 
 	float Px, Py;

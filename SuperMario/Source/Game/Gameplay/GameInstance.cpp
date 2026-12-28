@@ -8,7 +8,7 @@
 #include "Define.h"
 #include "Effects.h"
 #include "InputSystem.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "Sprites.h"
 #include "Textures.h"
 #include "Utils.h"
@@ -90,7 +90,7 @@ void UGameInstance::_ParseSection_SCENES(string line)
 	int id = atoi(tokens[0].c_str());
 	LPCWSTR path = ToLPCWSTR(tokens[1]);   // file: ASCII format (single-byte char) => Wide Char
 	
-	LPSCENE scene = new CPlayScene(id, path);
+	ULevel* scene = new ULevel(id, path);
 	scenes[id] = scene;
 	if (tokens.size() >= 3) RegisterLevel(tokens[2], id);
 }
@@ -150,15 +150,14 @@ void UGameInstance::SwitchScene()
 	// A new scene never starts paused (pause is global).
 	isPauseGame = -1;
 	// Nothing to unload before the first scene.
-	if (LPSCENE old = GetCurrentScene()) old->Unload();
+	if (ULevel* old = GetCurrentLevel()) old->Unload();
 	FEffectPool::Get().Reset();
 	CSprites::GetInstance()->Clear();
 	CAnimations::GetInstance()->Clear();
 	UAssetManager::Get().Clear();	// its flipbooks were the animations just freed
 
 	current_scene = next_scene;
-	LPSCENE s = scenes[next_scene];
-	FInputSystem::Get().SetKeyHandler(s->GetKeyEventHandler());
+	ULevel* s = scenes[next_scene];
 	s->Load();
 	FEffectPool::Get().Init();
 }

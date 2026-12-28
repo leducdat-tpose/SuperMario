@@ -56,7 +56,7 @@ void ARandomGadget::CollectGadget()
 	Collected = Distribution(Generator) * 10;
 	Accel.Y = RANDOMGADGET_GRAVITY;
 	DeleteStartMs = FGameClock::NowMs();
-	CDataManager::getInstance()->SetIsFinishStage(UGameInstance::Get().GetCurrentScene()->GetId(), true);
+	CDataManager::getInstance()->SetIsFinishStage(UGameInstance::Get().GetCurrentLevel()->GetId(), true);
 	CDataManager::getInstance()->UpdateGadget(Collected);
 }
 

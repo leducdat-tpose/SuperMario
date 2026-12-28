@@ -11,7 +11,7 @@
 #include "AssetIDs.h"
 
 
-#include "PlayScene.h"
+#include "Level.h"
 #include "Utils.h"
 #include "Textures.h"
 #include "Sprites.h"
@@ -44,32 +44,10 @@
 
 using namespace std;
 
-// Hands FInputSystem's key events to the scene's player controller.
-class CPlayerInputRouter : public CSceneKeyHandler
+ULevel::ULevel(int id, LPCWSTR filePath)
 {
-public:
-	explicit CPlayerInputRouter(CPlayScene* InScene) : CSceneKeyHandler(InScene), Scene(InScene) {}
-	void KeyState(BYTE* states) override
-	{
-		if (APlayerController* Controller = Scene->GetPlayerController())
-			Controller->ProcessHeldInput([](int Key) { return FInputSystem::Get().IsKeyDown(Key) != 0; });
-	}
-	void OnKeyDown(int KeyCode) override
-	{
-		if (APlayerController* Controller = Scene->GetPlayerController()) Controller->InputKey(KeyCode, EInputEvent::Pressed);
-	}
-	void OnKeyUp(int KeyCode) override
-	{
-		if (APlayerController* Controller = Scene->GetPlayerController()) Controller->InputKey(KeyCode, EInputEvent::Released);
-	}
-
-private:
-	CPlayScene* Scene;
-};
-
-CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
-	CScene(id, filePath)
-{
+	this->id = id;
+	this->sceneFilePath = filePath;
 	player = NULL;
 	playerController = nullptr;
 	gameMode = nullptr;
@@ -77,7 +55,6 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 	hud = NULL;
 	gameOverMenu = NULL;
 	cameraIndexFollowY = 0;
-	key_handler = new CPlayerInputRouter(this);
 	numsRowInMap = 0;
 	numsColInMap = 0;
 	currentIdPath = 0;
@@ -97,7 +74,7 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 
 #define MAX_SCENE_LINE 1024
 
-void CPlayScene::_ParseSection_SPRITES(string line)
+void ULevel::_ParseSection_SPRITES(string line)
 {
 	vector<string> tokens = split(line);
 
@@ -120,7 +97,7 @@ void CPlayScene::_ParseSection_SPRITES(string line)
 	CSprites::GetInstance()->Add(ID, l, t, r, b, tex);
 }
 
-void CPlayScene::_ParseSection_ASSETS(string line)
+void ULevel::_ParseSection_ASSETS(string line)
 {
 	vector<string> tokens = split(line);
 
@@ -134,7 +111,7 @@ void CPlayScene::_ParseSection_ASSETS(string line)
 	else LoadAssets(path.c_str());
 }
 
-void CPlayScene::_ParseSection_ANIMATIONS(string line)
+void ULevel::_ParseSection_ANIMATIONS(string line)
 {
 	vector<string> tokens = split(line);
 
@@ -155,7 +132,7 @@ void CPlayScene::_ParseSection_ANIMATIONS(string line)
 	CAnimations::GetInstance()->Add(ani_id, ani);
 }
 
-void CPlayScene::_ParseSection_TILEMAP(string line)
+void ULevel::_ParseSection_TILEMAP(string line)
 {
 	vector<string> tokens = split(line);
 	if (tokens.size() < 8) return;
@@ -195,7 +172,7 @@ void CPlayScene::_ParseSection_TILEMAP(string line)
 	LoadMap(filePath);
 }
 
-void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
+void ULevel::_ParseSection_PATHOVERWORLD(string line) {
 	vector<string> tokens = split(line);
 	if (tokens.size() < 8) return;
 	int idPath = atoi(tokens[0].c_str());
@@ -220,14 +197,14 @@ void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
 */
 // The classes a scene file can name in [OBJECTS] (see FActorClassRegistry). Every object takes its
 // creation id when its line is read, in file order.
-const FActorClassRegistry& CPlayScene::GetObjectClasses()
+const FActorClassRegistry& ULevel::GetObjectClasses()
 {
 	static FActorClassRegistry Classes;
 	static bool bRegistered = false;
 	if (bRegistered) return Classes;
 	bRegistered = true;
 	using FFields = const vector<string>&;
-	Classes.Register("Player", [](CPlayScene& S, float X, float Y, FFields)
+	Classes.Register("Player", [](ULevel& S, float X, float Y, FFields)
 	{
 		if (S.player != NULL)
 		{
@@ -244,23 +221,23 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 		S.player->Init(S.GetGameMode()->UsesIntroPlayer());
 		DebugOut(L"[INFO] Player object has been created!\n");
 	});
-	Classes.Register("Goomba", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(false); });
-	Classes.Register("ParaGoomba", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(true); });
+	Classes.Register("Goomba", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(false); });
+	Classes.Register("ParaGoomba", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(true); });
 	// The koopa's sensor takes the next id.
-	Classes.Register("Koopas", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(false); });
-	Classes.Register("ParaKoopas", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(true); });
-	Classes.Register("Brick", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ABrick>(FVector2D(X, Y))->Init(TYPE_NORMAL_BRICK); });
-	Classes.Register("GoldBrick", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ABrick>(FVector2D(X, Y))->Init(TYPE_GOLD_BRICK); });
-	Classes.Register("Coin", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ACoin>(FVector2D(X, Y)); });
-	Classes.Register("LuckyBox", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ALuckyBox>(FVector2D(X, Y))->Init(OBJECT_TYPE_COIN); });
-	Classes.Register("LuckyBoxMushroom", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ALuckyBox>(FVector2D(X, Y))->Init(OBJECT_TYPE_MUSHROOM); });
-	Classes.Register("Mushroom", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AMushroom>(FVector2D(X, Y))->Init(false); });
-	Classes.Register("SuperLeaf", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ASuperLeaf>(FVector2D(X, Y))->Init(); });
-	Classes.Register("PiranhaPlant", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_SHOOT); });
-	Classes.Register("PiranhaPlantNoShoot", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT); });
-	Classes.Register("FireBall", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AFireBall>(FVector2D(X, Y))->Init(0, 0); });
+	Classes.Register("Koopas", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(false); });
+	Classes.Register("ParaKoopas", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(true); });
+	Classes.Register("Brick", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ABrick>(FVector2D(X, Y))->Init(TYPE_NORMAL_BRICK); });
+	Classes.Register("GoldBrick", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ABrick>(FVector2D(X, Y))->Init(TYPE_GOLD_BRICK); });
+	Classes.Register("Coin", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ACoin>(FVector2D(X, Y)); });
+	Classes.Register("LuckyBox", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ALuckyBox>(FVector2D(X, Y))->Init(OBJECT_TYPE_COIN); });
+	Classes.Register("LuckyBoxMushroom", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ALuckyBox>(FVector2D(X, Y))->Init(OBJECT_TYPE_MUSHROOM); });
+	Classes.Register("Mushroom", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AMushroom>(FVector2D(X, Y))->Init(false); });
+	Classes.Register("SuperLeaf", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ASuperLeaf>(FVector2D(X, Y))->Init(); });
+	Classes.Register("PiranhaPlant", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_SHOOT); });
+	Classes.Register("PiranhaPlantNoShoot", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT); });
+	Classes.Register("FireBall", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AFireBall>(FVector2D(X, Y))->Init(0, 0); });
 	// Teleport X Y [WindowLeft WindowTop WindowRight WindowBottom ToX ToY]
-	Classes.Register("Teleport", [](CPlayScene& S, float X, float Y, FFields F)
+	Classes.Register("Teleport", [](ULevel& S, float X, float Y, FFields F)
 	{
 		ATeleport* Pipe = S.world->SpawnActor<ATeleport>(FVector2D(X, Y));
 		if (F.size() >= 9)
@@ -269,7 +246,7 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 			Pipe->SetDestination(FBox2D(FVector2D(N(3), N(4)), FVector2D(N(5), N(6))), FVector2D(N(7), N(8)));
 		}
 	});
-	Classes.Register("HiddenButton", [](CPlayScene& S, float X, float Y, FFields)
+	Classes.Register("HiddenButton", [](ULevel& S, float X, float Y, FFields)
 	{
 		AHiddenButton* Button = S.world->SpawnActor<AHiddenButton>(FVector2D(X, Y));
 		Button->Init();
@@ -277,38 +254,38 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 	});
 	// Marks where the static map geometry goes in the order (added once; without this line it
 	// goes at the end of the file).
-	Classes.Register("StaticGeometry", [](CPlayScene& S, float, float, FFields) { S.AddStaticObjects(); });
-	Classes.Register("RandomGadget", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ARandomGadget>(FVector2D(X, Y)); });
+	Classes.Register("StaticGeometry", [](ULevel& S, float, float, FFields) { S.AddStaticObjects(); });
+	Classes.Register("RandomGadget", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<ARandomGadget>(FVector2D(X, Y)); });
 	// Platform X Y cellWidth cellHeight length spriteBegin spriteMiddle spriteEnd
-	Classes.Register("Platform", [](CPlayScene& S, float X, float Y, FFields F)
+	Classes.Register("Platform", [](ULevel& S, float X, float Y, FFields F)
 	{
 		S.world->SpawnActor<APlatform>(FVector2D(X, Y))->Init((float)atof(F[3].c_str()), (float)atof(F[4].c_str()), atoi(F[5].c_str()),
 			atoi(F[6].c_str()), atoi(F[7].c_str()), atoi(F[8].c_str()), false);
 	});
 	// Portal Left Top Right Bottom SceneId: its box centred at (left, top), size right - left by bottom - top.
-	Classes.Register("Portal", [](CPlayScene& S, float X, float Y, FFields F)
+	Classes.Register("Portal", [](ULevel& S, float X, float Y, FFields F)
 	{
 		float R = (float)atof(F[3].c_str());
 		float B = (float)atof(F[4].c_str());
 		S.world->SpawnActor<APortal>(FVector2D(X, Y))->Init(R - X, B - Y);
 	});
 	// WorldMapPicture X Y unused MapId
-	Classes.Register("WorldMapPicture", [](CPlayScene& S, float X, float Y, FFields F) { S.world->SpawnActor<AIntroScene>(FVector2D(X, Y))->Init(atoi(F[4].c_str())); });
-	Classes.Register("WorldMapTree", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_TREE); });
-	Classes.Register("HelpMessage", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_HELP_MESSAGE); });
-	Classes.Register("SelectOption", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_SELECT_OPTION); });
-	Classes.Register("TitleNumber", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_NUMBER_VERSION_3); });
-	Classes.Register("Hud", [](CPlayScene& S, float X, float Y, FFields)
+	Classes.Register("WorldMapPicture", [](ULevel& S, float X, float Y, FFields F) { S.world->SpawnActor<AIntroScene>(FVector2D(X, Y))->Init(atoi(F[4].c_str())); });
+	Classes.Register("WorldMapTree", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_TREE); });
+	Classes.Register("HelpMessage", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_HELP_MESSAGE); });
+	Classes.Register("SelectOption", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_SELECT_OPTION); });
+	Classes.Register("TitleNumber", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AIntroSceneEntity>(FVector2D(X, Y))->Init(ENTITY_TYPE_NUMBER_VERSION_3); });
+	Classes.Register("Hud", [](ULevel& S, float X, float Y, FFields)
 	{
 		S.hud = S.world->SpawnActor<AHud>(FVector2D(X, Y));
 		S.hud->Init();
 	});
-	Classes.Register("GameOverMenu", [](CPlayScene& S, float X, float Y, FFields)
+	Classes.Register("GameOverMenu", [](ULevel& S, float X, float Y, FFields)
 	{
 		S.gameOverMenu = S.world->SpawnActor<AOverGameMenu>(FVector2D(X, Y));
 		S.gameOverMenu->Init();
 	});
-	Classes.Register("SceneFadeIn", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AEffects>(FVector2D(X, Y))->Init(EFFECT_TYPE_SWITCH_SCENE); });
+	Classes.Register("SceneFadeIn", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AEffects>(FVector2D(X, Y))->Init(EFFECT_TYPE_SWITCH_SCENE); });
 	return Classes;
 }
 
@@ -321,7 +298,7 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 		cameraSecretRoom	X	Y		the view while the player is in the secret room
 		killY	Y					the player dies below Y
 */
-void CPlayScene::_ParseSection_LEVEL(string line)
+void ULevel::_ParseSection_LEVEL(string line)
 {
 	vector<string> tokens = split(line);
 	if (tokens.empty() || tokens[0].empty()) return;
@@ -341,7 +318,7 @@ void CPlayScene::_ParseSection_LEVEL(string line)
 	WorldMapGameMode, TitleGameMode). It must come before the objects that depend on it (the
 	player); without one the scene is a PlatformerGameMode level.
 */
-void CPlayScene::_ParseSection_GAMEMODE(string line)
+void ULevel::_ParseSection_GAMEMODE(string line)
 {
 	vector<string> tokens = split(line);
 	if (tokens.empty() || tokens[0].empty()) return;
@@ -362,7 +339,7 @@ void CPlayScene::_ParseSection_GAMEMODE(string line)
 	world->SetGameMode(gameMode);
 }
 
-APlatformerGameMode* CPlayScene::GetGameMode()
+APlatformerGameMode* ULevel::GetGameMode()
 {
 	if (gameMode == nullptr && world)
 	{
@@ -376,7 +353,7 @@ APlatformerGameMode* CPlayScene::GetGameMode()
 /*
 	Parse a line in section [OBJECTS]: ClassName X Y [fields...]
 */
-void CPlayScene::_ParseSection_OBJECTS(string line)
+void ULevel::_ParseSection_OBJECTS(string line)
 {
 	vector<string> tokens = split(line);
 	// skip invalid lines - an object needs at least class, x, y
@@ -390,7 +367,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	(*Spawn)(*this, (float)atof(tokens[1].c_str()), (float)atof(tokens[2].c_str()), tokens);
 }
 
-void CPlayScene::LoadAssets(LPCWSTR assetFile)
+void ULevel::LoadAssets(LPCWSTR assetFile)
 {
 	DebugOut(L"[INFO] Start loading assets from : %s \n", assetFile);
 
@@ -425,9 +402,9 @@ void CPlayScene::LoadAssets(LPCWSTR assetFile)
 	DebugOut(L"[INFO] Done loading assets from %s\n", assetFile);
 }
 
-CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr member)
+ULevel::~ULevel() = default;	// UWorld is complete here (unique_ptr member)
 
-void CPlayScene::Load()
+void ULevel::Load()
 {
 	world = std::make_unique<UWorld>();
 	levelSettings = FLevelSettings();
@@ -490,7 +467,7 @@ void CPlayScene::Load()
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
 }
 
-void CPlayScene::LoadMap(LPCWSTR filePath) {
+void ULevel::LoadMap(LPCWSTR filePath) {
 	DebugOut(L"[INFO] Start loading map from : %s \n", filePath);
 	CSprites* sprites = CSprites::GetInstance();
 	ifstream f;
@@ -524,7 +501,7 @@ void CPlayScene::LoadMap(LPCWSTR filePath) {
 //This function only use to load static object, which has dynamic sprite e.g: ground, platform,... base on big picture(map)
 //Not use for specific object has only 1 sprite such as coin, luckybox, goldbrick,...
 // The collision table of the tile map (Content/Maps/*.collision): tile id -> role.
-void CPlayScene::LoadTileCollision(const wstring& filePath)
+void ULevel::LoadTileCollision(const wstring& filePath)
 {
 	tileRoles.clear();
 	ifstream f(filePath);
@@ -553,7 +530,7 @@ void CPlayScene::LoadTileCollision(const wstring& filePath)
 
 // The static level geometry made from the tile map (ground blocks, platforms), by the collision
 // table. Objects with a single sprite (coins, lucky boxes, bricks) are in [OBJECTS] instead.
-void CPlayScene::LoadObjectsFromMap()
+void ULevel::LoadObjectsFromMap()
 {
 	if (!IsMapLoaded()) return;
 	// The platform being read along the row
@@ -605,7 +582,7 @@ void CPlayScene::LoadObjectsFromMap()
 	}
 }
 
-void CPlayScene::Update(DWORD dt)
+void ULevel::Update(DWORD dt)
 {
 	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
 	// only the HUD and the camera are updated.
@@ -622,7 +599,7 @@ void CPlayScene::Update(DWORD dt)
 	UpdateCameraPosition();
 }
 
-void CPlayScene::UpdateCameraPosition()
+void ULevel::UpdateCameraPosition()
 {
 	float cx, cy;
 	cameraIndexFollowY = 0;
@@ -659,7 +636,7 @@ void CPlayScene::UpdateCameraPosition()
 	FRenderer::Get().SetCamPos(cx, cy);
 }
 
-void CPlayScene::RenderMap()
+void ULevel::RenderMap()
 {
 	D3DXVECTOR3 camPosition = FRenderer::Get().GetCameraPositon();
 	int startColDraw = (int)camPosition.x/TILE_WIDTH;
@@ -679,7 +656,7 @@ void CPlayScene::RenderMap()
 	}
 }
 
-void CPlayScene::Render()
+void ULevel::Render()
 {
 	// The tile map, if the scene has one ([TILEMAP]).
 	if (IsMapLoaded()) RenderMap();
@@ -687,36 +664,36 @@ void CPlayScene::Render()
 	if (world) world->RenderInOrder();
 }
 
-AHiddenButton* CPlayScene::GetHiddenButton() const
+AHiddenButton* ULevel::GetHiddenButton() const
 {
 	return world ? world->ResolveAs<AHiddenButton>(hiddenbutton) : nullptr;
 }
 
-IPlayer* CPlayScene::GetPlayerFacade() const { return player; }
+IPlayer* ULevel::GetPlayerFacade() const { return player; }
 
-APlayerController* CPlayScene::GetPlayerController() const { return playerController; }
+APlayerController* ULevel::GetPlayerController() const { return playerController; }
 
-void CPlayScene::UpdateCurrentIdPath(int index)
+void ULevel::UpdateCurrentIdPath(int index)
 {
 	if (!GetGameMode()->PlacesPlayerOnPath()) return;
 	currentIdPath += index;
 	SetPlayerPositionOnPath();
 }
 
-void CPlayScene::SetPlayerPositionOnPath()
+void ULevel::SetPlayerPositionOnPath()
 {
 	player->SetPlayerPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
 }
 
-CPlayScene* CPlayScene::GetCurrent() { return Cast<CPlayScene>(UGameInstance::Get().GetCurrentScene()); }
+ULevel* ULevel::GetCurrent() { return UGameInstance::Get().GetCurrentLevel(); }
 
-IPlayer* CPlayScene::GetCurrentPlayer()
+IPlayer* ULevel::GetCurrentPlayer()
 {
-	CPlayScene* scene = CPlayScene::GetCurrent();
+	ULevel* scene = ULevel::GetCurrent();
 	return scene != nullptr ? scene->GetPlayerFacade() : nullptr;
 }
 
-void CPlayScene::AddStaticObjects()
+void ULevel::AddStaticObjects()
 {
 	if (bStaticObjectsAdded) return;
 	// All of them at the list position the legacy code pushed them (one shared key; ties by id).
@@ -727,7 +704,7 @@ void CPlayScene::AddStaticObjects()
 /*
 	Unload scene. Sprites and animations are freed by UGameInstance::SwitchScene; textures are global.
 */
-void CPlayScene::Unload()
+void ULevel::Unload()
 {
 	// The update loop holds actor pointers and the world for the whole pass; scene switches are
 	// deferred to between steps (UGameInstance::InitiateSwitchScene), never run from inside an update.
@@ -756,7 +733,7 @@ void CPlayScene::Unload()
 	DebugOut(L"[INFO] Scene %d unloaded! \n", id);
 }
 
-CPath* CPlayScene::GetCurrentPath()
+CPath* ULevel::GetCurrentPath()
 {
 	if (!GetGameMode()->PlacesPlayerOnPath()) return nullptr;
 	for (auto path : listPaths)

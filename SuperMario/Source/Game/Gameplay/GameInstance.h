@@ -5,7 +5,8 @@
 #include <string>
 #include <unordered_map>
 
-#include "Scene.h"
+class ULevel;
+
 
 /*
 	UGameInstance - what lives across levels (Unreal style): the game file (Load: settings, the
@@ -27,7 +28,7 @@ public:
 	bool OpenLevel(const std::string& Name);
 
 	void Load(LPCWSTR gameFile);
-	LPSCENE GetCurrentScene() { auto it = scenes.find(current_scene); return it != scenes.end() ? it->second : nullptr; }
+	ULevel* GetCurrentLevel() { auto it = scenes.find(current_scene); return it != scenes.end() ? it->second : nullptr; }
 	void SwitchScene();
 	void InitiateSwitchScene(int scene_id);
 	bool IsSceneSwitchPending() const { return next_scene >= 0 && next_scene != current_scene; }
@@ -44,7 +45,7 @@ private:
 	void _ParseSection_TEXTURES(std::string line);
 
 	std::map<std::string, int> Levels;
-	std::unordered_map<int, LPSCENE> scenes;
+	std::unordered_map<int, ULevel*> scenes;
 	int current_scene = -1;	// none until the first switch
 	int next_scene = -1;
 	std::string startLevelName;	// [SETTINGS] start

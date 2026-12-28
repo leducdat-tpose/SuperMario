@@ -5,7 +5,7 @@
 #include <unordered_map>
 
 #include "debug.h"
-#include "PlayScene.h"
+#include "Level.h"
 
 #define GADGET_NONE 0
 #define GADGET_MUSHROOM 10

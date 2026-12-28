@@ -4,18 +4,18 @@
 #include "Mushroom.h"
 #include "SuperLeaf.h"
 #include "FireBall.h"
-#include "PlayScene.h"
+#include "Level.h"
 #include "World.h"
 #include "debug.h"
 
-static CPlayScene* GetPlayScene()
+static ULevel* GetPlayScene()
 {
-	return CPlayScene::GetCurrent();
+	return ULevel::GetCurrent();
 }
 
 UWorld* FItemFactory::GetPlayWorld()
 {
-	CPlayScene* playScene = GetPlayScene();
+	ULevel* playScene = GetPlayScene();
 	return playScene != nullptr ? playScene->GetWorld() : nullptr;
 }
 
