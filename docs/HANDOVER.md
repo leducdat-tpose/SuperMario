@@ -2,7 +2,7 @@
 
 File này dành cho agent tiếp quản. Đọc hết trước khi sửa code. Kế hoạch đầy đủ ở [REFACTOR_PLAN.md](REFACTOR_PLAN.md); file này nói **đang ở đâu, làm thế nào, và làm gì tiếp**.
 
-Cập nhật: 2026-12-28, HEAD `ff26e61` trên branch làm việc `refactor/phase-3` (chưa push; `master` / `origin/master` ở `c4cf9a8`).
+Cập nhật: 2026-12-28, HEAD `ff989b9` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
 
 ---
 
@@ -30,57 +30,51 @@ python Tools\Automation\run_tests.py
 
 - Game chạy với thư mục làm việc `SuperMario/`.
 - **Thêm / xoá file .cpp/.h** → chạy `python Tools/Project/sync_project.py` để đồng bộ `.vcxproj` (giữ nguyên `/w14263` trong AdditionalOptions — cảnh báo hàm che hàm virtual, rất hữu ích khi port).
-- `run_tests.py`: selftest engine (98 check) + 27 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
+- `run_tests.py`: selftest engine (98 check) + 26 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
 - **Không build lại trong lúc test đang chạy nền** (thay exe giữa chừng → kết quả sai).
-- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `ff26e61`.
+- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `ff989b9`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
 
-### Đọc golden sau khi chuyển một class
+### Đọc golden
 
-State log mỗi frame: `%08d id Type x y vx vy state enable deleted`, sắp theo id; `Type` là tên class bỏ prefix C/A (`ACoin` → `Coin`), nên chuyển class không đổi tên trong log.
+State log mỗi frame: `%08d id Type x y vx vy state enable deleted`, sắp theo id; `Type` là tên class bỏ prefix C/A (`ACoin` → `Coin`; HUD là `Hud`). `o=` hiện là hằng số (hash của danh sách object cũ, nay rỗng); `h=` là hash chuỗi.
 
-- `o=` là hash thứ tự update của danh sách object cũ; `h=` là hash chuỗi nên đổi theo `o=`. Khi một class rời danh sách cũ, **chỉ `o=`/`h=` được phép đổi**.
-- Cách kiểm: viết script nhỏ bỏ các trường ` o=` và ` h=` rồi so phần còn lại với golden. Giống hệt → `run_tests.py --update`, rồi `--config Release --twice` phải 27/27.
-- Mọi lần chuyển class tới giờ đều giữ golden (trừ `o=`/`h=`); thay đổi hành vi duy nhất có chủ ý là `world_probe` (actor spawn giữa bước tick ngay trong bước đó).
+- Thay đổi chỉ là refactor → golden phải giống **từng byte** (chạy `run_tests.py` không `--update`).
+- Thay đổi có chủ ý tên/hash → so bản `--verbose` (`--statelog-full`, có từng entry) trước/sau, bỏ hash, rồi mới `--update`. Ảnh: so ảnh chụp automation từng pixel với bản trước (build HEAD cũ trong `git worktree` nếu cần).
 
-## 4. Kiến trúc hiện tại (cầu nối legacy ↔ actor)
+## 4. Kiến trúc hiện tại
+
+Mọi object của scene là actor trong `UWorld` của `CPlayScene`; không còn `CGameObject`, `CCollision`, proxy hay danh sách object cũ (commit `ff989b9`).
 
 Thư mục:
 
-- `SuperMario/Source/Engine/` — `Core` (MathTypes, Delegate, Log, DebugIds, GameClock, Coverage), `GameFramework` (Object, Actor, ActorComponent, SceneComponent), `Components` (BoxComponent, PlatformerMovementComponent), `Physics` (FCollisionSystem — port 1:1 của CCollision), `World` (UWorld, FTimerManager), `Engine` (UGameEngine), `Launch/main.cpp`, `Tests`.
-- `SuperMario/Source/Game/` — `Actors` (ABoxMoverActor), `Enemies`, `Items`, `Level`, `Player` (AHitBox), `Bridge` (proxy legacy), `Automation`, `Legacy` (code cũ còn lại), `Tests`.
+- `SuperMario/Source/Engine/` — `Core` (MathTypes, Delegate, Log, DebugIds, GameClock, Coverage), `GameFramework` (Object, Actor, ActorComponent, SceneComponent), `Components` (BoxComponent, PlatformerMovementComponent), `Physics` (FCollisionSystem), `World` (UWorld, FTimerManager), `Engine` (UGameEngine), `Launch/main.cpp`, `Tests`.
+- `SuperMario/Source/Game/` — `Actors` (ABoxMoverActor, RoleLookup, BoundingBoxDraw), `Enemies`, `Items`, `Level`, `Player` (AMario, AHitBox), `Effects` (AEffects, FEffectPool), `UI` (AHud, AOverGameMenu), `WorldMap` (AIntroScene, AIntroSceneEntity, CPath), `Automation`, `Legacy`.
+- Còn trong `Legacy/`: `CPlayScene` / `CScene` (loader + vòng update), `CGame`, `CDataManager`, `CSampleKeyHandler`, `FItemFactory`, `GameplayInterfaces.h`, `PlayerTypes.h`, sprite/texture/animation/tilemap, `Define.h` / `AssetIDs.h`.
 
-Đã chuyển sang actor (golden giữ nguyên): `ACoin`, `AMushroom`, `ASuperLeaf`, `AGoomba`, `AKoopas`, `APiranhaPlant`, `AFireBall`, `ACheckFall`, `AHitBox`, `AGround`, `APlatform`, `ALuckyBox`, `ABrick`, `AHiddenButton`, `APortal`, `ATeleport`, `ARandomGadget`, `AMario`.
+Cơ chế quan trọng:
 
-Còn trong `Legacy/`: `CEffects` + `CObjectPool`, `COverGameMenu`, `CPlayer` (HUD), `CIntroScene` + entity, `CPlayScene`, `CGame`, `CCollision`, `CDataManager`, `CSampleKeyHandler`, sprite/texture/animation/tilemap.
+- **Order key** (`FDebugIds`): actor `2*id`; `AActor::SetOrderKey` ghi đè bằng `ListOrderKeyNow()` (= `2*Last()+1`) ở những chỗ code cũ thêm object vào danh sách muộn hơn lúc tạo: Koopa và nút ẩn (sau checkfall), actor tĩnh của map (`AddStaticObjects`), mũi tên của menu game over (tick đầu của menu). `OrderLess` (key rồi id) quyết định thứ tự update, mục tiêu va chạm và vẽ.
+- **Vòng update** (`CPlayScene::Update`): `BeginStep` → actor đã begin play sắp theo key → lặp `EnterPendingSpawns` + `TickActor` (actor spawn giữa bước tick trong bước đó, nhưng chỉ làm mục tiêu va chạm từ bước sau) → `EndStep` → `AHud::UpdateHud` (cả khi pause) → camera. Bộ lọc tick 300 px quanh Mario (`SetTickFilter`; Mario `bAlwaysTick`).
+- **Vẽ:** actor layer < `Effects` theo key; layer ≥ `Effects` (debug) theo layer; HUD cuối cùng. `AEffects` cố ý ở layer `Player` để vẽ theo key như code cũ.
+- **`UBoxComponent`:** làm tròn như code cũ (`Min = C - (int)W/2`); `bLegacyIntegerHalf`, `bUseMinOffset`, `bSymmetric`, `bOneWayTop`, `BlockingQuery`, `Velocity`, `bCollisionEnabled`.
+- **`ABoxMoverActor`:** `Velocity()`, `Accel`, `IntegrateVelocity`, `MoveAndCollide`, `bCanScan`, `OnNoCollision`.
+- **Interface gameplay** (`Legacy/GameplayInterfaces.h`): `IStompable`, `IPressable`, `IPickup`, `IBumpable`, `IHarmful`, `ITrigger` `(IPlayer*, const FHitInfo&)`; `IDamageable` + `FDamageEvent`; `IHoldable`. `FindRole<T>(ICollider*)` (`Actors/RoleLookup.h`).
+- **Player:** `AMario` (vị trí ở root, vận tốc ở box, gia tốc `Accel`). Gameplay dùng `CPlayScene::GetPlayerFacade()` / `GetCurrentPlayer()` (`IPlayer*`); phím, HUD, automation, state log, camera dùng `GetMario()`.
+- **Effect:** `FEffectPool::Get().Play(x, y, type, point, ...)` (12 effect xoay vòng, tạo sau khi load scene).
 
-Cơ chế quan trọng (đọc kỹ trước khi đụng `CPlayScene::Update`):
+## 5. Đã xong gần đây
 
-- **Order key** (`FDebugIds`): actor `2*id`; object cũ `2*Last()+1` lúc vào danh sách (`PushObject`). `AActor::SetOrderKey` ghi đè (Koopa và nút ẩn đặt key sau checkfall của chúng; actor tĩnh của map đặt key ở `AddStaticObjects`). Khi trùng key, **actor đi trước** (`<=`). Sắp xếp dùng `OrderLess` (key rồi debug id).
-- **Một vòng update xen kẽ:** `UpdateActorProxies` → `BuildCollisionTargets(coObjects)` → `RebuildLegacyColliders` → `world->BeginStep` (FlushPending, timer) → duyệt object cũ và actor theo key (object cũ có quy tắc bỏ HUD và vùng 300 px; actor qua `world->TickActor`) → `EndStep`. `bInUpdateLoop` chặn `Unload` giữa vòng. Actor vào world giữa bước tick ngay trong bước đó nhưng chỉ làm mục tiêu va chạm từ bước sau.
-- **Bridge:** `CActorProxy` — mỗi box của actor có một proxy `CGameObject` sống cùng actor, đọc live box/vận tốc/xoá/state, chuyển tiếp vai trò bằng `dynamic_cast`. `FLegacyCollider` / `FLegacySource` cho chiều ngược lại. `Bridge/RoleLookup.h`: `FindRole<T>(const ICollider*)`, `IsBoxOf<TActor>`.
-- **`UBoxComponent`:** mặc định làm tròn như code cũ (`Min = C - (int)W/2`); cờ `bLegacyIntegerHalf`, `bUseMinOffset` (platform), `bSymmetric` (portal), `bOneWayTop`; `BlockingQuery` (std::function, blocking tính live); `Velocity`; `bCollisionEnabled`.
-- **`ABoxMoverActor`:** base cho actor di chuyển một box: `Velocity()`, `IntegrateVelocity`, `MoveAndCollide` (GatherColliders + FCollisionSystem::Process), `bCanScan`, `OnNoCollision`. Subclass viết lại `Update` cũ trong `Tick`, gần như nguyên văn.
-- **Interface gameplay** (`Legacy/GameplayInterfaces.h`): `IStompable`, `IPressable`, `IPickup`, `IBumpable`, `IHarmful`, `ITrigger` với chữ ký `(IPlayer* Player, const FHitInfo& Hit)`; `IDamageable` nhận `FDamageEvent` theo giá trị; `IHoldable`. Mỗi object chỉ được một vai trò mà Mario xử lý (bản Debug kiểm).
-- **Truy cập player:** code gameplay dùng `CPlayScene::GetPlayerFacade()` / `GetCurrentPlayer()` (trả `IPlayer*`); chỉ phím, HUD, automation, state log, camera dùng `CPlayScene::GetMario()` (`AMario*`).
+`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte).
 
-## 5. Mario đã chuyển (`AMario` thay `CMario`, commit `ff26e61`)
+## 6. Việc tiếp theo
 
-- `Source/Game/Player/Mario.{h,cpp}`: `AMario : ABoxMoverActor, IPlayer`. Không giữ x/y/vx/vy riêng như kế hoạch cũ: vị trí ở root, vận tốc ở `Box->Velocity`, gia tốc ở `Accel` (giống các actor khác), nên proxy, state log, `place`/`teleport` luôn đọc giá trị live, không cần đồng bộ.
-- `UpdateBoxSize()` (gọi cuối `SetState`, `SetLevel`, `StartTransform`, khi hết transform): cỡ box big/ngồi/nhỏ và `bCollisionEnabled = !bInTransform`. Blocking qua `BlockingQuery`; `CanScan` = còn sống và không transform; `bAlwaysTick`.
-- Bỏ cờ `enable` của `CMario` (không chỗ nào tắt nó).
-- `CPlayScene::player` là `AMario*` (world sở hữu), spawn ở loader đúng chỗ `CMario` được tạo; `GetPlayer()` đã xoá, dùng `GetMario()` / `GetPlayerFacade()`.
-- Kiểm: 26 state log giống golden trừ `o=`/`h=`; Debug 27/27, Release `--twice` 27/27; 48/49 ảnh chụp giống từng pixel với bản `44306eb`, ảnh còn lại chỉ khác số `OBJ` của overlay debug (đếm danh sách object cũ, 14 → 13).
-
-## 6. Việc tiếp theo (sau Mario)
-
-1. Chuyển nốt `CEffects` (pool), `COverGameMenu`, `CPlayer` (HUD), `CIntroScene` + entity sang actor.
-2. Xoá `coObjects` / `BuildCollisionTargets`, `CActorProxy`, `CCollision`, danh sách object cũ; chạy lại test parity.
-3. Phần còn lại của Phase 3 (xem REFACTOR_PLAN §4):
+1. Phần còn lại của Phase 3 (xem REFACTOR_PLAN §4):
+   - `FInputMap`, `UInputComponent`, `APawn`, `AController`, `APlayerController` (thay `CSampleKeyHandler`).
    - `UAssetManager`, `USpriteComponent`, `UFlipbookComponent`, render queue theo `ERenderLayer`.
-   - **Pipeline animation** (người dùng yêu cầu rõ): tool `Tools/Animation/` (Python + Pillow, có thể đóng gói .exe) với `slice` / `build` / `import-legacy`, xuất `Content/Flipbooks/<Nhân vật>/<Tên>.flipbook`, game gọi `Play("Walk")` theo tên thay id số. Kiểm bằng ảnh chụp automation giống từng pixel.
-   - `FInputMap`, `UInputComponent`, `APawn`, `ACharacter`, `AController`, `APlayerController`.
-4. Phase 4 (player state machine, `UPowerForm`), Phase 5–7 theo plan.
-5. Cập nhật REFACTOR_PLAN §9 sau mỗi nhóm việc.
+   - **Pipeline animation** (người dùng yêu cầu rõ): tool `Tools/Animation/` (Python + Pillow) với `slice` / `build` / `import-legacy`, xuất `Content/Flipbooks/<Nhân vật>/<Tên>.flipbook`, game gọi `Play("Walk")` theo tên thay id số. Kiểm bằng ảnh chụp automation giống từng pixel.
+2. Phase 4 (player state machine, `UPowerForm`), Phase 5–7 theo plan.
+3. Khi hết việc refactor: người dùng muốn subagent review game còn thiếu gì rồi thêm tính năng. **Không** dựng lại nội dung của game gốc (màn, nhân vật, hình, cơ chế đặc trưng); chỉ review như một platformer 2D nói chung và thêm tính năng gốc (đã nói với người dùng ngày 2026-12-28).
+4. Cập nhật REFACTOR_PLAN §9 sau mỗi nhóm việc.
 
 ## 7. Bẫy đã gặp
 
