@@ -131,7 +131,6 @@
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\Player.h" />
     <ClInclude Include="Source\Game\Legacy\PlayerTypes.h" />
     <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
     <ClInclude Include="Source\Game\Legacy\SampleKeyEventHandler.h" />
@@ -154,6 +153,7 @@
     <ClInclude Include="Source\Game\Player\HitBox.h" />
     <ClInclude Include="Source\Game\Player\Mario.h" />
     <ClInclude Include="Source\Game\Tests\GameTests.h" />
+    <ClInclude Include="Source\Game\UI\Hud.h" />
     <ClInclude Include="Source\Game\UI\OverGameMenu.h" />
     <ClInclude Include="Source\Game\WorldMap\IntroScene.h" />
   </ItemGroup>
@@ -195,7 +195,6 @@
     <ClCompile Include="Source\Game\Legacy\Game.cpp" />
     <ClCompile Include="Source\Game\Legacy\GameObject.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Player.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\SampleKeyEventHandler.cpp" />
     <ClCompile Include="Source\Game\Legacy\Sprite.cpp" />
@@ -215,6 +214,7 @@
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
     <ClCompile Include="Source\Game\Player\Mario.cpp" />
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp" />
+    <ClCompile Include="Source\Game\UI\Hud.cpp" />
     <ClCompile Include="Source\Game\UI\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\WorldMap\IntroScene.cpp" />
   </ItemGroup>

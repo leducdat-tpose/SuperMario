@@ -1,0 +1,43 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "Actor.h"
+#include "Sprites.h"
+
+/*
+	AHud - the status bar: world, lives, points, coins, power meter, cards, time, and the pause
+	sign (moved from the legacy CPlayer, same behaviour). Counts the level time and kills the player
+	when it runs out.
+
+	Not ticked by the world: the scene updates it once per step after the world (UpdateHud, also
+	while paused) and draws it last, over everything, as before.
+*/
+class AHud : public AActor
+{
+public:
+	AHud();
+	// Right after spawning (the legacy constructor): reads the sprites and the current data.
+	void Init();
+
+	void UpdateHud(float DeltaMs);
+	void Render() const override;
+
+private:
+	void UpdateIndex();
+
+	LPSPRITE Sprite = nullptr;
+	LPSPRITE PauseGameSprite = nullptr;
+	std::string Information;
+	float MarioSpeedSub = 0;
+	int IdWorld = 0;
+	int Coin = 0;
+	int Life = 0;
+	int Point = 0;
+	int Time = 0;
+	int ChangeAlert = 0;
+	std::vector<int> GadgetsList;
+	std::vector<LPSPRITE> MarioSpeed;
+	std::vector<LPSPRITE> GadgetsSprite;
+};

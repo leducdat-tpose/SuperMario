@@ -28,7 +28,7 @@
 #include "SuperLeaf.h"
 #include "Teleport.h"
 #include "HiddenButton.h"
-#include "Player.h"
+#include "Hud.h"
 #include "RandomGadget.h"
 #include "OverGameMenu.h"
 
@@ -296,11 +296,11 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_HELP_MESSAGE: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_HELP_MESSAGE); return;
 	case OBJECT_TYPE_SELECT_OPTION: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_SELECT_OPTION); return;
 	case OBJECT_TYPE_NUM_VERSION: world->SpawnActor<AIntroSceneEntity>(FVector2D(x, y))->Init(ENTITY_TYPE_NUMBER_VERSION_3); return;
-	case OBJECT_TYPE_PLAYER_INFORMATION: 
+	case OBJECT_TYPE_PLAYER_INFORMATION:
 	{
-		obj = new CPlayer(x, y);
-		hud = (CPlayer*)obj;
-		break;
+		hud = world->SpawnActor<AHud>(FVector2D(x, y));
+		hud->Init();
+		return;
 	}
 	case OBJECT_TYPE_GAMEOVER_MENU:
 	{
@@ -577,9 +577,6 @@ void CPlayScene::Update(DWORD dt)
 		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < nextActor->GetOrderKey()))
 		{
 			nextObject++;
-			// The HUD is updated exactly once below; updating it here as well made the level timer run
-			// twice as fast whenever the player was within 300 px of the HUD object.
-			if (obj == hud) continue;
 			if (abs(obj->GetPositionX() - player->GetActorLocation().X) <= 300)
 				obj->Update(dt, &coObjects);
 		}
@@ -598,7 +595,8 @@ void CPlayScene::Update(DWORD dt)
 		legacyColliders.clear();
 	}
 
-	if(hud != nullptr)	hud->Update(dt);
+	// The HUD is updated exactly once per step, after the world (also while paused).
+	if (hud != nullptr) hud->UpdateHud((float)dt);
 
 	// skip the rest if scene was already unloaded (Mario::Update might trigger PlayScene::Unload)
 	if (player == NULL) return;
@@ -678,6 +676,7 @@ void CPlayScene::Render()
 	std::vector<const AActor*> overlays;
 	if (world) world->ForEachActor([&](const AActor* actor)
 	{
+		if (actor == hud) return;	// drawn last, over everything
 		(actor->RenderLayer >= ERenderLayer::Effects ? overlays : actors).push_back(actor);
 	});
 	std::stable_sort(actors.begin(), actors.end(),
@@ -685,7 +684,6 @@ void CPlayScene::Render()
 	size_t next = 0;
 	for (int i = 0; i < objects.size(); i++)
 	{
-		if (objects[i] == hud) continue;	// drawn last, over the world actors
 		while (next < actors.size() && actors[next]->GetOrderKey() <= objects[i]->GetListOrderKey())
 			actors[next++]->Render();
 		objects[i]->Render();

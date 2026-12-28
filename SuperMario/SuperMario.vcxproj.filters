@@ -222,9 +222,6 @@
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Player.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\PlayerTypes.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -290,6 +287,9 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Tests\GameTests.h">
       <Filter>Source\Game\Tests</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\Hud.h">
+      <Filter>Source\Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\UI\OverGameMenu.h">
       <Filter>Source\Game\UI</Filter>
@@ -410,9 +410,6 @@
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Player.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -469,6 +466,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp">
       <Filter>Source\Game\Tests</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\UI\Hud.cpp">
+      <Filter>Source\Game\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\OverGameMenu.cpp">
       <Filter>Source\Game\UI</Filter>

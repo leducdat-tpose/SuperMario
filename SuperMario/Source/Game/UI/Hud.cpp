@@ -1,0 +1,87 @@
+#include "Hud.h"
+
+#include <ctime>
+
+#include "AssetIDs.h"
+#include "DataManager.h"
+#include "Define.h"
+#include "Game.h"
+#include "Mario.h"
+#include "PlayScene.h"
+
+AHud::AHud()
+{
+	bCanEverTick = false;
+	RenderLayer = ERenderLayer::HUD;
+}
+
+void AHud::Init()
+{
+	CSprites* Sprites = CSprites::GetInstance();
+	Information = "";
+	Sprite = Sprites->Get(ID_SPRITE_PLAYER_STATUS);
+	PauseGameSprite = Sprites->Get(ID_SPRITE_PAUSE_GAME);
+	MarioSpeedSub = (float)(MARIO_RUNNING_SPEED - MARIO_WALKING_SPEED) / 8;
+	for (int i = 1; i < 9; i++) MarioSpeed.push_back(Sprites->Get(ID_SPRITE_MARIO_SPEED + i * 10));
+	UpdateIndex();
+	for (int i = 0; i < 3; i++) GadgetsSprite.push_back(Sprites->Get(ID_SPRITE_GADGET + GadgetsList[i]));
+}
+
+void AHud::UpdateIndex()
+{
+	CDataManager::getInstance()->GetData(IdWorld, Coin, Life, Point, GadgetsList);
+	ChangeAlert = CDataManager::getInstance()->changeAlert;
+	if (ChangeAlert == 1)
+	{
+		GadgetsSprite.clear();
+		for (int i = 0; i < 3; i++) GadgetsSprite.push_back(CSprites::GetInstance()->Get(ID_SPRITE_GADGET + GadgetsList[i]));
+		CDataManager::getInstance()->changeAlert = 0;
+	}
+}
+
+void AHud::UpdateHud(float DeltaMs)
+{
+	CGame* Game = CGame::GetInstance();
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	UpdateIndex();
+	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetId() != SCENE_INTRO && Game->GetIsPauseGame() == -1)
+		Time += (int)DeltaMs;
+	int RemainTime = DEFAULT_TIME_PLAY - Time / CLOCKS_PER_SEC;
+	CDataManager::getInstance()->UpdatePlayTime(Time / CLOCKS_PER_SEC);
+	if (RemainTime <= 0)
+	{
+		RemainTime = 0;
+		if (Mario != nullptr) Mario->SetState(MARIO_STATE_DIE);
+	}
+	std::string PointStr = std::to_string(Point);
+	while (PointStr.length() < 7) PointStr = "0" + PointStr;
+	std::string TimeStr = std::to_string(RemainTime);
+	while (TimeStr.length() < 3) TimeStr = "0" + TimeStr;
+	std::string WorldStr = std::to_string(IdWorld);
+	std::string LifeStr = std::to_string(Life);
+	std::string CoinStr = std::to_string(Coin);
+	while (CoinStr.length() < 2) CoinStr = "0" + CoinStr;
+
+	Information = "                         " + WorldStr + "                             " + CoinStr + "\n";
+	Information += "                         " + LifeStr + " " + PointStr + "       " + TimeStr + "\n";
+}
+
+void AHud::Render() const
+{
+	CGame* Game = CGame::GetInstance();
+	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	FVector2D Location = GetActorLocation();
+	float PosHudX = Location.X, PosHudY = Location.Y;
+	Sprite->Draw(PosHudX, PosHudY, 10);
+	if (Game->GetIsPauseGame() == 1) PauseGameSprite->Draw((VIEW_WIDTH - 20) / 2, PosHudY - 120, 10);
+	int SpeedIndex = Mario != nullptr ? (int)((Mario->GetSpeedX() - MARIO_WALKING_SPEED) / MarioSpeedSub) - 1 : 0;
+	if (SpeedIndex < 0) SpeedIndex = 0;
+	MarioSpeed[SpeedIndex]->Draw(PosHudX - 31, PosHudY - 4, 10);
+	for (int i = 0; i < 3; i++) GadgetsSprite[i]->Draw(PosHudX + 52 + i * 26, PosHudY, 10);
+	RECT Rect;
+	SetRect(&Rect, 0, 175, SCREEN_WIDTH, SCREEN_HEIGHT);
+	if (Game->GetFont() != NULL)
+		Game->GetFont()->DrawTextA(Game->GetSpriteHandler(), Information.c_str(), -1, &Rect, DT_LEFT, D3DXCOLOR(255 / 255, 255 / 255, 255 / 255, 100));
+}

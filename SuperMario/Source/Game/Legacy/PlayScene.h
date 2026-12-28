@@ -73,7 +73,7 @@ protected:
 	// A hidden button
 	FActorHandle hiddenbutton;	// the level's AHiddenButton
 	//Player information or player status
-	LPGAMEOBJECT hud;
+	class AHud* hud;	// the world owns it
 	//Game over menu
 	class AOverGameMenu* gameOverMenu;	// the world owns it
 
