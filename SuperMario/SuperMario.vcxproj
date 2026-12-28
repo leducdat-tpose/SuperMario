@@ -45,7 +45,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Gameplay;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Render;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
@@ -60,7 +60,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Gameplay;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Render;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -124,29 +124,20 @@
     <ClInclude Include="Source\Game\Enemies\Goomba.h" />
     <ClInclude Include="Source\Game\Enemies\Koopas.h" />
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h" />
+    <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h" />
+    <ClInclude Include="Source\Game\Gameplay\ItemFactory.h" />
+    <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h" />
     <ClInclude Include="Source\Game\Items\Coin.h" />
     <ClInclude Include="Source\Game\Items\Mushroom.h" />
     <ClInclude Include="Source\Game\Items\SuperLeaf.h" />
-    <ClInclude Include="Source\Game\Legacy\Animation.h" />
-    <ClInclude Include="Source\Game\Legacy\AnimationFrame.h" />
-    <ClInclude Include="Source\Game\Legacy\Animations.h" />
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h" />
     <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
     <ClInclude Include="Source\Game\Legacy\Game.h" />
-    <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
-    <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
-    <ClInclude Include="Source\Game\Legacy\PlayerTypes.h" />
     <ClInclude Include="Source\Game\Legacy\PlayScene.h" />
     <ClInclude Include="Source\Game\Legacy\Scene.h" />
-    <ClInclude Include="Source\Game\Legacy\Sprite.h" />
-    <ClInclude Include="Source\Game\Legacy\Sprites.h" />
-    <ClInclude Include="Source\Game\Legacy\Texture.h" />
-    <ClInclude Include="Source\Game\Legacy\Textures.h" />
-    <ClInclude Include="Source\Game\Legacy\TileMap.h" />
-    <ClInclude Include="Source\Game\Legacy\TileMaps.h" />
     <ClInclude Include="Source\Game\Legacy\Utils.h" />
     <ClInclude Include="Source\Game\Level\Brick.h" />
     <ClInclude Include="Source\Game\Level\Ground.h" />
@@ -162,6 +153,15 @@
     <ClInclude Include="Source\Game\Player\PlayerCharacter.h" />
     <ClInclude Include="Source\Game\Player\PlayerFlightComponent.h" />
     <ClInclude Include="Source\Game\Player\PowerForms.h" />
+    <ClInclude Include="Source\Game\Render\Animation.h" />
+    <ClInclude Include="Source\Game\Render\AnimationFrame.h" />
+    <ClInclude Include="Source\Game\Render\Animations.h" />
+    <ClInclude Include="Source\Game\Render\Sprite.h" />
+    <ClInclude Include="Source\Game\Render\Sprites.h" />
+    <ClInclude Include="Source\Game\Render\Texture.h" />
+    <ClInclude Include="Source\Game\Render\Textures.h" />
+    <ClInclude Include="Source\Game\Render\TileMap.h" />
+    <ClInclude Include="Source\Game\Render\TileMaps.h" />
     <ClInclude Include="Source\Game\UI\Hud.h" />
     <ClInclude Include="Source\Game\UI\OverGameMenu.h" />
     <ClInclude Include="Source\Game\WorldMap\IntroScene.h" />
@@ -198,21 +198,14 @@
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp" />
     <ClCompile Include="Source\Game\Enemies\Koopas.cpp" />
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp" />
+    <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
     <ClCompile Include="Source\Game\Items\Mushroom.cpp" />
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Animation.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Animations.cpp" />
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
     <ClCompile Include="Source\Game\Legacy\Game.cpp" />
-    <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Sprite.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Sprites.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Textures.cpp" />
-    <ClCompile Include="Source\Game\Legacy\TileMap.cpp" />
-    <ClCompile Include="Source\Game\Legacy\TileMaps.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
     <ClCompile Include="Source\Game\Level\Brick.cpp" />
     <ClCompile Include="Source\Game\Level\Ground.cpp" />
@@ -228,6 +221,13 @@
     <ClCompile Include="Source\Game\Player\PlayerCharacter.cpp" />
     <ClCompile Include="Source\Game\Player\PlayerFlightComponent.cpp" />
     <ClCompile Include="Source\Game\Player\PowerForms.cpp" />
+    <ClCompile Include="Source\Game\Render\Animation.cpp" />
+    <ClCompile Include="Source\Game\Render\Animations.cpp" />
+    <ClCompile Include="Source\Game\Render\Sprite.cpp" />
+    <ClCompile Include="Source\Game\Render\Sprites.cpp" />
+    <ClCompile Include="Source\Game\Render\Textures.cpp" />
+    <ClCompile Include="Source\Game\Render\TileMap.cpp" />
+    <ClCompile Include="Source\Game\Render\TileMaps.cpp" />
     <ClCompile Include="Source\Game\UI\Hud.cpp" />
     <ClCompile Include="Source\Game\UI\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\WorldMap\IntroScene.cpp" />

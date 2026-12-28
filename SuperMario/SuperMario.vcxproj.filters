@@ -52,6 +52,9 @@
     <Filter Include="Source\Game\Enemies">
       <UniqueIdentifier>{83e522e5-c6d1-5337-8c40-2733f1d888e3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Gameplay">
+      <UniqueIdentifier>{b868da1a-3d6b-5fc7-91e2-6c6004898e13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Items">
       <UniqueIdentifier>{aef18b03-8859-5971-823a-bd5940c0264a}</UniqueIdentifier>
     </Filter>
@@ -63,6 +66,9 @@
     </Filter>
     <Filter Include="Source\Game\Player">
       <UniqueIdentifier>{91ab57c5-1c85-52fe-b407-155b6719cbd3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Game\Render">
+      <UniqueIdentifier>{875d48f0-7a6e-58b8-82c4-adfd044e9adf}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Game\UI">
       <UniqueIdentifier>{44cd7333-51c8-5b45-93aa-615722709afb}</UniqueIdentifier>
@@ -201,6 +207,15 @@
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\ItemFactory.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Items\Coin.h">
       <Filter>Source\Game\Items</Filter>
     </ClInclude>
@@ -209,15 +224,6 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Items\SuperLeaf.h">
       <Filter>Source\Game\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Animation.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\AnimationFrame.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Animations.h">
-      <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h">
       <Filter>Source\Game\Legacy</Filter>
@@ -234,40 +240,13 @@
     <ClInclude Include="Source\Game\Legacy\Game.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\ItemFactory.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\PlayerTypes.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\PlayScene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Scene.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Sprite.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Sprites.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Texture.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Textures.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\TileMap.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\TileMaps.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Utils.h">
@@ -314,6 +293,33 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Player\PowerForms.h">
       <Filter>Source\Game\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Animation.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\AnimationFrame.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Animations.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Sprite.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Sprites.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Texture.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\Textures.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\TileMap.h">
+      <Filter>Source\Game\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Render\TileMaps.h">
+      <Filter>Source\Game\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\UI\Hud.h">
       <Filter>Source\Game\UI</Filter>
@@ -419,6 +425,9 @@
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Items\Coin.cpp">
       <Filter>Source\Game\Items</Filter>
     </ClCompile>
@@ -427,12 +436,6 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp">
       <Filter>Source\Game\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Animation.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Animations.cpp">
-      <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp">
       <Filter>Source\Game\Legacy</Filter>
@@ -443,25 +446,7 @@
     <ClCompile Include="Source\Game\Legacy\Game.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Sprite.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Sprites.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Textures.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\TileMap.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\TileMaps.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Utils.cpp">
@@ -508,6 +493,27 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Player\PowerForms.cpp">
       <Filter>Source\Game\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\Animation.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\Animations.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\Sprite.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\Sprites.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\Textures.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\TileMap.cpp">
+      <Filter>Source\Game\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Render\TileMaps.cpp">
+      <Filter>Source\Game\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\Hud.cpp">
       <Filter>Source\Game\UI</Filter>
