@@ -127,6 +127,8 @@ public:
 	int GetState() const { return State; }
 	void SetLevel(int InLevel) override;
 	int GetLevel() const override { return Level; }
+	// The level's kill line ([LEVEL] killY): the player dies below it.
+	void SetKillY(float InKillY) { KillY = InKillY; bHasKillY = true; }
 	// The tail form: it swings its tail (Run) and flies.
 	bool HasTail() const;
 
@@ -217,6 +219,8 @@ private:
 	bool bNextToWall = false;
 	int Coin = 0;
 	bool bInIntroScene = false;
+	bool bHasKillY = false;
+	float KillY = 0;
 
 	// What it looks like (Content/Flipbooks/Mario).
 	class UFlipbookComponent* Sprite = nullptr;

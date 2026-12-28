@@ -23,6 +23,13 @@ scene_1_map.txt	2816	626	16	16	30	320	96	Content/Maps/tileset_1.collision
 #scene1sim.txt	2816	240	16	16	30	320	96
 
 
+[LEVEL]
+# key	values (see CPlayScene::_ParseSection_LEVEL)
+cameraMaxX	2495
+cameraFollowUp	60	255
+cameraSecretRoom	2048	416
+killY	624
+
 [OBJECTS]
 # class	x	y	extra fields per class
 # classes: see CPlayScene::GetObjectClasses (FActorClassRegistry)
@@ -135,9 +142,9 @@ Koopas	1440	384	1
 
 Koopas	2176	384	1
 
-#Teleport
-Teleport	2264	112
-Teleport	2328	448
+#Teleport	x	y	windowLeft	windowTop	windowRight	windowBottom	toX	toY
+Teleport	2264	112	2248	72	2280	104	2104	480
+Teleport	2328	448	2312	448	2344	472	2328	352
 
 #HiddenButton
 HiddenButton	2032	352

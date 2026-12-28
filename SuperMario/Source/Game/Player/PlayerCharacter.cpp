@@ -97,7 +97,7 @@ void APlayerCharacter::Tick(float DeltaMs)
 		Fly();
 		if (!Flight->IsFlying()) bOnPlatform = false;
 		else bOnPlatform = true;
-		if (Y() > 624) SetState(MARIO_STATE_DIE);
+		if (bHasKillY && Y() > KillY) SetState(MARIO_STATE_DIE);	// fell out of the level
 	}
 	MoveAndCollide(DeltaMs);
 	CancelKickWhenBraking();

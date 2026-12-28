@@ -4,6 +4,9 @@ Content/Flipbooks/Mario
 Content/Flipbooks/WorldMap
 Content/Flipbooks/Hud
 
+[LEVEL]
+camera	fixed	0	0
+
 [OBJECTS]
 # class	x	y	extra fields per class
 # classes: see CPlayScene::GetObjectClasses (FActorClassRegistry)

@@ -40,6 +40,21 @@ class CPlayScene : public CScene
 	// the order when AddStaticObjects runs (the [OBJECTS] line of type PIPE, or the end of the file).
 	vector<class AActor*> listStaticObjects;
 
+	// The [LEVEL] settings of the scene file (camera, kill line).
+	struct FLevelSettings
+	{
+		bool bFixedCamera = false;
+		FVector2D CameraFixed;
+		bool bCameraMaxX = false;
+		float CameraMaxX = 0;
+		bool bCameraFollowUp = false;
+		float CameraTopMargin = 0, CameraMaxY = 0;
+		bool bSecretRoomCamera = false;
+		FVector2D SecretRoomCamera;
+		bool bHasKillY = false;
+		float KillY = 0;
+	};
+	FLevelSettings levelSettings;
 	bool isDoneScene = false;
 	bool isGameOver = false;
 	bool bStaticObjectsAdded = false;
@@ -68,6 +83,7 @@ protected:
 	void _ParseSection_ANIMATIONS(string line);
 	void _ParseSection_ASSETS(string line);
 	void _ParseSection_OBJECTS(string line);
+	void _ParseSection_LEVEL(string line);
 	static const class FActorClassRegistry& GetObjectClasses();
 	void _ParseSection_TILEMAP(string line);
 	void _ParseSection_PATHOVERWORLD(string line);

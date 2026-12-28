@@ -85,6 +85,7 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 #define SCENE_SECTION_OBJECTS	2
 #define SCENE_SECTION_TILEMAP 3
 #define SCENE_SECTION_PATHOVERWORLD 4
+#define SCENE_SECTION_LEVEL 5
 
 #define ASSETS_SECTION_UNKNOWN -1
 #define ASSETS_SECTION_SPRITES 1
@@ -259,7 +260,16 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 	Classes.Register("PiranhaPlant", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_SHOOT); });
 	Classes.Register("PiranhaPlantNoShoot", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<APiranhaPlant>(FVector2D(X, Y))->Init(PIRANHAPLANT_TYPE_NOT_SHOOT); });
 	Classes.Register("FireBall", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AFireBall>(FVector2D(X, Y))->Init(0, 0); });
-	Classes.Register("Teleport", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<ATeleport>(FVector2D(X, Y)); });
+	// Teleport X Y [WindowLeft WindowTop WindowRight WindowBottom ToX ToY]
+	Classes.Register("Teleport", [](CPlayScene& S, float X, float Y, FFields F)
+	{
+		ATeleport* Pipe = S.world->SpawnActor<ATeleport>(FVector2D(X, Y));
+		if (F.size() >= 9)
+		{
+			auto N = [&F](int i) { return (float)atof(F[i].c_str()); };
+			Pipe->SetDestination(FBox2D(FVector2D(N(3), N(4)), FVector2D(N(5), N(6))), FVector2D(N(7), N(8)));
+		}
+	});
 	Classes.Register("HiddenButton", [](CPlayScene& S, float X, float Y, FFields)
 	{
 		AHiddenButton* Button = S.world->SpawnActor<AHiddenButton>(FVector2D(X, Y));
@@ -301,6 +311,30 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 	});
 	Classes.Register("SceneFadeIn", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AEffects>(FVector2D(X, Y))->Init(EFFECT_TYPE_SWITCH_SCENE); });
 	return Classes;
+}
+
+/*
+	Parse a line in section [LEVEL]: the level's settings, one per line (key, values).
+		camera	fixed	X	Y			the view does not move
+		cameraMaxX	X				the view's left edge stops at X
+		cameraFollowUp	Margin	MaxY	the view's bottom is locked (top at most MaxY) and follows
+										the player up within Margin px of the top
+		cameraSecretRoom	X	Y		the view while the player is in the secret room
+		killY	Y					the player dies below Y
+*/
+void CPlayScene::_ParseSection_LEVEL(string line)
+{
+	vector<string> tokens = split(line);
+	if (tokens.empty() || tokens[0].empty()) return;
+	auto N = [&tokens](size_t i) { return i < tokens.size() ? (float)atof(tokens[i].c_str()) : 0.0f; };
+	FLevelSettings& L = levelSettings;
+	const string& key = tokens[0];
+	if (key == "camera" && tokens.size() >= 4 && tokens[1] == "fixed") { L.bFixedCamera = true; L.CameraFixed = FVector2D(N(2), N(3)); }
+	else if (key == "cameraMaxX") { L.bCameraMaxX = true; L.CameraMaxX = N(1); }
+	else if (key == "cameraFollowUp") { L.bCameraFollowUp = true; L.CameraTopMargin = N(1); L.CameraMaxY = N(2); }
+	else if (key == "cameraSecretRoom") { L.bSecretRoomCamera = true; L.SecretRoomCamera = FVector2D(N(1), N(2)); }
+	else if (key == "killY") { L.bHasKillY = true; L.KillY = N(1); }
+	else DebugOut(L"[ERROR] Unknown [LEVEL] setting: %hs\n", key.c_str());
 }
 
 /*
@@ -360,6 +394,7 @@ CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr memb
 void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
+	levelSettings = FLevelSettings();
 	// The rules (no debug id), then the player's controller (no debug id); it possesses the player below.
 	world->SetGameMode(world->SpawnActor<APlatformerGameMode>());
 	playerController = world->SpawnActor<APlatformerPlayerController>();
@@ -389,6 +424,7 @@ void CPlayScene::Load()
 		if (line == "[OBJECTS]") { section = SCENE_SECTION_OBJECTS; continue; };
 		if (line == "[TILEMAP]") { section = SCENE_SECTION_TILEMAP; continue; };
 		if (line == "[PATHOVERWORLD]") { section = SCENE_SECTION_PATHOVERWORLD; continue; };
+		if (line == "[LEVEL]") { section = SCENE_SECTION_LEVEL; continue; };
 		if (line[0] == '[') { section = SCENE_SECTION_UNKNOWN; continue; }
 
 		//
@@ -400,12 +436,14 @@ void CPlayScene::Load()
 		case SCENE_SECTION_OBJECTS: _ParseSection_OBJECTS(line); break;
 		case SCENE_SECTION_TILEMAP: _ParseSection_TILEMAP(line); break;
 		case SCENE_SECTION_PATHOVERWORLD: _ParseSection_PATHOVERWORLD(line); break;
+		case SCENE_SECTION_LEVEL: _ParseSection_LEVEL(line); break;
 		}
 	}
 
 	f.close();
 	AddStaticObjects();
 	playerController->Possess(player);
+	if (player != nullptr && levelSettings.bHasKillY) player->SetKillY(levelSettings.KillY);
 	// Actors created by the loader enter the world now, so they are there on the first step.
 	world->FlushPending();
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
@@ -560,8 +598,6 @@ void CPlayScene::Update(DWORD dt)
 	// Update camera to follow mario
 	UpdateCameraPosition();
 }
-// Distance from the top of the view at which the camera starts following the player up.
-static constexpr float CAMERA_TOP_MARGIN = 60.0f;
 
 void CPlayScene::UpdateCameraPosition()
 {
@@ -576,23 +612,27 @@ void CPlayScene::UpdateCameraPosition()
 	cy -= game->GetBackBufferHeight() / 2;
 	if (cx < 0) cx = 0;
 	if (cy < 0) cy = 0;
-	if (id == SCENE_1)
+	const FLevelSettings& L = levelSettings;
+	if (L.bFixedCamera)
 	{
-		if (cx > 2495) cx = 2495;
-		// Lock the bottom of the view to the ground; follow the player up only when they get within
-		// CAMERA_TOP_MARGIN px of the top of the view (used to snap 105 px at once when cy crossed 150).
-		cy = min(marioLocation.Y - CAMERA_TOP_MARGIN, 255.0f);
-		if (cy < 0) cy = 0;
-		if (mario->IsInSecretRoom())
-		{
-			cy = 416;
-			cx = 2048;
-		}
+		cx = L.CameraFixed.X;
+		cy = L.CameraFixed.Y;
 	}
-	else if (id == SCENE_INTRO)
+	else
 	{
-		cx = 0;
-		cy = 0;
+		if (L.bCameraMaxX && cx > L.CameraMaxX) cx = L.CameraMaxX;
+		// Lock the bottom of the view; follow the player up only when they get within the top
+		// margin of the top of the view.
+		if (L.bCameraFollowUp)
+		{
+			cy = min(marioLocation.Y - L.CameraTopMargin, L.CameraMaxY);
+			if (cy < 0) cy = 0;
+		}
+		if (L.bSecretRoomCamera && mario->IsInSecretRoom())
+		{
+			cy = L.SecretRoomCamera.Y;
+			cx = L.SecretRoomCamera.X;
+		}
 	}
 	CGame::GetInstance()->SetCamPos(cx, cy);
 }

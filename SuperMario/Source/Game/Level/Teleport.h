@@ -16,6 +16,9 @@ class ATeleport : public AActor, public ITrigger
 {
 public:
 	ATeleport();
+	// The pipe's destination: a player touching it while inside the window (strictly between
+	// Left/Right and Top/Bottom) is moved to (ToX, ToY). Without a destination it does nothing.
+	void SetDestination(const FBox2D& InWindow, const FVector2D& InTo) { Window = InWindow; To = InTo; bHasDestination = true; }
 	void Render() const override;
 
 	// ITrigger
@@ -24,4 +27,7 @@ public:
 private:
 	void Teleport(IPlayer* Player, float PlayerX, float PlayerY);
 	UBoxComponent* Box = nullptr;
+	bool bHasDestination = false;
+	FBox2D Window;
+	FVector2D To;
 };

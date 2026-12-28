@@ -23,15 +23,9 @@ void ATeleport::Render() const
 
 void ATeleport::Teleport(IPlayer* Player, float PlayerX, float PlayerY)
 {
-	switch (CGame::GetInstance()->GetCurrentScene()->GetId())
-	{
-	case SCENE_1:
-		if (2248 < PlayerX && PlayerX < 2280 && 72 < PlayerY && PlayerY < 104)
-			Player->SetPlayerPosition(2104.0f, 480.0f);
-		else if (2312 < PlayerX && PlayerX < 2344 && 448 < PlayerY && PlayerY < 472)
-			Player->SetPlayerPosition(2328.0f, 352.0f);
-		break;
-	}
+	if (!bHasDestination) return;
+	if (Window.Min.X < PlayerX && PlayerX < Window.Max.X && Window.Min.Y < PlayerY && PlayerY < Window.Max.Y)
+		Player->SetPlayerPosition(To.X, To.Y);
 }
 
 // Moved from CMario::OnCollisionWithTeleport, by way of CTeleport.
