@@ -1,4 +1,5 @@
 #include "FireBall.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -9,6 +10,9 @@
 
 AFireBall::AFireBall()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("FireBall");
 	RenderLayer = ERenderLayer::Enemies;
 	Box->BoxSize = FVector2D(FIREBALL_BBOX_WIDTH, FIREBALL_BBOX_HEIGHT);
 	bCanScan = false;
@@ -52,7 +56,7 @@ void AFireBall::Tick(float DeltaMs)
 void AFireBall::Render() const
 {
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(ID_ANI_FIREBALL)->Render(Location.X, Location.Y);
+	{ Sprite->Play("Idle"); Sprite->RenderAt(Location.X, Location.Y); }
 	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 

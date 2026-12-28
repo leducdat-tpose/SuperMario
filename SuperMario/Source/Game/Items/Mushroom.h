@@ -10,8 +10,6 @@
 #define MUSHROOM_STATE_IDLE 100
 #define MUSHROOM_STATE_WALKING 200
 #define MUSHROOM_STATE_DIE 300
-#define ID_ANI_MUSHROOM 15000
-#define ID_ANI_MUSHROOM_GREEN 15100
 
 /*
 	AMushroom - the super mushroom and the green (1-up) mushroom (moved from the legacy CMushroom,
@@ -40,4 +38,7 @@ public:
 private:
 	int State = -1;
 	bool bGreen = false;
+
+	// What it looks like (Content/Flipbooks/Mushroom).
+	class UFlipbookComponent* Sprite = nullptr;
 };

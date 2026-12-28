@@ -1,4 +1,5 @@
 #include "Koopas.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -16,6 +17,9 @@
 
 AKoopas::AKoopas()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Koopas");
 	RenderLayer = ERenderLayer::Enemies;
 	Accel = FVector2D(0.0f, KOOPAS_GRAVITY);
 }
@@ -115,21 +119,21 @@ void AKoopas::OnCollisionHit(const FHitResult& Hit)
 
 void AKoopas::Render() const
 {
-	int AniId = KOOPAS_ANI_WALKING_LEFT;
-	if (State == KOOPAS_STATE_WALKING_LEFT) AniId = KOOPAS_ANI_WALKING_LEFT;
-	else if (State == KOOPAS_STATE_WALKING_RIGHT) AniId = KOOPAS_ANI_WALKING_RIGHT;
-	else if (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HELD) AniId = KOOPAS_ANI_HIDE;
-	else if (State == KOOPAS_STATE_HIDE_FLIP) AniId = KOOPAS_ANI_HIDE_FLIP;
-	else if (State == KOOPAS_STATE_DIE) AniId = KOOPAS_ANI_DIE;
-	else if (State == PARAKOOPAS_STATE_WALKING_LEFT) AniId = PARAKOOPAS_ANI_WALKING_LEFT;
-	else if (State == PARAKOOPAS_STATE_WALKING_RIGHT) AniId = PARAKOOPAS_ANI_WALKING_RIGHT;
-	else if (State == PARAKOOPAS_STATE_FLY_LEFT) AniId = PARAKOOPAS_ANI_FLY_LEFT;
-	else if (State == PARAKOOPAS_STATE_FLY_RIGHT) AniId = PARAKOOPAS_ANI_FLY_RIGHT;
-	else if (State == KOOPAS_STATE_HIDE_MOVING) AniId = KOOPAS_ANI_HIDE_MOVING;
-	else if (bWings) AniId = Velocity().X > 0 ? PARAKOOPAS_ANI_WALKING_RIGHT : PARAKOOPAS_ANI_WALKING_LEFT;
-	else AniId = Velocity().X > 0 ? KOOPAS_ANI_WALKING_RIGHT : KOOPAS_ANI_WALKING_LEFT;
+	const char* AniId = "WalkingLeft";
+	if (State == KOOPAS_STATE_WALKING_LEFT) AniId = "WalkingLeft";
+	else if (State == KOOPAS_STATE_WALKING_RIGHT) AniId = "WalkingRight";
+	else if (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HELD) AniId = "Hide";
+	else if (State == KOOPAS_STATE_HIDE_FLIP) AniId = "HideFlip";
+	else if (State == KOOPAS_STATE_DIE) AniId = "Die";	// no such flipbook (nor legacy animation): draws nothing
+	else if (State == PARAKOOPAS_STATE_WALKING_LEFT) AniId = "ParakoopasWalkingLeft";
+	else if (State == PARAKOOPAS_STATE_WALKING_RIGHT) AniId = "ParakoopasWalkingRight";
+	else if (State == PARAKOOPAS_STATE_FLY_LEFT) AniId = "ParakoopasFlyLeft";
+	else if (State == PARAKOOPAS_STATE_FLY_RIGHT) AniId = "ParakoopasFlyRight";
+	else if (State == KOOPAS_STATE_HIDE_MOVING) AniId = "HideMoving";
+	else if (bWings) AniId = Velocity().X > 0 ? "ParakoopasWalkingRight" : "ParakoopasWalkingLeft";
+	else AniId = Velocity().X > 0 ? "WalkingRight" : "WalkingLeft";
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
+	{ Sprite->Play(AniId); Sprite->RenderAt(Location.X, Location.Y); }
 	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 

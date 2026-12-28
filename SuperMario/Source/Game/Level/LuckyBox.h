@@ -6,8 +6,6 @@
 
 #define LUCKYBOX_DEFLECT_GRAVITY 0.0005f
 #define LUCKYBOX_DEFLECT_SPEED 0.07f
-#define ID_ANI_LUCKYBOX 13000
-#define ID_ANI_LUCKYBOX_COLLECTED 13001
 #define LUCKYBOX_WIDTH 16
 #define LUCKYBOX_BBOX_WIDTH 16
 #define LUCKYBOX_BBOX_HEIGHT 16
@@ -53,4 +51,7 @@ private:
 	unsigned long long FallStartMs = (unsigned long long)-1;
 	bool bCollected = false;
 	int ObjectSpawned = OBJECT_TYPE_COIN;
+
+	// What it looks like (Content/Flipbooks/LuckyBox).
+	class UFlipbookComponent* Sprite = nullptr;
 };

@@ -8,7 +8,6 @@
 #define FIREBALL_TIME_ENABLE 5000
 #define FIREBALL_BBOX_WIDTH 8
 #define FIREBALL_BBOX_HEIGHT 8
-#define ID_ANI_FIREBALL 17000
 
 /*
 	AFireBall - a piranha plant's fireball (moved from the legacy CFireBall, same behaviour and
@@ -35,4 +34,7 @@ public:
 
 private:
 	unsigned long long DisableStartMs = 0;
+
+	// What it looks like (Content/Flipbooks/FireBall).
+	class UFlipbookComponent* Sprite = nullptr;
 };

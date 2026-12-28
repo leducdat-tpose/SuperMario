@@ -12,11 +12,6 @@
 #define PIRANHAPLANT_STATE_HEAD_DOWN 200
 #define PIRANHAPLANT_STATE_UP 300
 #define PIRANHAPLANT_STATE_DOWN 400
-#define ID_ANI_PIRANHAPLANT_HEAD_UP 16000
-#define ID_ANI_PIRANHAPLANT_HEAD_DOWN 16001
-#define ID_ANI_PIRANHAPLANT_HEAD_UP_FLIP 16002
-#define ID_ANI_PIRANHAPLANT_HEAD_DOWN_FLIP 16003
-#define ID_ANI_PIRANHAPLANT_NOT_SHOOT 16004
 #define PIRANHAPLANT_TYPE_SHOOT 1
 #define PIRANHAPLANT_TYPE_NOT_SHOOT 2
 
@@ -65,4 +60,7 @@ private:
 	int bFlip = 0;
 	bool bHibernate = false;
 	unsigned long long ShootStartMs = (unsigned long long)-1;
+
+	// What it looks like (Content/Flipbooks/PiranhaPlant).
+	class UFlipbookComponent* Sprite = nullptr;
 };

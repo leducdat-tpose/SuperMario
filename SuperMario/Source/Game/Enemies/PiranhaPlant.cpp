@@ -1,4 +1,5 @@
 #include "PiranhaPlant.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -13,6 +14,9 @@
 
 APiranhaPlant::APiranhaPlant()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("PiranhaPlant");
 	RenderLayer = ERenderLayer::Enemies;
 	Box->BoxSize = FVector2D(PIRANHAPLANT_BBOX_WIDTH, PIRANHAPLANT_BBOX_HEIGHT);
 	Accel = FVector2D(0.0f, -PIRANHAPLANT_GRAVITY);
@@ -93,24 +97,24 @@ void APiranhaPlant::OnCollisionHit(const FHitResult& Hit)
 
 void APiranhaPlant::Render() const
 {
-	int AniId = ID_ANI_PIRANHAPLANT_NOT_SHOOT;
+	const char* AniId = "NotShoot";
 	if (Type == PIRANHAPLANT_TYPE_SHOOT)
 	{
 		bool bHeadUp = State == PIRANHAPLANT_STATE_HEAD_UP || State == PIRANHAPLANT_STATE_UP || State == PIRANHAPLANT_STATE_DOWN;
 		bool bHeadDown = State == PIRANHAPLANT_STATE_HEAD_DOWN;
 		if (bFlip)
 		{
-			if (bHeadUp) AniId = ID_ANI_PIRANHAPLANT_HEAD_UP_FLIP;
-			else if (bHeadDown) AniId = ID_ANI_PIRANHAPLANT_HEAD_DOWN_FLIP;
+			if (bHeadUp) AniId = "HeadUpFlip";
+			else if (bHeadDown) AniId = "HeadDownFlip";
 		}
 		else
 		{
-			if (bHeadUp) AniId = ID_ANI_PIRANHAPLANT_HEAD_UP;
-			else if (bHeadDown) AniId = ID_ANI_PIRANHAPLANT_HEAD_DOWN;
+			if (bHeadUp) AniId = "HeadUp";
+			else if (bHeadDown) AniId = "HeadDown";
 		}
 	}
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
+	{ Sprite->Play(AniId); Sprite->RenderAt(Location.X, Location.Y); }
 	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 

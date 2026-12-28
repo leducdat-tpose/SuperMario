@@ -8,7 +8,6 @@
 #define SUPERLEAF_TIME_TURN_STATE 500
 #define SUPERLEAF_BBOX_WIDTH 16
 #define SUPERLEAF_BBOX_HEIGHT 16
-#define ID_ANI_SUPERLEAF 18000
 #define SUPERLEAF_STATE_FALL_LEFT 100
 #define SUPERLEAF_STATE_FALL_RIGHT 200
 
@@ -42,4 +41,7 @@ public:
 private:
 	int State = -1;
 	unsigned long long FallStartMs = (unsigned long long)-1;
+
+	// What it looks like (Content/Flipbooks/SuperLeaf).
+	class UFlipbookComponent* Sprite = nullptr;
 };

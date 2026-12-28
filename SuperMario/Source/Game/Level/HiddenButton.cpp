@@ -1,4 +1,5 @@
 #include "HiddenButton.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -12,6 +13,9 @@
 
 AHiddenButton::AHiddenButton()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("HiddenButton");
 	RenderLayer = ERenderLayer::Blocks;
 	Box = CreateComponent<UBoxComponent>("Box");
 	Box->BoxSize = FVector2D(HIDDENBUTTON_BBOX_WIDTH, HIDDENBUTTON_BBOX_HEIGHT);
@@ -77,7 +81,7 @@ void AHiddenButton::Render() const
 {
 	if (!bEnabled) return;
 	FVector2D L = GetActorLocation();
-	CAnimations::GetInstance()->Get(bClicked ? ID_ANI_HIDDENBUTTON_CLICKED : ID_ANI_HIDDENBUTTON)->Render(L.X, L.Y);
+	{ Sprite->Play(bClicked ? "Clicked" : "Idle"); Sprite->RenderAt(L.X, L.Y); }
 	DrawBoundingBox(L, Box->GetCollisionBox());
 }
 

@@ -1,4 +1,5 @@
 #include "Goomba.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -13,6 +14,9 @@
 
 AGoomba::AGoomba()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Goomba");
 	RenderLayer = ERenderLayer::Enemies;
 	Accel = FVector2D(0.0f, GOOMBA_GRAVITY);
 }
@@ -78,12 +82,12 @@ void AGoomba::OnCollisionHit(const FHitResult& Hit)
 
 void AGoomba::Render() const
 {
-	int AniId = ID_ANI_GOOMBA_WALKING;
-	if (State == PARAGOOMBA_STATE_WALKING) AniId = ID_ANI_PARAGOOMBA_WALKING;
-	else if (State == PARAGOOMBA_STATE_FLY) AniId = ID_ANI_PARAGOOMBA_FLY;
-	if (State == GOOMBA_STATE_DIE) AniId = bDieFlip ? ID_ANI_GOOMBA_DIE_FLIP : ID_ANI_GOOMBA_DIE;
+	const char* AniId = "Walking";
+	if (State == PARAGOOMBA_STATE_WALKING) AniId = "ParagoombaWalking";
+	else if (State == PARAGOOMBA_STATE_FLY) AniId = "ParagoombaFly";
+	if (State == GOOMBA_STATE_DIE) AniId = bDieFlip ? "DieFlip" : "Die";
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
+	{ Sprite->Play(AniId); Sprite->RenderAt(Location.X, Location.Y); }
 	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 

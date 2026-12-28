@@ -35,20 +35,6 @@ class ACheckFall;
 #define KOOPAS_STATE_HELD 1100
 
 
-#pragma region ANIMATION_ID
-#define KOOPAS_ANI_WALKING_LEFT 12000
-#define KOOPAS_ANI_WALKING_RIGHT 12001
-#define KOOPAS_ANI_HIDE 12002
-#define KOOPAS_ANI_HIDE_MOVING 12003
-#define KOOPAS_ANI_DIE 12004
-#define PARAKOOPAS_ANI_WALKING_LEFT 12005
-#define PARAKOOPAS_ANI_WALKING_RIGHT 12006
-#define PARAKOOPAS_ANI_FLY_LEFT 12007
-#define KOOPAS_ANI_HIDE_FLIP 12008
-#define PARAKOOPAS_ANI_FLY_RIGHT 12009
-
-#pragma endregion
-
 /*
 	AKoopas - the koopa and the parakoopa (moved from the legacy CKoopas, same behaviour and
 	state-log values). Walks and turns at walls and at ledges (its ACheckFall sensor, kept beside it,
@@ -98,4 +84,7 @@ private:
 	unsigned long long FlyStartMs = (unsigned long long)-1;
 	unsigned long long ComebackStartMs = (unsigned long long)-1;
 	FActorHandle CheckFall;
+
+	// What it looks like (Content/Flipbooks/Koopas).
+	class UFlipbookComponent* Sprite = nullptr;
 };

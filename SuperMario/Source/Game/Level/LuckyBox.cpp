@@ -1,4 +1,5 @@
 #include "LuckyBox.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -11,6 +12,9 @@
 
 ALuckyBox::ALuckyBox()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("LuckyBox");
 	RenderLayer = ERenderLayer::Blocks;
 	Box->BoxSize = FVector2D(LUCKYBOX_BBOX_WIDTH, LUCKYBOX_BBOX_HEIGHT);
 	Box->bBlocking = true;
@@ -61,7 +65,7 @@ void ALuckyBox::SetState(int InState)
 void ALuckyBox::Render() const
 {
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(bCollected ? ID_ANI_LUCKYBOX_COLLECTED : ID_ANI_LUCKYBOX)->Render(Location.X, Location.Y);
+	{ Sprite->Play(bCollected ? "Collected" : "Idle"); Sprite->RenderAt(Location.X, Location.Y); }
 }
 
 void ALuckyBox::Bump()

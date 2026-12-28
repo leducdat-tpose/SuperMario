@@ -1,4 +1,5 @@
 #include "Mushroom.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -10,6 +11,9 @@
 
 AMushroom::AMushroom()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Mushroom");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D(MUSHROOM_BBOX_WIDTH, MUSHROOM_BBOX_HEIGHT);
 	Accel = FVector2D(0.0f, MUSHROOM_GRAVITY);
@@ -44,7 +48,7 @@ void AMushroom::OnCollisionHit(const FHitResult& Hit)
 void AMushroom::Render() const
 {
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(bGreen ? ID_ANI_MUSHROOM_GREEN : ID_ANI_MUSHROOM)->Render(Location.X, Location.Y);
+	{ Sprite->Play(bGreen ? "Green" : "Idle"); Sprite->RenderAt(Location.X, Location.Y); }
 	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 

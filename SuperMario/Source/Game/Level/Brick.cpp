@@ -1,4 +1,5 @@
 #include "Brick.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -14,6 +15,9 @@
 
 ABrick::ABrick()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Brick");
 	RenderLayer = ERenderLayer::Blocks;
 	Box->BoxSize = FVector2D(BRICK_BBOX_WIDTH, BRICK_BBOX_HEIGHT);
 	Box->bBlocking = true;
@@ -76,9 +80,9 @@ void ABrick::Render() const
 	if (Type == TYPE_GOLD_BRICK)
 	{
 		if (bChangedToCoin) return;
-		Animations->Get(ID_ANI_GOLD_BRICK)->Render(L.X, L.Y);
+		{ Sprite->Play("GoldBrick"); Sprite->RenderAt(L.X, L.Y); }
 	}
-	else Animations->Get(ID_ANI_BRICK)->Render(L.X, L.Y);
+	else { Sprite->Play("Idle"); Sprite->RenderAt(L.X, L.Y); }
 }
 
 // Moved from CHitBox::OnCollisionWithBrick (tail) and CKoopas::OnCollisionWithBrick (shell), by way of CBrick.

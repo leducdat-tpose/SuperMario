@@ -4,8 +4,6 @@
 #include "EngineTypes.h"
 #include "GameplayInterfaces.h"
 
-#define ID_ANI_BRICK 10000
-#define ID_ANI_GOLD_BRICK 10100
 #define BRICK_WIDTH 16
 #define BRICK_BBOX_WIDTH 16
 #define BRICK_BBOX_HEIGHT 16
@@ -46,4 +44,7 @@ private:
 	bool bChangedToCoin = false;
 	unsigned long long ChangeToCoinStartMs = (unsigned long long)-1;
 	FActorHandle Coin;	// the ACoin shown while changed to a coin
+
+	// What it looks like (Content/Flipbooks/Brick).
+	class UFlipbookComponent* Sprite = nullptr;
 };

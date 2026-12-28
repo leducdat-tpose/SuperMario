@@ -8,8 +8,6 @@ class UBoxComponent;
 class ACheckFall;
 
 #define HIDDENBUTTON_UNENABLE_TIME 4000
-#define ID_ANI_HIDDENBUTTON 19000
-#define ID_ANI_HIDDENBUTTON_CLICKED 19001
 #define HIDDENBUTTON_WIDTH 16
 #define HIDDENBUTTON_BBOX_WIDTH 16
 #define HIDDENBUTTON_BBOX_HEIGHT 16
@@ -50,4 +48,7 @@ private:
 	bool bClicked = false;
 	unsigned long long UnenableStartMs = (unsigned long long)-1;
 	FActorHandle CheckFall;
+
+	// What it looks like (Content/Flipbooks/HiddenButton).
+	class UFlipbookComponent* Sprite = nullptr;
 };

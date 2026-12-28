@@ -2,10 +2,6 @@
 
 #include "Actor.h"
 
-#define ID_ANI_INTRO_SCENE_1_ENTITY 31000
-#define ID_ANI_INTRO_SCENE_1_HELP_MESSAGE 32000
-#define ID_ANI_INTRO_SCENE_TITLE_NUMBER_3 33000
-#define ID_ANI_SELECT_OPTION 34000
 
 #define ENTITY_TYPE_TREE 0
 #define ENTITY_TYPE_HELP_MESSAGE 1
@@ -45,6 +41,9 @@ public:
 private:
 	int Type = ENTITY_TYPE_TREE;
 	bool bEnabled = true;
+
+	// What it looks like (Content/Flipbooks/WorldMap).
+	class UFlipbookComponent* Sprite = nullptr;
 };
 
 // A node of the world map's path: where the player stands, its neighbours, the level it enters.

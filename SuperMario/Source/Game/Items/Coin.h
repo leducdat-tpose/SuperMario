@@ -3,7 +3,6 @@
 #include "BoxMoverActor.h"
 #include "GameplayInterfaces.h"
 
-#define ID_ANI_COIN 11000
 #define COIN_GRAVITY	0.014f
 #define TIME_FLY_UP		200
 #define COIN_BBOX_WIDTH 10
@@ -43,4 +42,7 @@ private:
 	bool bFlyingUp = false;
 	bool bOwnedByBrick = false;
 	bool bCollected = false;
+
+	// What it looks like (Content/Flipbooks/Coin).
+	class UFlipbookComponent* Sprite = nullptr;
 };

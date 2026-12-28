@@ -147,6 +147,9 @@
     <ClInclude Include="Source\Game\Assets\AssetManager.h">
       <Filter>Source\Game\Assets</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Assets\FlipbookComponent.h">
+      <Filter>Source\Game\Assets</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h">
       <Filter>Source\Game\Automation</Filter>
     </ClInclude>
@@ -345,6 +348,9 @@
       <Filter>Source\Game\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Assets\AssetManager.cpp">
+      <Filter>Source\Game\Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Assets\FlipbookComponent.cpp">
       <Filter>Source\Game\Assets</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp">

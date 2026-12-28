@@ -1,4 +1,5 @@
 #include "RandomGadget.h"
+#include "FlipbookComponent.h"
 
 #include <random>
 
@@ -12,6 +13,9 @@
 
 ARandomGadget::ARandomGadget()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("RandomGadget");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D(RANDOMGADGET_BBOX_WIDTH, RANDOMGADGET_BBOX_HEIGHT);
 	bCanScan = false;	// legacy IsCollidable 0
@@ -37,7 +41,9 @@ void ARandomGadget::OnNoCollision(float DeltaMs)
 void ARandomGadget::Render() const
 {
 	FVector2D L = GetActorLocation();
-	CAnimations::GetInstance()->Get(ID_ANI_RANDOMGADGET + Collected)->Render(L.X, L.Y);
+	// The card shown: none yet, or the one collected.
+	const char* Card = Collected == 0 ? "Idle" : Collected == 10 ? "MushroomGadget" : Collected == 20 ? "FlowerGadget" : Collected == 30 ? "StarGadget" : nullptr;
+	if (Card != nullptr) { Sprite->Play(Card); Sprite->RenderAt(L.X, L.Y); }
 	DrawBoundingBox(L, Box->GetCollisionBox());
 }
 

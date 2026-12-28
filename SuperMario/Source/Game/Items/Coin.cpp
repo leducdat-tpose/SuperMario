@@ -1,4 +1,5 @@
 #include "Coin.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -11,6 +12,9 @@
 
 ACoin::ACoin()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Coin");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D((float)COIN_BBOX_WIDTH, (float)COIN_BBOX_HEIGHT);
 }
@@ -70,5 +74,5 @@ void ACoin::Render() const
 {
 	if (bCollected) return;
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(ID_ANI_COIN)->Render(Location.X, Location.Y);
+	{ Sprite->Play("Idle"); Sprite->RenderAt(Location.X, Location.Y); }
 }

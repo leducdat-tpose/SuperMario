@@ -19,24 +19,6 @@
 #define EFFECT_TYPE_SWITCH_SCENE 600
 #define EFFECT_TYPE_OTHER 700
 
-#define ID_ANI_EFFECT 20000
-
-#define ID_ANI_EFFECT_100_POINT (ID_ANI_EFFECT + 10)
-#define ID_ANI_EFFECT_200_POINT (ID_ANI_EFFECT + 20)
-#define ID_ANI_EFFECT_400_POINT (ID_ANI_EFFECT + 30)
-#define ID_ANI_EFFECT_800_POINT (ID_ANI_EFFECT + 40)
-
-#define ID_ANI_EFFECT_1000_POINT (ID_ANI_EFFECT + 50)
-#define ID_ANI_EFFECT_2000_POINT (ID_ANI_EFFECT + 60)
-#define ID_ANI_EFFECT_4000_POINT (ID_ANI_EFFECT + 70)
-#define ID_ANI_EFFECT_8000_POINT (ID_ANI_EFFECT + 80)
-
-#define ID_ANI_EFFECT_KABOOM (ID_ANI_EFFECT + 90)//e.g koopas hit goomba 
-#define ID_ANI_EFFECT_BRICK_CRUMB (ID_ANI_EFFECT + 100)
-
-#define ID_ANI_EFFECT_1UP (ID_ANI_EFFECT + 110)
-
-#define ID_ANI_EFFECT_TRANSFORM (ID_ANI_EFFECT + 120)
 
 /*
 	AEffects - a short visual effect: points, kaboom, brick crumbs, 1-up, transform puff, and the
@@ -73,6 +55,9 @@ private:
 	int Type = EFFECT_TYPE_NONE;
 	int Point = 0;
 	ULONGLONG ExistStartMs = (ULONGLONG)-1;
+
+	// What it looks like (Content/Flipbooks/Effects).
+	class UFlipbookComponent* Sprite = nullptr;
 };
 
 /*

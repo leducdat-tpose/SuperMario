@@ -22,11 +22,6 @@
 #define PARAGOOMBA_STATE_WALKING 300
 #define PARAGOOMBA_STATE_FLY 400
 
-#define ID_ANI_GOOMBA_WALKING 5000
-#define ID_ANI_GOOMBA_DIE 5001
-#define ID_ANI_GOOMBA_DIE_FLIP 5002
-#define ID_ANI_PARAGOOMBA_WALKING 14000
-#define ID_ANI_PARAGOOMBA_FLY 14001
 
 /*
 	AGoomba - the goomba and the paragoomba (moved from the legacy CGoomba, same behaviour and
@@ -72,4 +67,7 @@ private:
 	int Facing = 1;	// legacy nx: never changed for a goomba (read when the paragoomba lands)
 	unsigned long long DieStartMs = (unsigned long long)-1;
 	unsigned long long FlyStartMs = (unsigned long long)-1;
+
+	// What it looks like (Content/Flipbooks/Goomba).
+	class UFlipbookComponent* Sprite = nullptr;
 };

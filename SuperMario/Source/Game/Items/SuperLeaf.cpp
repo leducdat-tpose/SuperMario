@@ -1,4 +1,5 @@
 #include "SuperLeaf.h"
+#include "FlipbookComponent.h"
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -11,6 +12,9 @@
 
 ASuperLeaf::ASuperLeaf()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("SuperLeaf");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D(SUPERLEAF_BBOX_WIDTH, SUPERLEAF_BBOX_HEIGHT);
 	Accel = FVector2D(0.0f, SUPERLEAF_GRAVITY);
@@ -54,7 +58,7 @@ void ASuperLeaf::OnCollisionHit(const FHitResult& Hit)
 void ASuperLeaf::Render() const
 {
 	FVector2D Location = GetActorLocation();
-	CAnimations::GetInstance()->Get(ID_ANI_SUPERLEAF)->Render(Location.X, Location.Y);
+	{ Sprite->Play("Idle"); Sprite->RenderAt(Location.X, Location.Y); }
 	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 

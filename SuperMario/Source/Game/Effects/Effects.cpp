@@ -1,4 +1,5 @@
 #include "Effects.h"
+#include "FlipbookComponent.h"
 
 #include <cstdlib>
 
@@ -13,6 +14,9 @@
 
 AEffects::AEffects()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Effects");
 	// Below the Effects layer on purpose: drawn by order key among the world actors, as the legacy
 	// effects were drawn in list order.
 	RenderLayer = ERenderLayer::Player;
@@ -60,22 +64,22 @@ void AEffects::Render() const
 		CGame::GetInstance()->Draw(Location.X, Location.Y, SwitchScene, &Rect, AlphaSwitchScene);
 		return;
 	}
-	int AniId = ID_ANI_EFFECT_100_POINT;
+	const char* AniId = "100Point";
 	if (Type == EFFECT_TYPE_POINT)
 	{
-		if (Point == 200) AniId = ID_ANI_EFFECT_200_POINT;
-		else if (Point == 400) AniId = ID_ANI_EFFECT_400_POINT;
-		else if (Point == 800) AniId = ID_ANI_EFFECT_800_POINT;
-		else if (Point == 1000) AniId = ID_ANI_EFFECT_1000_POINT;
-		else if (Point == 2000) AniId = ID_ANI_EFFECT_2000_POINT;
-		else if (Point == 4000) AniId = ID_ANI_EFFECT_4000_POINT;
-		else if (Point == 8000) AniId = ID_ANI_EFFECT_8000_POINT;
+		if (Point == 200) AniId = "200Point";
+		else if (Point == 400) AniId = "400Point";
+		else if (Point == 800) AniId = "800Point";
+		else if (Point == 1000) AniId = "1000Point";
+		else if (Point == 2000) AniId = "2000Point";
+		else if (Point == 4000) AniId = "4000Point";
+		else if (Point == 8000) AniId = "8000Point";
 	}
-	else if (Type == EFFECT_TYPE_KABOOM) AniId = ID_ANI_EFFECT_KABOOM;
-	else if (Type == EFFECT_TYPE_BREAK_BRICK) AniId = ID_ANI_EFFECT_BRICK_CRUMB;
-	else if (Type == EFFECT_TYPE_1UP) AniId = ID_ANI_EFFECT_1UP;
-	else if (Type == EFFECT_TYPE_TRANSFORM) AniId = ID_ANI_EFFECT_TRANSFORM;
-	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
+	else if (Type == EFFECT_TYPE_KABOOM) AniId = "Kaboom";
+	else if (Type == EFFECT_TYPE_BREAK_BRICK) AniId = "BrickCrumb";
+	else if (Type == EFFECT_TYPE_1UP) AniId = "1up";
+	else if (Type == EFFECT_TYPE_TRANSFORM) AniId = "Transform";
+	{ Sprite->Play(AniId); Sprite->RenderAt(Location.X, Location.Y); }
 }
 
 void AEffects::Reset()

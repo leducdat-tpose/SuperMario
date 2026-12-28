@@ -7,10 +7,6 @@
 #define RANDOMGADGET_EXIST_TIME 3200
 #define RANDOMGADGET_BBOX_WIDTH 16
 #define RANDOMGADGET_BBOX_HEIGHT 16
-#define ID_ANI_RANDOMGADGET 21000
-#define ID_ANI_MUSHROOM_GADGET 21010
-#define ID_ANI_FLOWER_GADGET 21020
-#define ID_ANI_STAR_GADGET 21030
 
 /*
 	ARandomGadget - the roulette card at the end of the level (moved from the legacy CRandomGadget,
@@ -37,4 +33,7 @@ private:
 
 	int Collected = 0;	// 0, or the card (10, 20, 30)
 	unsigned long long DeleteStartMs = (unsigned long long)-1;
+
+	// What it looks like (Content/Flipbooks/RandomGadget).
+	class UFlipbookComponent* Sprite = nullptr;
 };

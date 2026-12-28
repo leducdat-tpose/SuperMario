@@ -1,6 +1,8 @@
 #include "Mario.h"
+#include "FlipbookComponent.h"
 
 #include <cmath>
+#include <cstring>
 
 #include "Animations.h"
 #include "BoxComponent.h"
@@ -18,6 +20,9 @@
 
 AMario::AMario()
 {
+	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
+	Sprite->AttachTo(GetRootComponent());
+	Sprite->SetCharacter("Mario");
 	RenderLayer = ERenderLayer::Player;
 	// The legacy player was updated every step (the 300 px range is measured from it anyway).
 	bAlwaysTick = true;
@@ -189,120 +194,120 @@ void AMario::CollectCoin()
 	CDataManager::getInstance()->AddCoin(1);
 }
 
-int AMario::GetAniIdSmall() const
+const char* AMario::GetAnimationSmall() const
 {
 	float Vx = Velocity().X;
 	float Ax = Accel.X;
-	int AniId = -1;
+	const char* AniId = nullptr;
 	if (!bOnPlatform)
 	{
 		if (IsRunningSpeed(Vx))
-			AniId = Nx >= 0 ? ID_ANI_MARIO_SMALL_JUMP_RUN_RIGHT : ID_ANI_MARIO_SMALL_JUMP_RUN_LEFT;
+			AniId = Nx >= 0 ? "SmallJumpRunRight" : "SmallJumpRunLeft";
 		else
-			AniId = Nx >= 0 ? ID_ANI_MARIO_SMALL_JUMP_WALK_RIGHT : ID_ANI_MARIO_SMALL_JUMP_WALK_LEFT;
+			AniId = Nx >= 0 ? "SmallJumpWalkRight" : "SmallJumpWalkLeft";
 	}
 	else if (bSitting)
-		AniId = Nx > 0 ? ID_ANI_MARIO_SIT_RIGHT : ID_ANI_MARIO_SIT_LEFT;
+		AniId = Nx > 0 ? "SitRight" : "SitLeft";
 	else if (Vx == 0 || bNextToWall)
-		AniId = Nx > 0 ? ID_ANI_MARIO_SMALL_IDLE_RIGHT : ID_ANI_MARIO_SMALL_IDLE_LEFT;
+		AniId = Nx > 0 ? "SmallIdleRight" : "SmallIdleLeft";
 	else if (Vx > 0)
 	{
-		if (Ax < 0) AniId = ID_ANI_MARIO_SMALL_BRACE_RIGHT;
-		else if (bKick) AniId = ID_ANI_MARIO_SMALL_KICK_RIGHT;
-		else if (IsRunningSpeed(Vx)) AniId = ID_ANI_MARIO_SMALL_RUNNING_RIGHT;
-		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = ID_ANI_MARIO_SMALL_WALKING_RIGHT;
+		if (Ax < 0) AniId = "SmallBraceRight";
+		else if (bKick) AniId = "SmallKickRight";
+		else if (IsRunningSpeed(Vx)) AniId = "SmallRunningRight";
+		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "SmallWalkingRight";
 	}
 	else // Vx < 0
 	{
-		if (Ax > 0) AniId = ID_ANI_MARIO_SMALL_BRACE_LEFT;
-		else if (bKick) AniId = ID_ANI_MARIO_SMALL_KICK_LEFT;
-		else if (IsRunningSpeed(Vx)) AniId = ID_ANI_MARIO_SMALL_RUNNING_LEFT;
-		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = ID_ANI_MARIO_SMALL_WALKING_LEFT;
+		if (Ax > 0) AniId = "SmallBraceLeft";
+		else if (bKick) AniId = "SmallKickLeft";
+		else if (IsRunningSpeed(Vx)) AniId = "SmallRunningLeft";
+		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "SmallWalkingLeft";
 	}
 
-	if (AniId == -1) AniId = ID_ANI_MARIO_SMALL_IDLE_RIGHT;
+	if (AniId == nullptr) AniId = "SmallIdleRight";
 	return AniId;
 }
 
-int AMario::GetAniIdBig() const
+const char* AMario::GetAnimationBig() const
 {
 	float Vx = Velocity().X;
 	float Ax = Accel.X;
-	int AniId = -1;
+	const char* AniId = nullptr;
 	if (!bOnPlatform)
 	{
 		if (IsRunningSpeed(Vx))
-			AniId = Nx >= 0 ? ID_ANI_MARIO_JUMP_RUN_RIGHT : ID_ANI_MARIO_JUMP_RUN_LEFT;
+			AniId = Nx >= 0 ? "JumpRunRight" : "JumpRunLeft";
 		else
-			AniId = Nx >= 0 ? ID_ANI_MARIO_JUMP_WALK_RIGHT : ID_ANI_MARIO_JUMP_WALK_LEFT;
+			AniId = Nx >= 0 ? "JumpWalkRight" : "JumpWalkLeft";
 	}
 	else if (bSitting)
-		AniId = Nx > 0 ? ID_ANI_MARIO_SIT_RIGHT : ID_ANI_MARIO_SIT_LEFT;
+		AniId = Nx > 0 ? "SitRight" : "SitLeft";
 	else if (Vx == 0 || bNextToWall)
-		AniId = Nx > 0 ? ID_ANI_MARIO_IDLE_RIGHT : ID_ANI_MARIO_IDLE_LEFT;
+		AniId = Nx > 0 ? "IdleRight" : "IdleLeft";
 	else if (Vx > 0)
 	{
-		if (Ax < 0) AniId = ID_ANI_MARIO_BRACE_RIGHT;
-		else if (bKick) AniId = ID_ANI_MARIO_KICK_RIGHT;
-		else if (IsRunningSpeed(Vx)) AniId = ID_ANI_MARIO_RUNNING_RIGHT;
-		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = ID_ANI_MARIO_WALKING_RIGHT;
+		if (Ax < 0) AniId = "BraceRight";
+		else if (bKick) AniId = "KickRight";
+		else if (IsRunningSpeed(Vx)) AniId = "RunningRight";
+		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "WalkingRight";
 	}
 	else // Vx < 0
 	{
-		if (Ax > 0) AniId = ID_ANI_MARIO_BRACE_LEFT;
-		else if (bKick) AniId = ID_ANI_MARIO_KICK_LEFT;
-		else if (IsRunningSpeed(Vx)) AniId = ID_ANI_MARIO_RUNNING_LEFT;
-		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = ID_ANI_MARIO_WALKING_LEFT;
+		if (Ax > 0) AniId = "BraceLeft";
+		else if (bKick) AniId = "KickLeft";
+		else if (IsRunningSpeed(Vx)) AniId = "RunningLeft";
+		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "WalkingLeft";
 	}
 
-	if (AniId == -1) AniId = ID_ANI_MARIO_IDLE_RIGHT;
+	if (AniId == nullptr) AniId = "IdleRight";
 	return AniId;
 }
 
-int AMario::GetAniIdRaccoon() const
+const char* AMario::GetAnimationRaccoon() const
 {
 	float Vx = Velocity().X;
 	float Ax = Accel.X;
-	int AniId = -1;
+	const char* AniId = nullptr;
 	if (bAniFly)
 	{
 		if (IsRunningSpeed(Vx))
-			AniId = Nx >= 0 ? ID_ANI_MARIO_RACCOON_FLY_FAST_RIGHT : ID_ANI_MARIO_RACCOON_FLY_FAST_LEFT;
+			AniId = Nx >= 0 ? "RaccoonFlyFastRight" : "RaccoonFlyFastLeft";
 		else
-			AniId = Nx >= 0 ? ID_ANI_MARIO_RACCOON_FLY_RIGHT : ID_ANI_MARIO_RACCOON_FLY_LEFT;
+			AniId = Nx >= 0 ? "RaccoonFlyRight" : "RaccoonFlyLeft";
 	}
 	else if (!bOnPlatform)
 	{
 		if (fabsf(Ax) == MARIO_ACCEL_RUN_X)
-			AniId = Nx >= 0 ? ID_ANI_MARIO_RACCOON_JUMP_RUN_RIGHT : ID_ANI_MARIO_RACCOON_JUMP_RUN_LEFT;
+			AniId = Nx >= 0 ? "RaccoonJumpRunRight" : "RaccoonJumpRunLeft";
 		else
-			AniId = Nx >= 0 ? ID_ANI_MARIO_RACCOON_JUMP_WALK_RIGHT : ID_ANI_MARIO_RACCOON_JUMP_WALK_LEFT;
+			AniId = Nx >= 0 ? "RaccoonJumpWalkRight" : "RaccoonJumpWalkLeft";
 	}
 	else if (bSitting)
-		AniId = Nx > 0 ? ID_ANI_MARIO_RACCOON_SIT_RIGHT : ID_ANI_MARIO_RACCOON_SIT_LEFT;
+		AniId = Nx > 0 ? "RaccoonSitRight" : "RaccoonSitLeft";
 	else if (Vx == 0 || bNextToWall)
 	{
-		if (bAttack) AniId = Nx > 0 ? ID_ANI_MARIO_RACCOON_ATTACK_RIGHT : ID_ANI_MARIO_RACCOON_ATTACK_LEFT;
-		else AniId = Nx > 0 ? ID_ANI_MARIO_RACCOON_IDLE_RIGHT : ID_ANI_MARIO_RACCOON_IDLE_LEFT;
+		if (bAttack) AniId = Nx > 0 ? "RaccoonAttackRight" : "RaccoonAttackLeft";
+		else AniId = Nx > 0 ? "RaccoonIdleRight" : "RaccoonIdleLeft";
 	}
 	else if (Vx > 0)
 	{
-		if (Ax < 0) AniId = ID_ANI_MARIO_RACCOON_BRACE_RIGHT;
-		else if (bKick) AniId = ID_ANI_MARIO_RACCOON_KICK_RIGHT;
-		else if (IsRunningSpeed(Vx)) AniId = ID_ANI_MARIO_RACCOON_RUNNING_RIGHT;
-		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = ID_ANI_MARIO_RACCOON_WALKING_RIGHT;
-		if (bAttack && AniId == ID_ANI_MARIO_RACCOON_WALKING_RIGHT) AniId = ID_ANI_MARIO_RACCOON_ATTACK_RIGHT;
+		if (Ax < 0) AniId = "RaccoonBraceRight";
+		else if (bKick) AniId = "RaccoonKickRight";
+		else if (IsRunningSpeed(Vx)) AniId = "RaccoonRunningRight";
+		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "RaccoonWalkingRight";
+		if (bAttack && strcmp(AniId, "RaccoonWalkingRight") == 0) AniId = "RaccoonAttackRight";
 	}
 	else // Vx < 0
 	{
-		if (Ax > 0) AniId = ID_ANI_MARIO_RACCOON_BRACE_LEFT;
-		else if (bKick) AniId = ID_ANI_MARIO_RACCOON_KICK_LEFT;
-		else if (IsRunningSpeed(Vx)) AniId = ID_ANI_MARIO_RACCOON_RUNNING_LEFT;
-		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = ID_ANI_MARIO_RACCOON_WALKING_LEFT;
-		if (bAttack && AniId == ID_ANI_MARIO_RACCOON_WALKING_LEFT) AniId = ID_ANI_MARIO_RACCOON_ATTACK_LEFT;
+		if (Ax > 0) AniId = "RaccoonBraceLeft";
+		else if (bKick) AniId = "RaccoonKickLeft";
+		else if (IsRunningSpeed(Vx)) AniId = "RaccoonRunningLeft";
+		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "RaccoonWalkingLeft";
+		if (bAttack && strcmp(AniId, "RaccoonWalkingLeft") == 0) AniId = "RaccoonAttackLeft";
 	}
 
-	if (AniId == -1) AniId = ID_ANI_MARIO_RACCOON_IDLE_RIGHT;
+	if (AniId == nullptr) AniId = "RaccoonIdleRight";
 	return AniId;
 }
 
@@ -314,26 +319,26 @@ void AMario::Render() const
 	{
 		if (TransformSmallToBig == 0) return;
 		if (TransformSmallToBig == -1)
-			Animations->Get(Nx > 0 ? ID_ANI_MARIO_TRANSFORM_BIG_SMALL_RIGHT : ID_ANI_MARIO_TRANSFORM_BIG_SMALL_LEFT)->Render(Px, Py);
+			{ Sprite->Play(Nx > 0 ? "TransformBigSmallRight" : "TransformBigSmallLeft"); Sprite->RenderAt(Px, Py); }
 		else
-			Animations->Get(Nx > 0 ? ID_ANI_MARIO_TRANSFORM_SMALL_BIG_RIGHT : ID_ANI_MARIO_TRANSFORM_SMALL_BIG_LEFT)->Render(Px, Py);
+			{ Sprite->Play(Nx > 0 ? "TransformSmallBigRight" : "TransformSmallBigLeft"); Sprite->RenderAt(Px, Py); }
 		return;
 	}
 
 	DebugOutTitle(L"Coins: %d", Coin);
 	if (bInIntroScene)
 	{
-		Animations->Get(ID_ANI_MARIO_INTRO_SCENE_SMALL)->Render(Px, Py);
+		{ Sprite->Play("IntroSceneSmall"); Sprite->RenderAt(Px, Py); }
 		return;
 	}
 
-	int AniId = -1;
-	if (State == MARIO_STATE_DIE) AniId = ID_ANI_MARIO_DIE;
-	else if (Level == MARIO_LEVEL_BIG) AniId = GetAniIdBig();
-	else if (Level == MARIO_LEVEL_SMALL) AniId = GetAniIdSmall();
-	else if (Level == MARIO_LEVEL_RACCOON) AniId = GetAniIdRaccoon();
+	const char* AniId = nullptr;
+	if (State == MARIO_STATE_DIE) AniId = "Die";
+	else if (Level == MARIO_LEVEL_BIG) AniId = GetAnimationBig();
+	else if (Level == MARIO_LEVEL_SMALL) AniId = GetAnimationSmall();
+	else if (Level == MARIO_LEVEL_RACCOON) AniId = GetAnimationRaccoon();
 
-	Animations->Get(AniId)->Render(Px, Py);
+	if (AniId != nullptr) { Sprite->Play(AniId); Sprite->RenderAt(Px, Py); }
 	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
 }
 
