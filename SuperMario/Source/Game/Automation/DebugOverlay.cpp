@@ -33,7 +33,7 @@ void FDebugOverlay::Render()
 	{
 		ObjectCount = 0;
 		if (UWorld* World = Scene->GetWorld())
-			World->ForEachActor([&ObjectCount](const AActor* Actor) { if (Actor->GetDebugId() != 0) ObjectCount++; });
+			World->ForEachActor([&ObjectCount](const AActor* Actor) { if (Actor->IsGameplayObject()) ObjectCount++; });
 	}
 
 	char Text[128];

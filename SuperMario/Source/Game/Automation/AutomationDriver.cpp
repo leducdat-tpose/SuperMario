@@ -379,7 +379,7 @@ static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
 	{
 		World->ForEachActor([&Out](AActor* Actor)
 		{
-			if (Actor->GetDebugId() == 0) return;	// controllers: not gameplay objects
+			if (!Actor->IsGameplayObject()) return;
 			FSceneEntity E;
 			E.Id = Actor->GetDebugId();
 			E.Type = CleanTypeName(typeid(*Actor).name());

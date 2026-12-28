@@ -304,6 +304,7 @@ void APlayerCharacter::SetState(int InState)
 		Accel.X = 0;
 		if (APlatformerGameMode* GameMode = GetWorld() != nullptr ? GetWorld()->GetAuthGameModeAs<APlatformerGameMode>() : nullptr)
 			GameMode->HandlePlayerDeath(this);
+		else LOG(LogMario, Error, "died without an APlatformerGameMode: no life lost, no return to the map");
 		break;
 	case MARIO_STATE_KICK:
 		bKick = true;

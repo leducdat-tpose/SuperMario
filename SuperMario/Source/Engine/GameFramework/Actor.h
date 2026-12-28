@@ -43,6 +43,9 @@ public:
 	virtual int GetDebugState() const { return -1; }
 	// Stable identity for logs: creation order (FDebugIds); 0 for controllers.
 	virtual int GetDebugId() const { return DebugId; }
+	// False for infrastructure actors (controllers, game mode: id 0); logs, test lookups and the
+	// debug overlay list only gameplay objects.
+	bool IsGameplayObject() const { return DebugId != 0; }
 	// Place in the update, collision target and draw order (see FDebugIds): by default its creation
 	// id. An actor that must come later than it was created (the koopa, after its checkfall helper)
 	// sets FDebugIds::OrderKeyAfterLastId() at the right moment.

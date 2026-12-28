@@ -86,7 +86,7 @@ void FStateLog::WriteFrame()
 		{
 			ActorWorld->ForEachActor([&](AActor* Actor)
 			{
-				if (Actor->GetDebugId() == 0) return;	// controllers: not gameplay objects
+				if (!Actor->IsGameplayObject()) return;
 				FVector2D Location = Actor->GetActorLocation();
 				FVector2D Velocity = Actor->GetDebugVelocity();
 				sprintf_s(Item, "%08d %s %.3f %.3f %.4f %.4f %d %d %d;", Actor->GetDebugId(), CleanName(typeid(*Actor).name()).c_str(), Location.X, Location.Y,
