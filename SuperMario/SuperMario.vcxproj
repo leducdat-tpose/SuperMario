@@ -155,6 +155,7 @@
     <ClInclude Include="Source\Game\Player\HitBox.h" />
     <ClInclude Include="Source\Game\Player\PlatformerPlayerController.h" />
     <ClInclude Include="Source\Game\Player\PlayerCharacter.h" />
+    <ClInclude Include="Source\Game\Player\PowerForms.h" />
     <ClInclude Include="Source\Game\UI\Hud.h" />
     <ClInclude Include="Source\Game\UI\OverGameMenu.h" />
     <ClInclude Include="Source\Game\WorldMap\IntroScene.h" />
@@ -216,6 +217,7 @@
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
     <ClCompile Include="Source\Game\Player\PlatformerPlayerController.cpp" />
     <ClCompile Include="Source\Game\Player\PlayerCharacter.cpp" />
+    <ClCompile Include="Source\Game\Player\PowerForms.cpp" />
     <ClCompile Include="Source\Game\UI\Hud.cpp" />
     <ClCompile Include="Source\Game\UI\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\WorldMap\IntroScene.cpp" />

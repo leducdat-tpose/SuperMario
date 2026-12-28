@@ -294,6 +294,9 @@
     <ClInclude Include="Source\Game\Player\PlayerCharacter.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Player\PowerForms.h">
+      <Filter>Source\Game\Player</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\UI\Hud.h">
       <Filter>Source\Game\UI</Filter>
     </ClInclude>
@@ -471,6 +474,9 @@
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Player\PlayerCharacter.cpp">
+      <Filter>Source\Game\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Player\PowerForms.cpp">
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\Hud.cpp">

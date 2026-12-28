@@ -127,6 +127,8 @@ public:
 	int GetState() const { return State; }
 	void SetLevel(int InLevel) override;
 	int GetLevel() const override { return Level; }
+	// The tail form: it swings its tail (Run) and flies.
+	bool HasTail() const;
 
 	void StartUntouchable() { Untouchable = 1; UntouchableStartMs = FGameClock::NowMs(); }
 	void SetAttack(bool bInAttack) { bAttack = bInAttack; }
@@ -172,6 +174,7 @@ public:
 
 private:
 	static bool IsRunningSpeed(float Speed) { return fabsf(Speed) >= MARIO_RUNNING_SPEED - 0.0001f; }
+
 	float X() const { return GetActorLocation().X; }
 	float Y() const { return GetActorLocation().Y; }
 	void MoveBy(float Dx, float Dy) { FVector2D L = GetActorLocation(); L.X += Dx; L.Y += Dy; SetActorLocation(L); }
@@ -187,9 +190,6 @@ private:
 	void AllowToFly();
 	void Fly();
 	void StartTransform();
-	const char* GetAnimationBig() const;
-	const char* GetAnimationSmall() const;
-	const char* GetAnimationRaccoon() const;
 
 	int State = -1;
 	int Nx = 1;
@@ -210,6 +210,7 @@ private:
 	float PreX = 0;				// x when it hit a wall (stops the walking animation)
 	int AutoMoving = 0;
 	int Level = MARIO_LEVEL_SMALL;
+	const class UPowerForm* Form = nullptr;	// UPowerForm::ForLevel(Level)
 	int Untouchable = 0;
 	ULONGLONG UntouchableStartMs = (ULONGLONG)-1;
 	ULONGLONG AttackStartMs = (ULONGLONG)-1;

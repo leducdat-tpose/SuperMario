@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-#include "Animations.h"
+#include "PowerForms.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "DataManager.h"
@@ -20,6 +20,7 @@
 
 APlayerCharacter::APlayerCharacter()
 {
+	Form = UPowerForm::ForLevel(Level);
 	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
 	Sprite->AttachTo(GetRootComponent());
 	Sprite->SetCharacter("Mario");
@@ -36,12 +37,7 @@ void APlayerCharacter::Init(bool bInIntro) { SetInIntroScene(bInIntro); }
 // The legacy GetBoundingBox (integer half sizes; UBoxComponent rounds the same way).
 void APlayerCharacter::UpdateBoxSize()
 {
-	if (Level == MARIO_LEVEL_BIG || Level == MARIO_LEVEL_RACCOON)
-	{
-		if (bSitting) Box->BoxSize = FVector2D(MARIO_BIG_SITTING_BBOX_WIDTH, MARIO_BIG_SITTING_BBOX_HEIGHT);
-		else Box->BoxSize = FVector2D(MARIO_BIG_BBOX_WIDTH, MARIO_BIG_BBOX_HEIGHT);
-	}
-	else Box->BoxSize = FVector2D(MARIO_SMALL_BBOX_WIDTH, MARIO_SMALL_BBOX_HEIGHT);
+	Box->BoxSize = Form->GetBoxSize(bSitting);
 	// No collision while the power-up transform animation plays (legacy IsCollisionEnabled).
 	Box->bCollisionEnabled = !bInTransform;
 }
@@ -115,7 +111,7 @@ void APlayerCharacter::Tick(float DeltaMs)
 void APlayerCharacter::CancelKickWhenBraking()
 {
 	if (!bKick || State == MARIO_STATE_DIE || bInTransform || bInIntroScene) return;
-	if (Level == MARIO_LEVEL_RACCOON && bAniFly) return;	// flying animation, no brace
+	if (Form->HasTail() && bAniFly) return;	// flying animation, no brace
 	if (!bOnPlatform || bSitting) return;
 	float Vx = Velocity().X;
 	if (Vx == 0 || bNextToWall) return;
@@ -194,126 +190,8 @@ void APlayerCharacter::CollectCoin()
 	CDataManager::getInstance()->AddCoin(1);
 }
 
-const char* APlayerCharacter::GetAnimationSmall() const
-{
-	float Vx = Velocity().X;
-	float Ax = Accel.X;
-	const char* AniId = nullptr;
-	if (!bOnPlatform)
-	{
-		if (IsRunningSpeed(Vx))
-			AniId = Nx >= 0 ? "SmallJumpRunRight" : "SmallJumpRunLeft";
-		else
-			AniId = Nx >= 0 ? "SmallJumpWalkRight" : "SmallJumpWalkLeft";
-	}
-	else if (bSitting)
-		AniId = Nx > 0 ? "SitRight" : "SitLeft";
-	else if (Vx == 0 || bNextToWall)
-		AniId = Nx > 0 ? "SmallIdleRight" : "SmallIdleLeft";
-	else if (Vx > 0)
-	{
-		if (Ax < 0) AniId = "SmallBraceRight";
-		else if (bKick) AniId = "SmallKickRight";
-		else if (IsRunningSpeed(Vx)) AniId = "SmallRunningRight";
-		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "SmallWalkingRight";
-	}
-	else // Vx < 0
-	{
-		if (Ax > 0) AniId = "SmallBraceLeft";
-		else if (bKick) AniId = "SmallKickLeft";
-		else if (IsRunningSpeed(Vx)) AniId = "SmallRunningLeft";
-		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "SmallWalkingLeft";
-	}
-
-	if (AniId == nullptr) AniId = "SmallIdleRight";
-	return AniId;
-}
-
-const char* APlayerCharacter::GetAnimationBig() const
-{
-	float Vx = Velocity().X;
-	float Ax = Accel.X;
-	const char* AniId = nullptr;
-	if (!bOnPlatform)
-	{
-		if (IsRunningSpeed(Vx))
-			AniId = Nx >= 0 ? "JumpRunRight" : "JumpRunLeft";
-		else
-			AniId = Nx >= 0 ? "JumpWalkRight" : "JumpWalkLeft";
-	}
-	else if (bSitting)
-		AniId = Nx > 0 ? "SitRight" : "SitLeft";
-	else if (Vx == 0 || bNextToWall)
-		AniId = Nx > 0 ? "IdleRight" : "IdleLeft";
-	else if (Vx > 0)
-	{
-		if (Ax < 0) AniId = "BraceRight";
-		else if (bKick) AniId = "KickRight";
-		else if (IsRunningSpeed(Vx)) AniId = "RunningRight";
-		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "WalkingRight";
-	}
-	else // Vx < 0
-	{
-		if (Ax > 0) AniId = "BraceLeft";
-		else if (bKick) AniId = "KickLeft";
-		else if (IsRunningSpeed(Vx)) AniId = "RunningLeft";
-		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "WalkingLeft";
-	}
-
-	if (AniId == nullptr) AniId = "IdleRight";
-	return AniId;
-}
-
-const char* APlayerCharacter::GetAnimationRaccoon() const
-{
-	float Vx = Velocity().X;
-	float Ax = Accel.X;
-	const char* AniId = nullptr;
-	if (bAniFly)
-	{
-		if (IsRunningSpeed(Vx))
-			AniId = Nx >= 0 ? "RaccoonFlyFastRight" : "RaccoonFlyFastLeft";
-		else
-			AniId = Nx >= 0 ? "RaccoonFlyRight" : "RaccoonFlyLeft";
-	}
-	else if (!bOnPlatform)
-	{
-		if (fabsf(Ax) == MARIO_ACCEL_RUN_X)
-			AniId = Nx >= 0 ? "RaccoonJumpRunRight" : "RaccoonJumpRunLeft";
-		else
-			AniId = Nx >= 0 ? "RaccoonJumpWalkRight" : "RaccoonJumpWalkLeft";
-	}
-	else if (bSitting)
-		AniId = Nx > 0 ? "RaccoonSitRight" : "RaccoonSitLeft";
-	else if (Vx == 0 || bNextToWall)
-	{
-		if (bAttack) AniId = Nx > 0 ? "RaccoonAttackRight" : "RaccoonAttackLeft";
-		else AniId = Nx > 0 ? "RaccoonIdleRight" : "RaccoonIdleLeft";
-	}
-	else if (Vx > 0)
-	{
-		if (Ax < 0) AniId = "RaccoonBraceRight";
-		else if (bKick) AniId = "RaccoonKickRight";
-		else if (IsRunningSpeed(Vx)) AniId = "RaccoonRunningRight";
-		else if (Vx > 0 && Vx < MARIO_RUNNING_SPEED) AniId = "RaccoonWalkingRight";
-		if (bAttack && AniId != nullptr && strcmp(AniId, "RaccoonWalkingRight") == 0) AniId = "RaccoonAttackRight";
-	}
-	else // Vx < 0
-	{
-		if (Ax > 0) AniId = "RaccoonBraceLeft";
-		else if (bKick) AniId = "RaccoonKickLeft";
-		else if (IsRunningSpeed(Vx)) AniId = "RaccoonRunningLeft";
-		else if (-MARIO_RUNNING_SPEED < Vx && Vx < 0) AniId = "RaccoonWalkingLeft";
-		if (bAttack && AniId != nullptr && strcmp(AniId, "RaccoonWalkingLeft") == 0) AniId = "RaccoonAttackLeft";
-	}
-
-	if (AniId == nullptr) AniId = "RaccoonIdleRight";
-	return AniId;
-}
-
 void APlayerCharacter::Render() const
 {
-	CAnimations* Animations = CAnimations::GetInstance();
 	float Px = X(), Py = Y();
 	if (bInTransform)
 	{
@@ -334,9 +212,20 @@ void APlayerCharacter::Render() const
 
 	const char* AniId = nullptr;
 	if (State == MARIO_STATE_DIE) AniId = "Die";
-	else if (Level == MARIO_LEVEL_BIG) AniId = GetAnimationBig();
-	else if (Level == MARIO_LEVEL_SMALL) AniId = GetAnimationSmall();
-	else if (Level == MARIO_LEVEL_RACCOON) AniId = GetAnimationRaccoon();
+	else
+	{
+		FPlayerAnimationInput In;
+		In.bOnPlatform = bOnPlatform;
+		In.bSitting = bSitting;
+		In.bKick = bKick;
+		In.bAttack = bAttack;
+		In.bAniFly = bAniFly;
+		In.bNextToWall = bNextToWall;
+		In.Vx = Velocity().X;
+		In.Ax = Accel.X;
+		In.Nx = Nx;
+		AniId = Form->SelectAnimation(In);
+	}
 
 	if (AniId != nullptr) { Sprite->Play(AniId); Sprite->RenderAt(Px, Py); }
 	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
@@ -382,7 +271,7 @@ void APlayerCharacter::SetState(int InState)
 			{
 				if (IsRunningSpeed(V.X)) V.Y = -MARIO_JUMP_RUN_SPEED_Y;
 				else V.Y = -MARIO_JUMP_SPEED_Y;
-				if (GetLevel() == MARIO_LEVEL_RACCOON) AllowToFly();
+				if (Form->HasTail()) AllowToFly();
 			}
 			else
 			{
@@ -399,7 +288,7 @@ void APlayerCharacter::SetState(int InState)
 		if (V.Y < 0) V.Y += MARIO_JUMP_SPEED_Y / 2;
 		break;
 	case MARIO_STATE_SIT:
-		if (bOnPlatform && Level != MARIO_LEVEL_SMALL)
+		if (bOnPlatform && Form->CanSit())
 		{
 			InState = MARIO_STATE_IDLE;
 			bSitting = true;
@@ -433,8 +322,15 @@ void APlayerCharacter::SetState(int InState)
 	UpdateBoxSize();
 }
 
+bool APlayerCharacter::HasTail() const { return Form->HasTail(); }
+
 void APlayerCharacter::SetLevel(int InLevel)
 {
+	if (UPowerForm::ForLevel(InLevel) == nullptr)
+	{
+		LOG(LogMario, Error, "SetLevel: unknown level %d", InLevel);
+		return;
+	}
 	// Adjust position to avoid falling off platform
 	if (Level == MARIO_LEVEL_SMALL) MoveBy(0, -(MARIO_BIG_BBOX_HEIGHT - MARIO_SMALL_BBOX_HEIGHT) / 2);
 	if (Level == MARIO_LEVEL_SMALL && InLevel == MARIO_LEVEL_BIG)
@@ -453,6 +349,7 @@ void APlayerCharacter::SetLevel(int InLevel)
 		FEffectPool::Get().Play(X(), Y(), EFFECT_TYPE_TRANSFORM, 0, 0, 0);
 	}
 	Level = InLevel;
+	Form = UPowerForm::ForLevel(Level);
 	if (Level == MARIO_LEVEL_RACCOON)
 	{
 		StartTransform();
@@ -466,21 +363,15 @@ void APlayerCharacter::DamagedMario()
 {
 	if (Untouchable != 0) { COVERAGE("Mario.Damage.Untouchable"); return; }
 	COVERAGE("Mario.Damage");
-	if (Level == MARIO_LEVEL_RACCOON)
+	FCoverage::Hit(Form->GetDamageCoverageName());
+	int NextLevel = Form->GetLevelOnDamaged();
+	if (NextLevel != 0)
 	{
-		COVERAGE("Mario.Damage.TailToBig");
-		SetLevel(MARIO_LEVEL_BIG);
+		SetLevel(NextLevel);
 		StartUntouchable();
 	}
-	else if (Level == MARIO_LEVEL_BIG)
+	else
 	{
-		COVERAGE("Mario.Damage.BigToSmall");
-		SetLevel(MARIO_LEVEL_SMALL);
-		StartUntouchable();
-	}
-	else if (Level == MARIO_LEVEL_SMALL)
-	{
-		COVERAGE("Mario.Damage.SmallDies");
 		DebugOut(L">>> Mario DIE >>> \n");
 		SetState(MARIO_STATE_DIE);
 	}
@@ -522,7 +413,7 @@ IHoldable* APlayerCharacter::GetHeldKoopas() const
 
 void APlayerCharacter::HoldKoopas()
 {
-	if (Level == MARIO_LEVEL_RACCOON) return;
+	if (!Form->CanHoldShell()) return;
 	if (bKeyRunDown == false) return;
 	IHoldable* Shell = GetHeldKoopas();
 	if (Shell->IsHeld())
@@ -534,7 +425,7 @@ void APlayerCharacter::HoldKoopas()
 
 void APlayerCharacter::ReleaseKoopas()
 {
-	if (Level == MARIO_LEVEL_RACCOON) return;
+	if (!Form->CanHoldShell()) return;
 	if (bKeyRunDown == true) return;
 	IHoldable* Shell = GetHeldKoopas();
 	if (Shell != nullptr && Shell->IsHeld())
@@ -556,7 +447,7 @@ void APlayerCharacter::StartFly()
 
 void APlayerCharacter::Fly()
 {
-	if (Level != MARIO_LEVEL_RACCOON || bFly == false) return;
+	if (!Form->HasTail() || bFly == false) return;
 	if (FGameClock::NowMs() - AllowFlyStartMs > MARIO_ALLOW_FLY_TIME)
 	{
 		bAllowFly = true;
@@ -573,7 +464,7 @@ void APlayerCharacter::Fly()
 
 void APlayerCharacter::AllowToFly()
 {
-	if (GetLevel() != MARIO_LEVEL_RACCOON) return;
+	if (!Form->HasTail()) return;
 	if (FGameClock::NowMs() - AllowFlyStartMs > MARIO_ALLOW_FLY_TIME)
 	{
 		AllowFlyStartMs = (ULONGLONG)-1;

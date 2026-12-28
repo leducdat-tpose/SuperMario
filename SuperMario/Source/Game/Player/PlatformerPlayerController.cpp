@@ -98,7 +98,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	else if (Action == "Jump")
 	{
 		Mario->bKeyJumpDown = true;
-		if (Mario->GetLevel() == MARIO_LEVEL_RACCOON)
+		if (Mario->HasTail())
 		{
 			Mario->StartAllowFly();
 			if (!Mario->IsFlying() && Mario->IsFlyAllowed()) Mario->StartFly();
@@ -158,7 +158,7 @@ void APlatformerPlayerController::OnReleased(const std::string& Action)
 	{
 		Mario->bKeyRunDown = false;
 		if (Mario->GetHeldKoopas() != nullptr) Mario->ReleaseKoopas();
-		if (Mario->GetLevel() == MARIO_LEVEL_RACCOON) Mario->SetAttackDone(false);
+		if (Mario->HasTail()) Mario->SetAttackDone(false);
 	}
 }
 
@@ -170,7 +170,7 @@ void APlatformerPlayerController::ProcessHeldInput(const std::function<bool(int)
 	// No movement input while paused (key releases are still handled).
 	if (CGame::GetInstance()->GetIsPauseGame() == 1) return;
 	auto Held = [&](const char* Action) { return InputMap.IsActionDown(Action, IsKeyDown); };
-	bool bCanAttack = Mario->IsAttackDone() == false && Mario->GetLevel() == MARIO_LEVEL_RACCOON;
+	bool bCanAttack = Mario->IsAttackDone() == false && Mario->HasTail();
 	if (Held("Right"))
 	{
 		if (Held("Run"))
