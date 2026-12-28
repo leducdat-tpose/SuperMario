@@ -30,7 +30,11 @@ void FDebugOverlay::Render()
 
 	int ObjectCount = -1;
 	if (CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene()))
-		ObjectCount = Scene->GetWorld() != nullptr ? (int)Scene->GetWorld()->GetActorCount() : 0;
+	{
+		ObjectCount = 0;
+		if (UWorld* World = Scene->GetWorld())
+			World->ForEachActor([&ObjectCount](const AActor* Actor) { if (Actor->GetDebugId() != 0) ObjectCount++; });
+	}
 
 	char Text[128];
 	float Fps = SmoothedDt > 0.0f ? 1000.0f / SmoothedDt : 0.0f;

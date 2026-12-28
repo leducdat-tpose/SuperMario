@@ -32,21 +32,45 @@
 #include "RandomGadget.h"
 #include "OverGameMenu.h"
 
-#include "SampleKeyEventHandler.h"
+#include "PlatformerPlayerController.h"
 #include "World.h"
 #include "BoxComponent.h"
 
 using namespace std;
 
+// Hands CGame's key events to the scene's player controller (CGame still talks to a key handler).
+class CPlayerInputRouter : public CSceneKeyHandler
+{
+public:
+	explicit CPlayerInputRouter(CPlayScene* InScene) : CSceneKeyHandler(InScene), Scene(InScene) {}
+	void KeyState(BYTE* states) override
+	{
+		if (APlayerController* Controller = Scene->GetPlayerController())
+			Controller->ProcessHeldInput([](int Key) { return CGame::GetInstance()->IsKeyDown(Key) != 0; });
+	}
+	void OnKeyDown(int KeyCode) override
+	{
+		if (APlayerController* Controller = Scene->GetPlayerController()) Controller->InputKey(KeyCode, EInputEvent::Pressed);
+	}
+	void OnKeyUp(int KeyCode) override
+	{
+		if (APlayerController* Controller = Scene->GetPlayerController()) Controller->InputKey(KeyCode, EInputEvent::Released);
+	}
+
+private:
+	CPlayScene* Scene;
+};
+
 CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 	CScene(id, filePath)
 {
 	player = NULL;
+	playerController = nullptr;
 	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;
 	cameraIndexFollowY = 0;
-	key_handler = new CSampleKeyHandler(this);
+	key_handler = new CPlayerInputRouter(this);
 	numsRowInMap = 0;
 	numsColInMap = 0;
 	currentIdPath = 0;
@@ -349,6 +373,10 @@ CPlayScene::~CPlayScene() = default;	// UWorld is complete here (unique_ptr memb
 void CPlayScene::Load()
 {
 	world = std::make_unique<UWorld>();
+	// The player's controller (no debug id: the objects keep theirs); it possesses the player below.
+	playerController = world->SpawnActor<APlatformerPlayerController>();
+	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
+	playerController->InitInput();
 	world->SetColliderGatherer([this](std::vector<ICollider*>& Out) { GatherColliders(Out); });
 	// Same update range as the legacy objects (see Update): actors far from the player wait.
 	world->SetTickFilter([this](const AActor* Actor)
@@ -389,6 +417,7 @@ void CPlayScene::Load()
 
 	f.close();
 	AddStaticObjects();
+	playerController->Possess(player);
 	// Actors created by the loader enter the world now, so they are there on the first step.
 	world->FlushPending();
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
@@ -668,6 +697,8 @@ AHiddenButton* CPlayScene::GetHiddenButton() const
 }
 
 IPlayer* CPlayScene::GetPlayerFacade() const { return player; }
+
+APlayerController* CPlayScene::GetPlayerController() const { return playerController; }
 
 void CPlayScene::SetPlayerPositionOnPath()
 {

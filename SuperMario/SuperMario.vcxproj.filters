@@ -19,6 +19,9 @@
     <Filter Include="Source\Engine\GameFramework">
       <UniqueIdentifier>{248162d8-1b9e-52e2-8f42-bc8028270074}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Input">
+      <UniqueIdentifier>{b68f99c8-58d6-5a2f-a014-dac8d07d0cfc}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Launch">
       <UniqueIdentifier>{04293aa2-45a8-5756-afe3-c85cc962a928}</UniqueIdentifier>
     </Filter>
@@ -99,11 +102,20 @@
     <ClInclude Include="Source\Engine\GameFramework\ActorComponent.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\Controller.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\GameFramework\EngineTypes.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\GameFramework\Object.h">
       <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Input\InputComponent.h">
+      <Filter>Source\Engine\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Input\InputMap.h">
+      <Filter>Source\Engine\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Physics\CollisionSystem.h">
       <Filter>Source\Engine\Physics</Filter>
@@ -210,9 +222,6 @@
     <ClInclude Include="Source\Game\Legacy\PlayScene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\SampleKeyEventHandler.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Scene.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -267,6 +276,9 @@
     <ClInclude Include="Source\Game\Player\Mario.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Player\PlatformerPlayerController.h">
+      <Filter>Source\Game\Player</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\UI\Hud.h">
       <Filter>Source\Game\UI</Filter>
     </ClInclude>
@@ -290,8 +302,14 @@
     <ClCompile Include="Source\Engine\GameFramework\Actor.cpp">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\GameFramework\Controller.cpp">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp">
       <Filter>Source\Engine\GameFramework</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Input\InputMap.cpp">
+      <Filter>Source\Engine\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Launch\main.cpp">
       <Filter>Source\Engine\Launch</Filter>
@@ -380,9 +398,6 @@
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\SampleKeyEventHandler.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Sprite.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -429,6 +444,9 @@
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Player\Mario.cpp">
+      <Filter>Source\Game\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Player\PlatformerPlayerController.cpp">
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\Hud.cpp">

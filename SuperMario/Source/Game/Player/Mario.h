@@ -191,7 +191,7 @@ class IHoldable;
 	- The box follows the form (UpdateBoxSize: big, big sitting, small) with the legacy integer half
 	  sizes. It blocks while alive and not untouchable (BlockingQuery, decided live) and is no
 	  collision target during the power-up transform.
-	- Tick is the legacy Update in the same order; the keys (CSampleKeyHandler) call SetState and the
+	- Tick is the legacy Update in the same order; the player controller (APlatformerPlayerController) calls SetState and the
 	  other input functions before it, as before.
 	- Collision targets are every legacy object and actor box, in the order the legacy coObjects had
 	  (UWorld::GatherColliders); the hit handler is the legacy OnCollisionWith with the roles found by

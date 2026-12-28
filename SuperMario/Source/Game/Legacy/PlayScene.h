@@ -54,6 +54,8 @@ class CPlayScene : public CScene
 protected:
 	// The player (an actor in the world; the world owns it).
 	class AMario* player;
+	// The player's input (an actor in the world, no debug id).
+	class APlatformerPlayerController* playerController = nullptr;
 	// A hidden button
 	FActorHandle hiddenbutton;	// the level's AHiddenButton
 	//Player information or player status
@@ -86,6 +88,7 @@ public:
 	// log, camera). Gameplay code uses GetPlayerFacade. The world owns it and it is never destroyed
 	// before Unload (no death or respawn path calls Destroy); a respawn must reset this pointer.
 	class AMario* GetMario() const { return player; }
+	class APlayerController* GetPlayerController() const;
 	// The player as gameplay code sees it (nullptr when there is none). Prefer it to GetPlayer.
 	IPlayer* GetPlayerFacade() const;
 	// The current play scene's player facade, or nullptr.

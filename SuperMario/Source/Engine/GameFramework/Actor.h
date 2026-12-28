@@ -23,6 +23,10 @@ class AActor : public UObject
 public:
 	AActor();
 	~AActor() override;
+	// For infrastructure actors (controllers): no debug id (0), so they do not shift the ids of the
+	// gameplay objects; state logs and test lookups skip actors with id 0.
+	enum class ENoDebugId { Tag };
+	explicit AActor(ENoDebugId);
 
 	UWorld* GetWorld() const override { return World; }
 	bool IsPendingKill() const override { return bPendingKill; }

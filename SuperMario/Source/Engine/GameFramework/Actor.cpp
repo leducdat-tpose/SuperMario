@@ -11,6 +11,12 @@ AActor::AActor()
 	RootComponent = CreateComponent<USceneComponent>("Root");
 }
 
+AActor::AActor(ENoDebugId)
+{
+	DebugId = 0;
+	RootComponent = CreateComponent<USceneComponent>("Root");
+}
+
 AActor::~AActor() = default;
 
 void AActor::BeginPlay()
