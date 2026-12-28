@@ -2,7 +2,7 @@
 
 #include "BoxComponent.h"
 #include "Game.h"
-#include "GameObject.h"
+#include "BoundingBoxDraw.h"
 #include "Log.h"
 #include "PlatformerMovementComponent.h"
 #include "Textures.h"

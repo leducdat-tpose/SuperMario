@@ -8,7 +8,7 @@
 #include "DataManager.h"
 #include "Game.h"
 #include "GameClock.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 
 ARandomGadget::ARandomGadget()
 {
@@ -38,7 +38,7 @@ void ARandomGadget::Render() const
 {
 	FVector2D L = GetActorLocation();
 	CAnimations::GetInstance()->Get(ID_ANI_RANDOMGADGET + Collected)->Render(L.X, L.Y);
-	DrawLegacyBoundingBox(L, Box->GetCollisionBox());
+	DrawBoundingBox(L, Box->GetCollisionBox());
 }
 
 void ARandomGadget::CollectGadget()

@@ -359,8 +359,7 @@ static std::string CleanTypeName(const char* Raw)
 	return Name;
 }
 
-// One view over the scene's legacy objects and the world's actors, for the commands that look
-// things up by id or type (a class moved to an actor stays reachable under the same id and name).
+// One view over the world's actors, for the commands that look things up by id or type.
 struct FSceneEntity
 {
 	int Id = 0;
@@ -369,7 +368,6 @@ struct FSceneEntity
 	int State = 0;
 	bool bEnable = true;
 	bool bDeleted = false;
-	CGameObject* Object = nullptr;
 	AActor* Actor = nullptr;
 };
 
@@ -377,18 +375,6 @@ static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
 {
 	std::vector<FSceneEntity> Out;
 	if (Scene == nullptr) return Out;
-	for (LPGAMEOBJECT Obj : Scene->GetObjects())
-	{
-		FSceneEntity E;
-		E.Id = Obj->GetDebugId();
-		E.Type = CleanTypeName(typeid(*Obj).name());
-		Obj->GetPosition(E.X, E.Y);
-		E.State = Obj->GetState();
-		E.bEnable = Obj->IsEnable();
-		E.bDeleted = Obj->IsDeleted();
-		E.Object = Obj;
-		Out.push_back(E);
-	}
 	if (UWorld* World = Scene->GetWorld())
 	{
 		World->ForEachActor([&Out](AActor* Actor)
@@ -480,16 +466,8 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 		}
 		float X = (float)atof(Arg(1).c_str()), Y = (float)atof(Arg(2).c_str());
 		float Vx = (float)atof(Arg(3).c_str()), Vy = (float)atof(Arg(4).c_str());
-		if (Found->Object != nullptr)
-		{
-			Found->Object->SetPosition(X, Y);
-			Found->Object->SetSpeed(Vx, Vy);
-		}
-		else
-		{
-			Found->Actor->SetActorLocation(FVector2D(X, Y));
-			Found->Actor->SetDebugVelocity(FVector2D(Vx, Vy));
-		}
+		Found->Actor->SetActorLocation(FVector2D(X, Y));
+		Found->Actor->SetDebugVelocity(FVector2D(Vx, Vy));
 		Log("[INFO] frame %d place %d at %s,%s", Frame, Id, Arg(1).c_str(), Arg(2).c_str());
 		return;
 	}

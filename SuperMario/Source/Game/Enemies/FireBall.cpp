@@ -4,7 +4,7 @@
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "GameClock.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Mario.h"
 
 AFireBall::AFireBall()
@@ -53,7 +53,7 @@ void AFireBall::Render() const
 {
 	FVector2D Location = GetActorLocation();
 	CAnimations::GetInstance()->Get(ID_ANI_FIREBALL)->Render(Location.X, Location.Y);
-	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 
 // Moved from CMario::OnCollisionWithFireBall, by way of CFireBall.

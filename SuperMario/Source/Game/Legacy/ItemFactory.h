@@ -2,13 +2,11 @@
 
 #include "EngineTypes.h"
 
-class CGameObject;
 class UWorld;
 
 /*
 	FItemFactory - the one place that creates the items spawned during play (by lucky boxes and
-	gold bricks) and adds them to the current play scene (legacy objects) or its world (actors).
-	Moving an item class to the new actor framework changes only this file and the scene loader.
+	gold bricks) in the current play scene's world.
 */
 class FItemFactory
 {

@@ -40,9 +40,6 @@
     <Filter Include="Source\Game\Automation">
       <UniqueIdentifier>{e3238975-0a49-52ef-bb12-91787e7b51d0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Game\Bridge">
-      <UniqueIdentifier>{b12a8f79-1d2d-5ce9-8f64-60d15d0ce087}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Game\Effects">
       <UniqueIdentifier>{cdfa4b29-39ed-56b5-8a7c-ec1f8b9410c4}</UniqueIdentifier>
     </Filter>
@@ -60,9 +57,6 @@
     </Filter>
     <Filter Include="Source\Game\Player">
       <UniqueIdentifier>{91ab57c5-1c85-52fe-b407-155b6719cbd3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Game\Tests">
-      <UniqueIdentifier>{19d0510f-ab59-5272-8bd1-c6b2ea35f06f}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Game\UI">
       <UniqueIdentifier>{44cd7333-51c8-5b45-93aa-615722709afb}</UniqueIdentifier>
@@ -123,7 +117,13 @@
     <ClInclude Include="Source\Engine\World\World.h">
       <Filter>Source\Engine\World</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h">
+      <Filter>Source\Game\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Actors\BoxMoverActor.h">
+      <Filter>Source\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Actors\RoleLookup.h">
       <Filter>Source\Game\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h">
@@ -143,18 +143,6 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Automation\TestRunner.h">
       <Filter>Source\Game\Automation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Bridge\ActorProxy.h">
-      <Filter>Source\Game\Bridge</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Bridge\LegacyCollision.h">
-      <Filter>Source\Game\Bridge</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Bridge\LegacyDraw.h">
-      <Filter>Source\Game\Bridge</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Bridge\RoleLookup.h">
-      <Filter>Source\Game\Bridge</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Effects\Effects.h">
       <Filter>Source\Game\Effects</Filter>
@@ -195,9 +183,6 @@
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\Collision.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\Legacy\DataManager.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
@@ -208,9 +193,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\Game.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\GameObject.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h">
@@ -285,9 +267,6 @@
     <ClInclude Include="Source\Game\Player\Mario.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Tests\GameTests.h">
-      <Filter>Source\Game\Tests</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\UI\Hud.h">
       <Filter>Source\Game\UI</Filter>
     </ClInclude>
@@ -329,6 +308,9 @@
     <ClCompile Include="Source\Engine\World\World.cpp">
       <Filter>Source\Engine\World</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp">
+      <Filter>Source\Game\Actors</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp">
       <Filter>Source\Game\Actors</Filter>
     </ClCompile>
@@ -349,15 +331,6 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\TestRunner.cpp">
       <Filter>Source\Game\Automation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Bridge\ActorProxy.cpp">
-      <Filter>Source\Game\Bridge</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp">
-      <Filter>Source\Game\Bridge</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp">
-      <Filter>Source\Game\Bridge</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Effects\Effects.cpp">
       <Filter>Source\Game\Effects</Filter>
@@ -392,9 +365,6 @@
     <ClCompile Include="Source\Game\Legacy\Animations.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\Collision.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
@@ -402,9 +372,6 @@
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\Game.cpp">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\GameObject.cpp">
       <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp">
@@ -463,9 +430,6 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Player\Mario.cpp">
       <Filter>Source\Game\Player</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp">
-      <Filter>Source\Game\Tests</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\Hud.cpp">
       <Filter>Source\Game\UI</Filter>

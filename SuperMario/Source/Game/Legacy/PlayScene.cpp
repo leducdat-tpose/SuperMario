@@ -34,8 +34,6 @@
 
 #include "SampleKeyEventHandler.h"
 #include "World.h"
-#include "LegacyCollision.h"
-#include "ActorProxy.h"
 #include "BoxComponent.h"
 
 using namespace std;
@@ -196,10 +194,6 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	int object_type = atoi(tokens[0].c_str());
 	float x = (float)atof(tokens[1].c_str());
 	float y = (float)atof(tokens[2].c_str());
-	int dynamicObject = 0;
-	if(tokens.size() > 3)	dynamicObject = atoi(tokens[3].c_str());
-	CGameObject* obj = NULL;
-
 	switch (object_type)
 	{
 	case OBJECT_TYPE_MARIO:
@@ -313,13 +307,6 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		DebugOut(L"[ERROR] Invalid object type: %d\n", object_type);
 		return;
 	}
-
-	// General object setup
-	obj->SetPosition(x, y);
-
-	obj->SetIsDynamicObject(dynamicObject);
-
-	PushObject(obj);
 }
 
 void CPlayScene::LoadAssets(LPCWSTR assetFile)
@@ -537,74 +524,39 @@ void CPlayScene::LoadObjectsFromMap()
 
 void CPlayScene::Update(DWORD dt)
 {
-	// Every object is a potential collision target; CCollision::Scan skips the source itself.
-	// Actors are targets for the legacy objects too, through inert proxies (not in objects).
-	UpdateActorProxies();
-	vector<LPGAMEOBJECT> coObjects;
-	BuildCollisionTargets(coObjects);
-
 	// Paused: the world does not tick at all (and the game clock stands still, see main.cpp);
 	// only the HUD and the camera are updated.
 	bool bWorldPaused = game->GetIsPauseGame() == 1;
-
-	// Legacy objects and actors are updated in one pass, in the order the legacy list would have
-	// had them (order keys, see FDebugIds): a class moved to an actor keeps its place in the update
-	// order, so its interactions with legacy objects resolve exactly as before.
-	// The actors of this step sorted by key. Actors entering during the loop have larger ids than
-	// anything updated so far, so they are appended and the list stays sorted. Actors are not freed
-	// during the loop (only at the step boundaries), so the pointers stay valid.
-	stepActors.clear();
-	size_t nextActorIndex = 0;
 	if (!bWorldPaused && world)
 	{
-		RebuildLegacyColliders();	// actors' targets: the same snapshot as the legacy coObjects
 		world->BeginStep((float)dt);
+		// The step's actors by order key. Actors entering during the loop have larger ids than
+		// anything updated so far, so they are appended and the list stays sorted. Actors are not
+		// freed during the loop (only at the step boundaries), so the pointers stay valid.
+		stepActors.clear();
 		world->ForEachActor([this](AActor* actor) { if (actor->HasBegunPlay()) stepActors.push_back(actor); });
-		std::stable_sort(stepActors.begin(), stepActors.end(),
-			OrderLess);
-	}
-	bInUpdateLoop = true;
-	size_t nextObject = 0;
-	while (!bWorldPaused)
-	{
-		// Actors spawned during the loop enter now and update in this loop, like objects pushed during it.
-		if (world) world->EnterPendingSpawns(&stepActors);
-		AActor* nextActor = nextActorIndex < stepActors.size() ? stepActors[nextActorIndex] : nullptr;
-		LPGAMEOBJECT obj = nextObject < objects.size() ? objects[nextObject] : nullptr;
-		if (obj == nullptr && nextActor == nullptr) break;
-		// On a tie (only with an order key override) the actor goes first: it was added to the legacy
-		// list before any object added at the same moment.
-		if (obj != nullptr && (nextActor == nullptr || obj->GetListOrderKey() < nextActor->GetOrderKey()))
+		std::stable_sort(stepActors.begin(), stepActors.end(), OrderLess);
+		bInUpdateLoop = true;
+		for (size_t next = 0; ; next++)
 		{
-			nextObject++;
-			if (abs(obj->GetPositionX() - player->GetActorLocation().X) <= 300)
-				obj->Update(dt, &coObjects);
+			// Actors spawned during the loop enter now and update in this loop.
+			world->EnterPendingSpawns(&stepActors);
+			if (next >= stepActors.size()) break;
+			world->TickActor(stepActors[next], (float)dt);	// skips pending-kill and filtered-out actors
 		}
-		else
-		{
-			nextActorIndex++;
-			world->TickActor(nextActor, (float)dt);	// skips pending-kill and filtered-out actors
-		}
-	}
-	bInUpdateLoop = false;
-	stepActors.clear();
-	if (!bWorldPaused && world)
-	{
+		bInUpdateLoop = false;
+		stepActors.clear();
 		world->EndStep();
-		// Legacy objects may be purged below; never keep colliders that point at them.
-		legacyColliders.clear();
 	}
 
 	// The HUD is updated exactly once per step, after the world (also while paused).
 	if (hud != nullptr) hud->UpdateHud((float)dt);
 
-	// skip the rest if scene was already unloaded (Mario::Update might trigger PlayScene::Unload)
+	// skip the rest if scene was already unloaded
 	if (player == NULL) return;
 
 	// Update camera to follow mario
 	UpdateCameraPosition();
-
-	PurgeDeletedObjects();
 }
 // Distance from the top of the view at which the camera starts following the player up.
 static constexpr float CAMERA_TOP_MARGIN = 60.0f;
@@ -669,98 +621,29 @@ void CPlayScene::Render()
 	{
 		RenderMap();
 	}
-	// Gameplay actors (layers below Effects) are drawn among the legacy objects where the legacy list
-	// would have had them (by order key, see FDebugIds), so a migrated class keeps its place in the
-	// draw order. Effects and debug actors (Effects layer and above) are drawn over the world, by layer.
+	// Gameplay actors (layers below Effects) are drawn by order key, the order the scene file and
+	// play created them in. Effects and debug actors (Effects layer and above) are drawn over the
+	// world, by layer; the HUD last.
 	std::vector<const AActor*> actors;
 	std::vector<const AActor*> overlays;
 	if (world) world->ForEachActor([&](const AActor* actor)
 	{
-		if (actor == hud) return;	// drawn last, over everything
+		if (actor == hud) return;
 		(actor->RenderLayer >= ERenderLayer::Effects ? overlays : actors).push_back(actor);
 	});
-	std::stable_sort(actors.begin(), actors.end(),
-		OrderLess);
-	size_t next = 0;
-	for (int i = 0; i < objects.size(); i++)
-	{
-		while (next < actors.size() && actors[next]->GetOrderKey() <= objects[i]->GetListOrderKey())
-			actors[next++]->Render();
-		objects[i]->Render();
-	}
-	while (next < actors.size()) actors[next++]->Render();
+	std::stable_sort(actors.begin(), actors.end(), OrderLess);
+	for (const AActor* actor : actors) actor->Render();
 	std::stable_sort(overlays.begin(), overlays.end(),
 		[](const AActor* a, const AActor* b) { return a->RenderLayer < b->RenderLayer; });
 	for (const AActor* actor : overlays) actor->Render();
 	if (hud != nullptr) hud->Render();
 }
 
-void CPlayScene::RebuildLegacyColliders()
-{
-	// Same targets a legacy object would see in its coObjects (CCollision::Scan filters the rest).
-	legacyColliders.clear();
-	legacyColliders.reserve(objects.size());
-	for (LPGAMEOBJECT obj : objects) legacyColliders.emplace_back(new FLegacyCollider(obj));
-}
-
-void CPlayScene::UpdateActorProxies()
-{
-	if (!world) { actorProxies.clear(); return; }
-	// Drop proxies of actors that are gone (freed: their handle no longer resolves).
-	std::vector<std::unique_ptr<CActorProxy>> kept;
-	for (auto& proxy : actorProxies)
-	{
-		if (world->Resolve(proxy->GetActorHandle()) != nullptr) kept.push_back(std::move(proxy));
-	}
-	actorProxies.swap(kept);
-	// Add proxies for new boxes.
-	std::unordered_set<const UBoxComponent*> known;
-	known.reserve(actorProxies.size());
-	for (const auto& proxy : actorProxies) known.insert(proxy->GetBox());
-	world->ForEachActor([this, &known](AActor* actor)
-	{
-		if (!actor->HasBegunPlay()) return;
-		for (const auto& component : actor->GetComponents())
-		{
-			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
-			if (box == nullptr || known.count(box) != 0) continue;
-			actorProxies.emplace_back(new CActorProxy(world.get(), actor, box));
-		}
-	});
-	std::stable_sort(actorProxies.begin(), actorProxies.end(),
-		[](const std::unique_ptr<CActorProxy>& a, const std::unique_ptr<CActorProxy>& b) { return a->GetOrderKeyOfActor() != b->GetOrderKeyOfActor() ? a->GetOrderKeyOfActor() < b->GetOrderKeyOfActor() : a->GetDebugIdOfActor() < b->GetDebugIdOfActor(); });
-}
-
-void CPlayScene::BuildCollisionTargets(vector<LPGAMEOBJECT>& out)
-{
-	out.reserve(objects.size() + actorProxies.size());
-	size_t next = 0;
-#ifdef _DEBUG
-	// The merge needs the list keys in non-decreasing order (objects are only appended, Purge keeps
-	// order; objects added together, like the static map objects, share a key: no actor is between them).
-	for (size_t i = 1; i < objects.size(); i++)
-	{
-		if (objects[i]->GetListOrderKey() < objects[i - 1]->GetListOrderKey())
-			LOG(LogScene, Error, "list order keys decreasing at %d (object %d)", (int)i, objects[i]->GetDebugId());
-	}
-#endif
-	for (LPGAMEOBJECT obj : objects)
-	{
-		// Proxies go before the first legacy object added to the list after their actor was created.
-		while (next < actorProxies.size() && actorProxies[next]->GetOrderKeyOfActor() <= obj->GetListOrderKey())
-			out.push_back(actorProxies[next++].get());
-		out.push_back(obj);
-	}
-	while (next < actorProxies.size()) out.push_back(actorProxies[next++].get());
-}
-
 void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 {
-	// An actor's targets in the order a legacy object's coObjects have (see BuildCollisionTargets):
-	// the legacy colliders (this step's snapshot) with the actors' boxes merged in by order key, so
-	// ties between targets resolve as they did before a class moved.
-	// During the update loop the step's actor list is already sorted by id (actors entering mid-step
-	// are appended and are not targets); outside it, build one.
+	// An actor's targets: the boxes of the actors by order key, so ties between targets resolve
+	// the same way every time. During the update loop the step's actor list is already sorted
+	// (actors entering mid-step are appended and are not targets); outside it, build one.
 	std::vector<AActor*> sorted;
 	if (!bInUpdateLoop)
 	{
@@ -768,24 +651,15 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 		std::stable_sort(sorted.begin(), sorted.end(), OrderLess);
 	}
 	const std::vector<AActor*>& candidates = bInUpdateLoop ? stepActors : sorted;
-	std::vector<AActor*> actors;
-	for (AActor* actor : candidates) if (world->IsCollisionTarget(actor)) actors.push_back(actor);
-	auto AddBoxes = [&Out](AActor* actor)
+	for (AActor* actor : candidates)
 	{
+		if (!world->IsCollisionTarget(actor)) continue;
 		for (const auto& component : actor->GetComponents())
 		{
 			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
 			if (box != nullptr && box->IsColliderActive()) Out.push_back(box);
 		}
-	};
-	size_t next = 0;
-	for (const auto& collider : legacyColliders)
-	{
-		int key = collider->GetLegacyObject()->GetListOrderKey();
-		while (next < actors.size() && actors[next]->GetOrderKey() <= key) AddBoxes(actors[next++]);
-		Out.push_back(collider.get());
 	}
-	while (next < actors.size()) AddBoxes(actors[next++]);
 }
 
 AHiddenButton* CPlayScene::GetHiddenButton() const
@@ -806,38 +680,6 @@ IPlayer* CPlayScene::GetCurrentPlayer()
 	return scene != nullptr ? scene->GetPlayerFacade() : nullptr;
 }
 
-void CPlayScene::AddObject(LPGAMEOBJECT obj)
-{
-	PushObject(obj);
-}
-
-void CPlayScene::PushObject(LPGAMEOBJECT obj)
-{
-#ifdef _DEBUG
-	// Re-adding an object would re-stamp its key (breaking the merge order) and list it twice.
-	if (std::find(objects.begin(), objects.end(), obj) != objects.end())
-	{
-		LOG(LogScene, Error, "object %d added to the scene twice", obj->GetDebugId());
-		return;
-	}
-#endif
-	obj->SetListOrderKey(FDebugIds::ListOrderKeyNow());
-	objects.push_back(obj);
-}
-
-/*
-*	Clear all objects from this scene
-*/
-void CPlayScene::Clear()
-{
-	vector<LPGAMEOBJECT>::iterator it;
-	for (it = objects.begin(); it != objects.end(); it++)
-	{
-		delete (*it);
-	}
-	objects.clear();
-}
-
 void CPlayScene::AddStaticObjects()
 {
 	if (bStaticObjectsAdded) return;
@@ -854,18 +696,11 @@ void CPlayScene::Unload()
 	// The update loop holds actor pointers and the world for the whole pass; scene switches are
 	// deferred to between steps (CGame::InitiateSwitchScene), never run from inside an update.
 	if (bInUpdateLoop) LOG(LogScene, Error, "Unload called during the update loop");
-	// Actors first: their EndPlay may still look at legacy objects.
 	if (world)
 	{
 		world->TearDown();
-		actorProxies.clear();	// they point at the world
 		world.reset();
 	}
-	legacyColliders.clear();
-	actorProxies.clear();
-	for (int i = 0; i < objects.size(); i++)
-		delete objects[i];
-	objects.clear();
 	// The effect pool's effects were objects of this scene: forget them, the next scene makes its own
 	// (the pool used to keep the deleted effects and reuse them after a reload).
 	FEffectPool::Get().Reset();
@@ -881,28 +716,6 @@ void CPlayScene::Unload()
 	hud = NULL;
 	gameOverMenu = NULL;
 	DebugOut(L"[INFO] Scene %d unloaded! \n", id);
-}
-
-bool CPlayScene::IsGameObjectDeleted(const LPGAMEOBJECT& o) { return o == NULL; }
-
-void CPlayScene::PurgeDeletedObjects()
-{
-	vector<LPGAMEOBJECT>::iterator it;
-	for (it = objects.begin(); it != objects.end(); it++)
-	{
-		LPGAMEOBJECT o = *it;
-		if (o->IsDeleted())
-		{
-			delete o;
-			*it = NULL;
-		}
-	}
-
-	// NOTE: remove_if will swap all deleted items to the end of the vector
-	// then simply trim the vector, this is much more efficient than deleting individual items
-	objects.erase(
-		std::remove_if(objects.begin(), objects.end(), CPlayScene::IsGameObjectDeleted),
-		objects.end());
 }
 
 CPath* CPlayScene::GetCurrentPath()

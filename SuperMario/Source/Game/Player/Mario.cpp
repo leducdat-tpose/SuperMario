@@ -9,7 +9,7 @@
 #include "Define.h"
 #include "Game.h"
 #include "HitBox.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Log.h"
 #include "Effects.h"
 #include "RoleLookup.h"
@@ -121,7 +121,6 @@ void AMario::CancelKickWhenBraking()
 #ifdef _DEBUG
 static int TargetDebugId(const ICollider* Target)
 {
-	if (const FLegacyCollider* Legacy = dynamic_cast<const FLegacyCollider*>(Target)) return Legacy->GetLegacyObject()->GetDebugId();
 	if (const UBoxComponent* TargetBox = dynamic_cast<const UBoxComponent*>(Target)) return TargetBox->GetOwner()->GetDebugId();
 	return 0;
 }
@@ -335,7 +334,7 @@ void AMario::Render() const
 	else if (Level == MARIO_LEVEL_RACCOON) AniId = GetAniIdRaccoon();
 
 	Animations->Get(AniId)->Render(Px, Py);
-	DrawLegacyBoundingBox(GetActorLocation(), Box->GetCollisionBox());
+	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
 }
 
 void AMario::SetState(int InState)

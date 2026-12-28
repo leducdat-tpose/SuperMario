@@ -5,7 +5,7 @@
 #include "Coverage.h"
 #include "RoleLookup.h"
 #include "GameClock.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Mario.h"
 #include "Effects.h"
 
@@ -55,7 +55,7 @@ void ASuperLeaf::Render() const
 {
 	FVector2D Location = GetActorLocation();
 	CAnimations::GetInstance()->Get(ID_ANI_SUPERLEAF)->Render(Location.X, Location.Y);
-	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 
 void ASuperLeaf::SetState(int InState)

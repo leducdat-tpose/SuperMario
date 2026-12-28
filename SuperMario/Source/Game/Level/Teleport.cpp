@@ -4,7 +4,7 @@
 #include "Coverage.h"
 #include "Game.h"
 #include "Define.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 
 ATeleport::ATeleport()
 {
@@ -18,7 +18,7 @@ ATeleport::ATeleport()
 
 void ATeleport::Render() const
 {
-	DrawLegacyBoundingBox(GetActorLocation(), Box->GetCollisionBox());
+	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
 }
 
 void ATeleport::Teleport(IPlayer* Player, float PlayerX, float PlayerY)

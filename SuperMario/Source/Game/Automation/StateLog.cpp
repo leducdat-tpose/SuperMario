@@ -84,18 +84,6 @@ void FStateLog::WriteFrame()
 	};
 	if (Scene != nullptr)
 	{
-		for (LPGAMEOBJECT Obj : Scene->GetObjects())
-		{
-			float X, Y, Vx, Vy;
-			Obj->GetPosition(X, Y);
-			Obj->GetSpeed(Vx, Vy);
-			sprintf_s(Item, "%08d %s %.3f %.3f %.4f %.4f %d %d %d;", Obj->GetDebugId(), CleanName(typeid(*Obj).name()).c_str(), X, Y, Vx, Vy,
-				Obj->GetState(), (int)Obj->IsEnable(), (int)Obj->IsDeleted());
-			Entries.push_back(Item);
-			char Id[16];
-			sprintf_s(Id, "%d;", Obj->GetDebugId());
-			OrderHash = Fnv1a(Id, OrderHash);
-		}
 		if (UWorld* ActorWorld = Scene->GetWorld())
 		{
 			ActorWorld->ForEachActor([&](AActor* Actor)

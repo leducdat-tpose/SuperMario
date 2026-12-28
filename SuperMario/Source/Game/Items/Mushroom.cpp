@@ -4,7 +4,7 @@
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "RoleLookup.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Mario.h"
 #include "Effects.h"
 
@@ -45,7 +45,7 @@ void AMushroom::Render() const
 {
 	FVector2D Location = GetActorLocation();
 	CAnimations::GetInstance()->Get(bGreen ? ID_ANI_MUSHROOM_GREEN : ID_ANI_MUSHROOM)->Render(Location.X, Location.Y);
-	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 
 void AMushroom::SetState(int InState)

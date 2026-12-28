@@ -2,8 +2,9 @@
 
 #include "BoxComponent.h"
 #include "Coverage.h"
+#include "Define.h"
 #include "Game.h"
-#include "GameObject.h"
+#include "BoundingBoxDraw.h"
 #include "Textures.h"
 
 APortal::APortal()

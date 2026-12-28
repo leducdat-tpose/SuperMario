@@ -6,7 +6,7 @@
 #include "RoleLookup.h"
 #include "GameClock.h"
 #include "Koopas.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Mario.h"
 #include "Effects.h"
 #include "World.h"
@@ -84,7 +84,7 @@ void AGoomba::Render() const
 	if (State == GOOMBA_STATE_DIE) AniId = bDieFlip ? ID_ANI_GOOMBA_DIE_FLIP : ID_ANI_GOOMBA_DIE;
 	FVector2D Location = GetActorLocation();
 	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
-	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 
 void AGoomba::SetState(int InState)

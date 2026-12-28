@@ -3,7 +3,7 @@
 #include "BoxComponent.h"
 #include "Coverage.h"
 #include "ItemFactory.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "World.h"
 
 ACheckFall::ACheckFall()
@@ -51,7 +51,7 @@ void ACheckFall::OnCollisionHit(const FHitResult& Hit)
 void ACheckFall::Render() const
 {
 	if (!bEnabled) return;
-	DrawLegacyBoundingBox(GetActorLocation(), Box->GetCollisionBox());
+	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
 }
 
 FActorHandle SpawnCheckFall(float X, float Y, float Width, float Height)

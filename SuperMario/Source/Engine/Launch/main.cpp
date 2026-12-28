@@ -29,7 +29,6 @@ HOW TO INSTALL Microsoft.DXSDK.D3DX
 
 #include "GameEngine.h"
 #include "EngineTests.h"
-#include "GameTests.h"
 
 // --selftest [--log <file>]: run the engine self-tests without a window; exit code 0 when they pass.
 static bool RunSelfTestIfRequested(int& OutExitCode)
@@ -51,7 +50,6 @@ static bool RunSelfTestIfRequested(int& OutExitCode)
 		if (_wfopen_s(&out, logPath, L"w") != 0) out = nullptr;
 		FILE* target = out != nullptr ? out : stderr;
 		OutExitCode = RunEngineTests(target);
-		if (RunCollisionParityTests(target, 20000) != 0) OutExitCode = 1;
 		if (out != nullptr) fclose(out);
 	}
 	if (argv != nullptr) LocalFree(argv);

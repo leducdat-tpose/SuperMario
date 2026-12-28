@@ -4,6 +4,7 @@
 
 #include "Game.h"
 #include "PlayScene.h"
+#include "World.h"
 
 FDebugOverlay* FDebugOverlay::Get()
 {
@@ -29,7 +30,7 @@ void FDebugOverlay::Render()
 
 	int ObjectCount = -1;
 	if (CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene()))
-		ObjectCount = (int)Scene->GetObjectCount();
+		ObjectCount = Scene->GetWorld() != nullptr ? (int)Scene->GetWorld()->GetActorCount() : 0;
 
 	char Text[128];
 	float Fps = SmoothedDt > 0.0f ? 1000.0f / SmoothedDt : 0.0f;

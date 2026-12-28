@@ -6,7 +6,7 @@
 #include "Coverage.h"
 #include "DebugIds.h"
 #include "GameClock.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "World.h"
 #include "debug.h"
 
@@ -78,7 +78,7 @@ void AHiddenButton::Render() const
 	if (!bEnabled) return;
 	FVector2D L = GetActorLocation();
 	CAnimations::GetInstance()->Get(bClicked ? ID_ANI_HIDDENBUTTON_CLICKED : ID_ANI_HIDDENBUTTON)->Render(L.X, L.Y);
-	DrawLegacyBoundingBox(L, Box->GetCollisionBox());
+	DrawBoundingBox(L, Box->GetCollisionBox());
 }
 
 // Moved from CMario::OnCollisionWithHiddenButton (pressed when the player lands on it), by way of CHiddenButton.

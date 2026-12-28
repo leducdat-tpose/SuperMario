@@ -2,7 +2,7 @@
 
 #include "BoxComponent.h"
 #include "ItemFactory.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "RoleLookup.h"
 #include "World.h"
 
@@ -55,7 +55,7 @@ void AHitBox::OnCollisionHit(const FHitResult& Hit)
 void AHitBox::Render() const
 {
 	if (!bEnabled) return;
-	DrawLegacyBoundingBox(GetActorLocation(), Box->GetCollisionBox());
+	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
 }
 
 FActorHandle SpawnHitBox(float X, float Y)

@@ -1,24 +1,20 @@
 #pragma once
 
 /*
-	Gameplay roles of the legacy objects, replacing the dynamic_cast type dispatch in the handlers
-	(Unreal style: I prefix, one interface per role). An object returns itself from the matching
-	CGameObject::As...() query; a migrated actor's proxy can implement the same roles, so the legacy
-	code keeps working with objects it no longer knows by type.
+	Gameplay roles of the actors (Unreal style: I prefix, one interface per role). An actor has a
+	role by implementing its interface; whoever hits a box finds the role with FindRole
+	(RoleLookup.h), so nobody dispatches on concrete types.
 
-	Rule: an object has at most ONE of the roles the player dispatches on (IStompable, IPressable,
+	Rule: an actor has at most ONE of the roles the player dispatches on (IStompable, IPressable,
 	IPickup, IBumpable, IHarmful), otherwise the order of the player's checks would decide which
-	reaction runs. CMario checks this in Debug builds. IDamageable and ITrigger are separate.
+	reaction runs. AMario checks this in Debug builds. IDamageable and ITrigger are separate.
 
-	The reaction lives in the object that is hit (the coin knows what picking it up does); the code
-	was moved there from CMario unchanged, side effects in the same order (the effect pool and the
-	regression logs depend on that order).
+	The reaction lives in the actor that is hit (the coin knows what picking it up does), side
+	effects in the order the regression logs expect.
 */
 
 #include "EngineTypes.h"
 
-struct CCollisionEvent;
-class CGameObject;
 
 // What a player-facing role's handler gets from the collision, by value.
 struct FHitInfo
@@ -27,7 +23,7 @@ struct FHitInfo
 	float Time = 0;
 };
 
-// The player as the roles' handlers see it (CMario implements it; a future APlayer will too).
+// The player as the roles' handlers see it (AMario implements it).
 class IPlayer
 {
 public:
@@ -64,12 +60,12 @@ public:
 
 enum class EDamageType
 {
-	Tail,	// the tail form's swing (CHitBox)
+	Tail,	// the tail form's swing (AHitBox)
 	Shell	// a koopa shell; it only hurts while sliding, which the target checks on the causer
 };
 
 // Everything a target needs about the hit, by value (filled by the source when it hits), so the
-// source can be a legacy object or an actor and the target never touches the source itself.
+// target never touches the source itself.
 struct FDamageEvent
 {
 	EDamageType Type;
@@ -78,9 +74,6 @@ struct FDamageEvent
 	int CauserDirection = 1;	// the causer's facing (legacy nx)
 	float NormalX = 0, NormalY = 0;	// the collision normal as the causer saw it
 };
-
-// The damage event a legacy causer delivers with a collision.
-FDamageEvent MakeDamageEvent(EDamageType Type, CGameObject* Causer, const CCollisionEvent* Event);
 
 // Something a tail swing or a shell can hit. Each class reacts only to the damage types the legacy
 // handlers handled; other types do nothing.

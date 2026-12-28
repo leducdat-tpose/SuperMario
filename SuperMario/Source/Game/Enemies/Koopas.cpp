@@ -7,7 +7,7 @@
 #include "DebugIds.h"
 #include "GameClock.h"
 #include "ItemFactory.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Mario.h"
 #include "Effects.h"
 #include "debug.h"
@@ -130,7 +130,7 @@ void AKoopas::Render() const
 	else AniId = Velocity().X > 0 ? KOOPAS_ANI_WALKING_RIGHT : KOOPAS_ANI_WALKING_LEFT;
 	FVector2D Location = GetActorLocation();
 	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
-	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 
 void AKoopas::SetState(int InState)

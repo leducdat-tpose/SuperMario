@@ -6,7 +6,7 @@
 #include "GameClock.h"
 #include "ItemFactory.h"
 #include "Koopas.h"
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 #include "Mario.h"
 #include "Effects.h"
 #include "PlayScene.h"
@@ -111,7 +111,7 @@ void APiranhaPlant::Render() const
 	}
 	FVector2D Location = GetActorLocation();
 	CAnimations::GetInstance()->Get(AniId)->Render(Location.X, Location.Y);
-	DrawLegacyBoundingBox(Location, Box->GetCollisionBox());
+	DrawBoundingBox(Location, Box->GetCollisionBox());
 }
 
 void APiranhaPlant::SetState(int InState)

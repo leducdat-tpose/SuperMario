@@ -45,7 +45,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Tests;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
@@ -60,7 +60,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Bridge;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Tests;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -98,17 +98,15 @@
     <ClInclude Include="Source\Engine\Tests\EngineTests.h" />
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
+    <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h" />
     <ClInclude Include="Source\Game\Actors\BoxMoverActor.h" />
+    <ClInclude Include="Source\Game\Actors\RoleLookup.h" />
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h" />
     <ClInclude Include="Source\Game\Automation\AutomationProbe.h" />
     <ClInclude Include="Source\Game\Automation\DebugOverlay.h" />
     <ClInclude Include="Source\Game\Automation\InputRecorder.h" />
     <ClInclude Include="Source\Game\Automation\StateLog.h" />
     <ClInclude Include="Source\Game\Automation\TestRunner.h" />
-    <ClInclude Include="Source\Game\Bridge\ActorProxy.h" />
-    <ClInclude Include="Source\Game\Bridge\LegacyCollision.h" />
-    <ClInclude Include="Source\Game\Bridge\LegacyDraw.h" />
-    <ClInclude Include="Source\Game\Bridge\RoleLookup.h" />
     <ClInclude Include="Source\Game\Effects\Effects.h" />
     <ClInclude Include="Source\Game\Enemies\CheckFall.h" />
     <ClInclude Include="Source\Game\Enemies\FireBall.h" />
@@ -122,12 +120,10 @@
     <ClInclude Include="Source\Game\Legacy\AnimationFrame.h" />
     <ClInclude Include="Source\Game\Legacy\Animations.h" />
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h" />
-    <ClInclude Include="Source\Game\Legacy\Collision.h" />
     <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
     <ClInclude Include="Source\Game\Legacy\Game.h" />
-    <ClInclude Include="Source\Game\Legacy\GameObject.h" />
     <ClInclude Include="Source\Game\Legacy\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Legacy\ItemFactory.h" />
     <ClInclude Include="Source\Game\Legacy\KeyEventHandler.h" />
@@ -152,7 +148,6 @@
     <ClInclude Include="Source\Game\Level\Teleport.h" />
     <ClInclude Include="Source\Game\Player\HitBox.h" />
     <ClInclude Include="Source\Game\Player\Mario.h" />
-    <ClInclude Include="Source\Game\Tests\GameTests.h" />
     <ClInclude Include="Source\Game\UI\Hud.h" />
     <ClInclude Include="Source\Game\UI\OverGameMenu.h" />
     <ClInclude Include="Source\Game\WorldMap\IntroScene.h" />
@@ -168,6 +163,7 @@
     <ClCompile Include="Source\Engine\Tests\EngineTests.cpp" />
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
+    <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp" />
     <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationProbe.cpp" />
@@ -175,9 +171,6 @@
     <ClCompile Include="Source\Game\Automation\InputRecorder.cpp" />
     <ClCompile Include="Source\Game\Automation\StateLog.cpp" />
     <ClCompile Include="Source\Game\Automation\TestRunner.cpp" />
-    <ClCompile Include="Source\Game\Bridge\ActorProxy.cpp" />
-    <ClCompile Include="Source\Game\Bridge\LegacyCollision.cpp" />
-    <ClCompile Include="Source\Game\Bridge\LegacyDraw.cpp" />
     <ClCompile Include="Source\Game\Effects\Effects.cpp" />
     <ClCompile Include="Source\Game\Enemies\CheckFall.cpp" />
     <ClCompile Include="Source\Game\Enemies\FireBall.cpp" />
@@ -189,11 +182,9 @@
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animation.cpp" />
     <ClCompile Include="Source\Game\Legacy\Animations.cpp" />
-    <ClCompile Include="Source\Game\Legacy\Collision.cpp" />
     <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
     <ClCompile Include="Source\Game\Legacy\Game.cpp" />
-    <ClCompile Include="Source\Game\Legacy\GameObject.cpp" />
     <ClCompile Include="Source\Game\Legacy\ItemFactory.cpp" />
     <ClCompile Include="Source\Game\Legacy\PlayScene.cpp" />
     <ClCompile Include="Source\Game\Legacy\SampleKeyEventHandler.cpp" />
@@ -213,7 +204,6 @@
     <ClCompile Include="Source\Game\Level\Teleport.cpp" />
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
     <ClCompile Include="Source\Game\Player\Mario.cpp" />
-    <ClCompile Include="Source\Game\Tests\CollisionParityTests.cpp" />
     <ClCompile Include="Source\Game\UI\Hud.cpp" />
     <ClCompile Include="Source\Game\UI\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\WorldMap\IntroScene.cpp" />

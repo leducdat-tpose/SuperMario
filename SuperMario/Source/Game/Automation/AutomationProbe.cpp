@@ -1,7 +1,7 @@
 #include "AutomationProbe.h"
 
 #include "Game.h"
-#include "GameObject.h"
+#include "BoundingBoxDraw.h"
 #include "Log.h"
 #include "Textures.h"
 #include "World.h"

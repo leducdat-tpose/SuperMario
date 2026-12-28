@@ -1,10 +1,9 @@
-#include "LegacyDraw.h"
+#include "BoundingBoxDraw.h"
 
 #include "Game.h"
-#include "GameObject.h"
 #include "Textures.h"
 
-void DrawLegacyBoundingBox(const FVector2D& Location, const FBox2D& Box)
+void DrawBoundingBox(const FVector2D& Location, const FBox2D& Box)
 {
 	CGame* Game = CGame::GetInstance();
 	if (Game->GetIsDisplayBoundingBox() == -1) return;

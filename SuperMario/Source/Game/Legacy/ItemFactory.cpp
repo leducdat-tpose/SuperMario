@@ -13,20 +13,6 @@ static CPlayScene* GetPlayScene()
 	return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
 }
 
-// Adds Item to the current play scene; logs and frees it when there is none.
-static CGameObject* AddToScene(CGameObject* Item, const wchar_t* What)
-{
-	CPlayScene* playScene = GetPlayScene();
-	if (playScene == nullptr)
-	{
-		DebugOut(L"[ERROR] Can't spawn %s: no play scene\n", What);
-		delete Item;
-		return nullptr;
-	}
-	playScene->AddObject(Item);
-	return Item;
-}
-
 UWorld* FItemFactory::GetPlayWorld()
 {
 	CPlayScene* playScene = GetPlayScene();
