@@ -2,7 +2,7 @@
 
 File này dành cho agent tiếp quản. Đọc hết trước khi sửa code. Kế hoạch đầy đủ ở [REFACTOR_PLAN.md](REFACTOR_PLAN.md); file này nói **đang ở đâu, làm thế nào, và làm gì tiếp**.
 
-Cập nhật: 2026-12-28, HEAD `ff989b9` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
+Cập nhật: 2026-12-28, HEAD `a3b0459` trên branch làm việc `refactor/phase-3` (`origin/master` ở `6c942d8`).
 
 ---
 
@@ -32,7 +32,7 @@ python Tools\Automation\run_tests.py
 - **Thêm / xoá file .cpp/.h** → chạy `python Tools/Project/sync_project.py` để đồng bộ `.vcxproj` (giữ nguyên `/w14263` trong AdditionalOptions — cảnh báo hàm che hàm virtual, rất hữu ích khi port).
 - `run_tests.py`: selftest engine (98 check) + 26 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
 - **Không build lại trong lúc test đang chạy nền** (thay exe giữa chừng → kết quả sai).
-- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `ff989b9`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
+- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `a3b0459`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
 
 ### Đọc golden
 
@@ -61,18 +61,17 @@ Cơ chế quan trọng:
 - **Interface gameplay** (`Legacy/GameplayInterfaces.h`): `IStompable`, `IPressable`, `IPickup`, `IBumpable`, `IHarmful`, `ITrigger` `(IPlayer*, const FHitInfo&)`; `IDamageable` + `FDamageEvent`; `IHoldable`. `FindRole<T>(ICollider*)` (`Actors/RoleLookup.h`).
 - **Player:** `AMario` (vị trí ở root, vận tốc ở box, gia tốc `Accel`). Gameplay dùng `CPlayScene::GetPlayerFacade()` / `GetCurrentPlayer()` (`IPlayer*`); phím, HUD, automation, state log, camera dùng `GetMario()`.
 - **Effect:** `FEffectPool::Get().Play(x, y, type, point, ...)` (12 effect xoay vòng, tạo sau khi load scene).
+- **Input:** `FInputMap` (phím → tên action), `UInputComponent`, `AController` / `APlayerController` (`Engine/Input`, `Engine/GameFramework/Controller.*`). `APlatformerPlayerController` (`Game/Player`) thay `CSampleKeyHandler`; `CPlayerInputRouter` trong `PlayScene.cpp` chuyển phím từ `CGame` sang controller. Controller không có debug id (`AActor(ENoDebugId)`), state log bỏ qua id 0.
+- **Animation:** nguồn `SuperMario/Content/Source/Characters/<Tên>.anim.json` (sửa file này) → `python Tools/Animation/anim.py build` → `Content/Flipbooks/<Tên>/`. `UAssetManager` nạp theo `[ASSETS]` của scene; actor có `UFlipbookComponent` (`SetCharacter("Goomba")`, `Play("Walking")`). Playback dùng chung theo flipbook như `CAnimation` cũ. Sprite vẽ thẳng (HUD, tile, map) vẫn dùng `CSprites` theo `ID_SPRITE_*`. `anim.py slice` để cắt frame của sheet mới; `check --legacy-rev 11ec53e` chứng minh dữ liệu không đổi.
 
 ## 5. Đã xong gần đây
 
-`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte).
+`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*`. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
 
 ## 6. Việc tiếp theo
 
-1. Phần còn lại của Phase 3 (xem REFACTOR_PLAN §4):
-   - `FInputMap`, `UInputComponent`, `APawn`, `AController`, `APlayerController` (thay `CSampleKeyHandler`).
-   - `UAssetManager`, `USpriteComponent`, `UFlipbookComponent`, render queue theo `ERenderLayer`.
-   - **Pipeline animation** (người dùng yêu cầu rõ): tool `Tools/Animation/` (Python + Pillow) với `slice` / `build` / `import-legacy`, xuất `Content/Flipbooks/<Nhân vật>/<Tên>.flipbook`, game gọi `Play("Walk")` theo tên thay id số. Kiểm bằng ảnh chụp automation giống từng pixel.
-2. Phase 4 (player state machine, `UPowerForm`), Phase 5–7 theo plan.
+1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
+2. Phase 4 (bước lớn, nói kế hoạch với người dùng trước): (player state machine, `UPowerForm`), Phase 5–7 theo plan.
 3. Khi hết việc refactor: người dùng muốn subagent review game còn thiếu gì rồi thêm tính năng. **Không** dựng lại nội dung của game gốc (màn, nhân vật, hình, cơ chế đặc trưng); chỉ review như một platformer 2D nói chung và thêm tính năng gốc (đã nói với người dùng ngày 2026-12-28).
 4. Cập nhật REFACTOR_PLAN §9 sau mỗi nhóm việc.
 
