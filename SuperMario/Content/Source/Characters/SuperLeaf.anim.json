@@ -1,0 +1,31 @@
+{
+ "character": "SuperLeaf",
+ "importedFrom": "superleaf.txt",
+ "textures": {
+  "20": "textures/misc.png"
+ },
+ "sprites": [
+  {
+   "id": 120000,
+   "texture": 20,
+   "rect": [
+    300,
+    207,
+    315,
+    222
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Idle",
+   "legacyId": 18000,
+   "frames": [
+    [
+     120000,
+     1000
+    ]
+   ]
+  }
+ ]
+}

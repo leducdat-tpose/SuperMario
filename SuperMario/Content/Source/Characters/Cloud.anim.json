@@ -1,0 +1,40 @@
+{
+ "character": "Cloud",
+ "importedFrom": "cloud.txt",
+ "textures": {
+  "20": "textures/misc.png"
+ },
+ "sprites": [
+  {
+   "id": 51000,
+   "texture": 20,
+   "rect": [
+    390,
+    117,
+    405,
+    132
+   ]
+  },
+  {
+   "id": 52000,
+   "texture": 20,
+   "rect": [
+    408,
+    117,
+    423,
+    132
+   ]
+  },
+  {
+   "id": 53000,
+   "texture": 20,
+   "rect": [
+    426,
+    117,
+    441,
+    132
+   ]
+  }
+ ],
+ "animations": []
+}

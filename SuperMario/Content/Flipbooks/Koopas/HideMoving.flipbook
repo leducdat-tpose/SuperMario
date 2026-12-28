@@ -1,0 +1,1 @@
+{"name": "Koopas/HideMoving", "legacyId": 12003, "frames": [{"sprite": 70005, "texture": 10, "rect": [364, 160, 379, 175], "ms": 200}, {"sprite": 70006, "texture": 10, "rect": [382, 160, 397, 175], "ms": 200}, {"sprite": 70007, "texture": 10, "rect": [400, 160, 415, 175], "ms": 200}, {"sprite": 70008, "texture": 10, "rect": [418, 160, 433, 175], "ms": 200}]}

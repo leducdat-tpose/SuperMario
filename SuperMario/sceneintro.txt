@@ -1,8 +1,8 @@
 # list of object assets to load in this scene
 [ASSETS]
-mario.txt
-introscene.txt
-player.txt
+Content/Flipbooks/Mario
+Content/Flipbooks/WorldMap
+Content/Flipbooks/Hud
 
 [OBJECTS]
 # type	x	y	extra_settings per object type

@@ -1,0 +1,153 @@
+{
+ "character": "Goomba",
+ "importedFrom": "goomba.txt",
+ "textures": {
+  "10": "textures/enemies.png"
+ },
+ "sprites": [
+  {
+   "id": 31001,
+   "texture": 10,
+   "rect": [
+    4,
+    13,
+    22,
+    30
+   ]
+  },
+  {
+   "id": 31002,
+   "texture": 10,
+   "rect": [
+    24,
+    13,
+    42,
+    30
+   ]
+  },
+  {
+   "id": 32001,
+   "texture": 10,
+   "rect": [
+    44,
+    19,
+    62,
+    30
+   ]
+  },
+  {
+   "id": 32002,
+   "texture": 10,
+   "rect": [
+    376,
+    15,
+    391,
+    30
+   ]
+  },
+  {
+   "id": 81001,
+   "texture": 10,
+   "rect": [
+    110,
+    6,
+    129,
+    29
+   ]
+  },
+  {
+   "id": 81002,
+   "texture": 10,
+   "rect": [
+    134,
+    6,
+    153,
+    29
+   ]
+  },
+  {
+   "id": 82001,
+   "texture": 10,
+   "rect": [
+    64,
+    11,
+    83,
+    29
+   ]
+  },
+  {
+   "id": 82002,
+   "texture": 10,
+   "rect": [
+    87,
+    11,
+    106,
+    29
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Walking",
+   "legacyId": 5000,
+   "frames": [
+    [
+     31001,
+     100
+    ],
+    [
+     31002,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "Die",
+   "legacyId": 5001,
+   "frames": [
+    [
+     32001,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "DieFlip",
+   "legacyId": 5002,
+   "frames": [
+    [
+     32002,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "ParagoombaWalking",
+   "legacyId": 14000,
+   "frames": [
+    [
+     82001,
+     100
+    ],
+    [
+     82002,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "ParagoombaFly",
+   "legacyId": 14001,
+   "frames": [
+    [
+     81001,
+     200
+    ],
+    [
+     81002,
+     200
+    ]
+   ]
+  }
+ ]
+}

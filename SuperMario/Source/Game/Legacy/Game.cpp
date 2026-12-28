@@ -9,6 +9,7 @@
 #include "Animations.h"
 #include "PlayScene.h"
 #include "Effects.h"
+#include "AssetManager.h"
 #include "DataManager.h"
 #include "AutomationDriver.h"
 #include "InputRecorder.h"
@@ -595,6 +596,7 @@ void CGame::SwitchScene()
 	FEffectPool::Get().Reset();
 	CSprites::GetInstance()->Clear();
 	CAnimations::GetInstance()->Clear();
+	UAssetManager::Get().Clear();	// its flipbooks were the animations just freed
 
 	current_scene = next_scene;
 	LPSCENE s = scenes[next_scene];

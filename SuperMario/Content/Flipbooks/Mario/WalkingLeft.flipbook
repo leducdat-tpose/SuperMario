@@ -1,0 +1,1 @@
+{"name": "Mario/WalkingLeft", "legacyId": 501, "frames": [{"sprite": 11111, "texture": 0, "rect": [186, 154, 199, 181], "ms": 100}, {"sprite": 11212, "texture": 0, "rect": [155, 154, 170, 181], "ms": 100}, {"sprite": 11213, "texture": 0, "rect": [125, 154, 140, 181], "ms": 100}]}

@@ -1,0 +1,1 @@
+{"name": "Coin/Idle", "legacyId": 11000, "frames": [{"sprite": 40001, "texture": 20, "rect": [303, 99, 312, 114], "ms": 300}, {"sprite": 40002, "texture": 20, "rect": [321, 99, 330, 114], "ms": 300}, {"sprite": 40003, "texture": 20, "rect": [338, 99, 347, 114], "ms": 300}]}

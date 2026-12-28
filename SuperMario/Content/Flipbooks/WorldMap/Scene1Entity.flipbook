@@ -1,0 +1,1 @@
+{"name": "WorldMap/Scene1Entity", "legacyId": 31000, "frames": [{"sprite": 150101, "texture": 40, "rect": [532, 20, 547, 35], "ms": 300}, {"sprite": 150102, "texture": 40, "rect": [512, 20, 527, 35], "ms": 300}, {"sprite": 150103, "texture": 40, "rect": [492, 20, 507, 35], "ms": 300}, {"sprite": 150102, "texture": 40, "rect": [512, 20, 527, 35], "ms": 300}]}

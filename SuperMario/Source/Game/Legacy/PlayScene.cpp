@@ -34,6 +34,7 @@
 
 #include "PlatformerPlayerController.h"
 #include "World.h"
+#include "AssetManager.h"
 #include "BoxComponent.h"
 
 using namespace std;
@@ -126,7 +127,10 @@ void CPlayScene::_ParseSection_ASSETS(string line)
 
 	wstring path = ToWSTR(tokens[0]);
 
-	LoadAssets(path.c_str());
+	// A character folder built by Tools/Animation (Content/Flipbooks/<Character>), or a legacy
+	// asset file with [SPRITES] and [ANIMATIONS].
+	if (UAssetManager::IsCharacterFolder(path)) UAssetManager::Get().LoadCharacter(path);
+	else LoadAssets(path.c_str());
 }
 
 void CPlayScene::_ParseSection_ANIMATIONS(string line)

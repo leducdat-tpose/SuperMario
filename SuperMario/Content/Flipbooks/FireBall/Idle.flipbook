@@ -1,0 +1,1 @@
+{"name": "FireBall/Idle", "legacyId": 17000, "frames": [{"sprite": 120001, "texture": 10, "rect": [202, 236, 217, 251], "ms": 300}, {"sprite": 120002, "texture": 10, "rect": [218, 236, 233, 251], "ms": 300}, {"sprite": 120003, "texture": 10, "rect": [202, 252, 217, 267], "ms": 300}, {"sprite": 120004, "texture": 10, "rect": [218, 252, 233, 267], "ms": 300}]}

@@ -1,0 +1,73 @@
+{
+ "character": "FireBall",
+ "importedFrom": "fireball.txt",
+ "textures": {
+  "10": "textures/enemies.png"
+ },
+ "sprites": [
+  {
+   "id": 120001,
+   "texture": 10,
+   "rect": [
+    202,
+    236,
+    217,
+    251
+   ]
+  },
+  {
+   "id": 120002,
+   "texture": 10,
+   "rect": [
+    218,
+    236,
+    233,
+    251
+   ]
+  },
+  {
+   "id": 120003,
+   "texture": 10,
+   "rect": [
+    202,
+    252,
+    217,
+    267
+   ]
+  },
+  {
+   "id": 120004,
+   "texture": 10,
+   "rect": [
+    218,
+    252,
+    233,
+    267
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Idle",
+   "legacyId": 17000,
+   "frames": [
+    [
+     120001,
+     300
+    ],
+    [
+     120002,
+     300
+    ],
+    [
+     120003,
+     300
+    ],
+    [
+     120004,
+     300
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"name": "Mario/SmallRunningRight", "legacyId": 1300, "frames": [{"sprite": 12321, "texture": 0, "rect": [275, 0, 290, 15], "ms": 100}, {"sprite": 12322, "texture": 0, "rect": [306, 0, 321, 15], "ms": 100}, {"sprite": 12323, "texture": 0, "rect": [335, 0, 350, 15], "ms": 100}]}

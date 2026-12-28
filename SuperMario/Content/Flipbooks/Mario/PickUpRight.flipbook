@@ -1,0 +1,1 @@
+{"name": "Mario/PickUpRight", "legacyId": 3300, "frames": [{"sprite": 11921, "texture": 0, "rect": [276, 313, 291, 340], "ms": 300}, {"sprite": 11922, "texture": 0, "rect": [305, 313, 320, 340], "ms": 300}]}

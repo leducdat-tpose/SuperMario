@@ -1,0 +1,51 @@
+{
+ "character": "Mushroom",
+ "importedFrom": "mushroom.txt",
+ "textures": {
+  "20": "textures/misc.png"
+ },
+ "sprites": [
+  {
+   "id": 90001,
+   "texture": 20,
+   "rect": [
+    300,
+    189,
+    315,
+    204
+   ]
+  },
+  {
+   "id": 90002,
+   "texture": 20,
+   "rect": [
+    318,
+    189,
+    333,
+    204
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Idle",
+   "legacyId": 15000,
+   "frames": [
+    [
+     90001,
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "Green",
+   "legacyId": 15100,
+   "frames": [
+    [
+     90002,
+     1000
+    ]
+   ]
+  }
+ ]
+}

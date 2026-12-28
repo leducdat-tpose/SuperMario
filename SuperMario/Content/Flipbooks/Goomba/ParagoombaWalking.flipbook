@@ -1,0 +1,1 @@
+{"name": "Goomba/ParagoombaWalking", "legacyId": 14000, "frames": [{"sprite": 82001, "texture": 10, "rect": [64, 11, 83, 29], "ms": 100}, {"sprite": 82002, "texture": 10, "rect": [87, 11, 106, 29], "ms": 100}]}

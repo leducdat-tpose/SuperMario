@@ -1,21 +1,21 @@
 # list of object assets to load in this scene
 [ASSETS]
-mario.txt
-brick.txt
-coin.txt
-goomba.txt
-cloud.txt
-mushroom.txt
-koopas.txt
-luckybox.txt
-piranhaplant.txt
-fireball.txt
-superleaf.txt
-hiddenbutton.txt
-effects.txt
-introscene.txt
-player.txt
-randomgadget.txt
+Content/Flipbooks/Mario
+Content/Flipbooks/Brick
+Content/Flipbooks/Coin
+Content/Flipbooks/Goomba
+Content/Flipbooks/Cloud
+Content/Flipbooks/Mushroom
+Content/Flipbooks/Koopas
+Content/Flipbooks/LuckyBox
+Content/Flipbooks/PiranhaPlant
+Content/Flipbooks/FireBall
+Content/Flipbooks/SuperLeaf
+Content/Flipbooks/HiddenButton
+Content/Flipbooks/Effects
+Content/Flipbooks/WorldMap
+Content/Flipbooks/Hud
+Content/Flipbooks/RandomGadget
 
 #filePath	mapWidth	mapHeight	tileWidth	tileHeight	texID	texWidth	texHeight
 [TILEMAP]

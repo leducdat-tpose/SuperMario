@@ -40,6 +40,9 @@
     <Filter Include="Source\Game\Actors">
       <UniqueIdentifier>{19a8e1d1-2ca2-5943-9498-9eaea17b9e7b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game\Assets">
+      <UniqueIdentifier>{16774f2c-ae24-58ab-967b-204e9dc1cbcd}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Game\Automation">
       <UniqueIdentifier>{e3238975-0a49-52ef-bb12-91787e7b51d0}</UniqueIdentifier>
     </Filter>
@@ -85,6 +88,9 @@
       <Filter>Source\Engine\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Core\GameClock.h">
+      <Filter>Source\Engine\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Core\Json.h">
       <Filter>Source\Engine\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Core\Log.h">
@@ -137,6 +143,9 @@
     </ClInclude>
     <ClInclude Include="Source\Game\Actors\RoleLookup.h">
       <Filter>Source\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Assets\AssetManager.h">
+      <Filter>Source\Game\Assets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Automation\AutomationDriver.h">
       <Filter>Source\Game\Automation</Filter>
@@ -293,6 +302,9 @@
     <ClCompile Include="Source\Engine\Components\PlatformerMovementComponent.cpp">
       <Filter>Source\Engine\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Core\Json.cpp">
+      <Filter>Source\Engine\Core</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Core\Log.cpp">
       <Filter>Source\Engine\Core</Filter>
     </ClCompile>
@@ -331,6 +343,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp">
       <Filter>Source\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Assets\AssetManager.cpp">
+      <Filter>Source\Game\Assets</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp">
       <Filter>Source\Game\Automation</Filter>
