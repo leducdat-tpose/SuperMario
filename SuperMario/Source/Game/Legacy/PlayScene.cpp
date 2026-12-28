@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include "AssetIDs.h"
 
 
@@ -70,6 +71,7 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 {
 	player = NULL;
 	playerController = nullptr;
+	gameMode = nullptr;
 	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;
@@ -86,6 +88,7 @@ CPlayScene::CPlayScene(int id, LPCWSTR filePath) :
 #define SCENE_SECTION_TILEMAP 3
 #define SCENE_SECTION_PATHOVERWORLD 4
 #define SCENE_SECTION_LEVEL 5
+#define SCENE_SECTION_GAMEMODE 6
 
 #define ASSETS_SECTION_UNKNOWN -1
 #define ASSETS_SECTION_SPRITES 1
@@ -236,13 +239,13 @@ const FActorClassRegistry& CPlayScene::GetObjectClasses()
 			return;
 		}
 		// On the world map the player stands on the current path node.
-		if (S.id == SCENE_INTRO)
+		if (S.GetGameMode()->PlacesPlayerOnPath())
 		{
 			X = S.GetCurrentPath()->GetPathX();
 			Y = S.GetCurrentPath()->GetPathY();
 		}
 		S.player = S.world->SpawnActor<APlayerCharacter>(FVector2D(X, Y));
-		S.player->Init(S.id == SCENE_INTRO || S.id == SCENE_TITLE);
+		S.player->Init(S.GetGameMode()->UsesIntroPlayer());
 		DebugOut(L"[INFO] Player object has been created!\n");
 	});
 	Classes.Register("Goomba", [](CPlayScene& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(false); });
@@ -338,6 +341,41 @@ void CPlayScene::_ParseSection_LEVEL(string line)
 }
 
 /*
+	Parse a line in section [GAMEMODE]: the class of the scene's rules (PlatformerGameMode,
+	WorldMapGameMode, TitleGameMode). It must come before the objects that depend on it (the
+	player); without one the scene is a PlatformerGameMode level.
+*/
+void CPlayScene::_ParseSection_GAMEMODE(string line)
+{
+	vector<string> tokens = split(line);
+	if (tokens.empty() || tokens[0].empty()) return;
+	if (gameMode != nullptr)
+	{
+		DebugOut(L"[ERROR] [GAMEMODE] %hs: the scene already has a game mode\n", tokens[0].c_str());
+		return;
+	}
+	if (tokens[0] == "PlatformerGameMode") gameMode = world->SpawnActor<APlatformerGameMode>();
+	else if (tokens[0] == "WorldMapGameMode") gameMode = world->SpawnActor<AWorldMapGameMode>();
+	else if (tokens[0] == "TitleGameMode") gameMode = world->SpawnActor<ATitleGameMode>();
+	else
+	{
+		DebugOut(L"[ERROR] Unknown game mode %hs\n", tokens[0].c_str());
+		return;
+	}
+	world->SetGameMode(gameMode);
+}
+
+APlatformerGameMode* CPlayScene::GetGameMode()
+{
+	if (gameMode == nullptr && world)
+	{
+		gameMode = world->SpawnActor<APlatformerGameMode>();
+		world->SetGameMode(gameMode);
+	}
+	return gameMode;
+}
+
+/*
 	Parse a line in section [OBJECTS]: ClassName X Y [fields...]
 */
 void CPlayScene::_ParseSection_OBJECTS(string line)
@@ -396,7 +434,6 @@ void CPlayScene::Load()
 	world = std::make_unique<UWorld>();
 	levelSettings = FLevelSettings();
 	// The rules (no debug id), then the player's controller (no debug id); it possesses the player below.
-	world->SetGameMode(world->SpawnActor<APlatformerGameMode>());
 	playerController = world->SpawnActor<APlatformerPlayerController>();
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
 	playerController->InitInput();
@@ -425,6 +462,7 @@ void CPlayScene::Load()
 		if (line == "[TILEMAP]") { section = SCENE_SECTION_TILEMAP; continue; };
 		if (line == "[PATHOVERWORLD]") { section = SCENE_SECTION_PATHOVERWORLD; continue; };
 		if (line == "[LEVEL]") { section = SCENE_SECTION_LEVEL; continue; };
+		if (line == "[GAMEMODE]") { section = SCENE_SECTION_GAMEMODE; continue; };
 		if (line[0] == '[') { section = SCENE_SECTION_UNKNOWN; continue; }
 
 		//
@@ -437,11 +475,13 @@ void CPlayScene::Load()
 		case SCENE_SECTION_TILEMAP: _ParseSection_TILEMAP(line); break;
 		case SCENE_SECTION_PATHOVERWORLD: _ParseSection_PATHOVERWORLD(line); break;
 		case SCENE_SECTION_LEVEL: _ParseSection_LEVEL(line); break;
+		case SCENE_SECTION_GAMEMODE: _ParseSection_GAMEMODE(line); break;
 		}
 	}
 
 	f.close();
 	AddStaticObjects();
+	GetGameMode();	// the default one if the file named none
 	playerController->Possess(player);
 	if (player != nullptr && levelSettings.bHasKillY) player->SetKillY(levelSettings.KillY);
 	// Actors created by the loader enter the world now, so they are there on the first step.
@@ -659,10 +699,8 @@ void CPlayScene::RenderMap()
 
 void CPlayScene::Render()
 {
-	if (id == SCENE_1)
-	{
-		RenderMap();
-	}
+	// The tile map, if the scene has one ([TILEMAP]).
+	if (numsRowInMap > 0) RenderMap();
 	// Gameplay actors (layers below Effects) are drawn by order key, the order the scene file and
 	// play created them in. Effects and debug actors (Effects layer and above) are drawn over the
 	// world, by layer; the HUD last.
@@ -713,6 +751,13 @@ IPlayer* CPlayScene::GetPlayerFacade() const { return player; }
 
 APlayerController* CPlayScene::GetPlayerController() const { return playerController; }
 
+void CPlayScene::UpdateCurrentIdPath(int index)
+{
+	if (!GetGameMode()->PlacesPlayerOnPath()) return;
+	currentIdPath += index;
+	SetPlayerPositionOnPath();
+}
+
 void CPlayScene::SetPlayerPositionOnPath()
 {
 	player->SetPlayerPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
@@ -759,6 +804,7 @@ void CPlayScene::Unload()
 	// These pointed into the deleted objects and the freed world.
 	player = NULL;
 	playerController = nullptr;
+	gameMode = nullptr;
 	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;
@@ -767,7 +813,7 @@ void CPlayScene::Unload()
 
 CPath* CPlayScene::GetCurrentPath()
 {
-	if (this->id != SCENE_INTRO) return nullptr;
+	if (!GetGameMode()->PlacesPlayerOnPath()) return nullptr;
 	for (auto path : listPaths)
 	{
 		if (path == nullptr) continue;

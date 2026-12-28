@@ -7,6 +7,7 @@
 #include "Define.h"
 #include "Game.h"
 #include "PlayerCharacter.h"
+#include "PlatformerGameMode.h"
 #include "PlayScene.h"
 
 AHud::AHud()
@@ -45,7 +46,7 @@ void AHud::UpdateHud(float DeltaMs)
 	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	UpdateIndex();
-	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetId() != SCENE_INTRO && Game->GetIsPauseGame() == -1)
+	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetGameMode()->CountsLevelTime() && Game->GetIsPauseGame() == -1)
 		Time += (int)DeltaMs;
 	int RemainTime = DEFAULT_TIME_PLAY - Time / CLOCKS_PER_SEC;
 	CDataManager::getInstance()->UpdatePlayTime(Time / CLOCKS_PER_SEC);

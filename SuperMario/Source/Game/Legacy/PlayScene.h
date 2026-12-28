@@ -10,7 +10,6 @@
 #include "Animations.h"
 #include "Sprites.h"
 #include "PlayerCharacter.h"
-#include "TileMaps.h"
 #include "Define.h"
 #include "Effects.h"
 #include "IntroScene.h"
@@ -72,6 +71,7 @@ protected:
 	class APlayerCharacter* player;
 	// The player's input (an actor in the world, no debug id).
 	class APlatformerPlayerController* playerController = nullptr;
+	class APlatformerGameMode* gameMode = nullptr;	// the world owns it
 	// A hidden button
 	FActorHandle hiddenbutton;	// the level's AHiddenButton
 	//Player information or player status
@@ -84,6 +84,7 @@ protected:
 	void _ParseSection_ASSETS(string line);
 	void _ParseSection_OBJECTS(string line);
 	void _ParseSection_LEVEL(string line);
+	void _ParseSection_GAMEMODE(string line);
 	static const class FActorClassRegistry& GetObjectClasses();
 	void _ParseSection_TILEMAP(string line);
 	void _ParseSection_PATHOVERWORLD(string line);
@@ -129,12 +130,11 @@ public:
 		currentIdPath = 0;
 		UpdateCurrentIdPath(0);
 	}
-	void UpdateCurrentIdPath(int index) { 
-		if (this->id != SCENE_INTRO) return;
-		this->currentIdPath += index;
-		SetPlayerPositionOnPath();
-	}
+	// Moves along the world map's path (no effect outside the world map).
+	void UpdateCurrentIdPath(int index);
 	CPath* GetCurrentPath();
+	// The scene's rules ([GAMEMODE]; a PlatformerGameMode when the file names none).
+	class APlatformerGameMode* GetGameMode();
 	// Puts the player on the current world-map path node.
 	void SetPlayerPositionOnPath();
 };

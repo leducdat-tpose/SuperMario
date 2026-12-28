@@ -6,6 +6,7 @@
 #include "Game.h"
 #include "PlayerCharacter.h"
 #include "OverGameMenu.h"
+#include "PlatformerGameMode.h"
 #include "PlayScene.h"
 #include "debug.h"
 
@@ -64,7 +65,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
-	if (Scene->GetId() == SCENE_TITLE)
+	if (Scene->GetGameMode()->StartOpensWorldMap())
 	{
 		if (Action == "Start") Game->InitiateSwitchScene(SCENE_INTRO);
 		return;
@@ -77,7 +78,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 		else if (Action == "Start") Menu->RunOption();
 		return;
 	}
-	if (Scene->GetId() == SCENE_INTRO)
+	if (Scene->GetGameMode()->UsesWorldMapControls())
 	{
 		CPath* CurrentPath = Scene->GetCurrentPath();
 		if (CurrentPath == nullptr) return;
@@ -146,7 +147,7 @@ void APlatformerPlayerController::OnDebugAction(const std::string& Action, APlay
 void APlatformerPlayerController::OnReleased(const std::string& Action)
 {
 	CPlayScene* Scene = GetScene();
-	if (Scene == nullptr || Scene->GetId() == SCENE_INTRO) return;
+	if (Scene == nullptr || Scene->GetGameMode()->UsesWorldMapControls()) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	if (Action == "Jump")
 	{
@@ -165,7 +166,7 @@ void APlatformerPlayerController::OnReleased(const std::string& Action)
 void APlatformerPlayerController::ProcessHeldInput(const std::function<bool(int)>& IsKeyDown)
 {
 	CPlayScene* Scene = GetScene();
-	if (Scene == nullptr || Scene->GetId() == SCENE_INTRO) return;
+	if (Scene == nullptr || Scene->GetGameMode()->UsesWorldMapControls()) return;
 	APlayerCharacter* Mario = GetPlayerCharacter();
 	// No movement input while paused (key releases are still handled).
 	if (CGame::GetInstance()->GetIsPauseGame() == 1) return;

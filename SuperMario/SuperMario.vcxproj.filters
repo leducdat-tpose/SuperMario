@@ -318,12 +318,6 @@
     <ClInclude Include="Source\Game\Render\Textures.h">
       <Filter>Source\Game\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Render\TileMap.h">
-      <Filter>Source\Game\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Render\TileMaps.h">
-      <Filter>Source\Game\Render</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\UI\Hud.h">
       <Filter>Source\Game\UI</Filter>
     </ClInclude>
@@ -510,12 +504,6 @@
       <Filter>Source\Game\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Render\Textures.cpp">
-      <Filter>Source\Game\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Render\TileMap.cpp">
-      <Filter>Source\Game\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Render\TileMaps.cpp">
       <Filter>Source\Game\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\Hud.cpp">

@@ -1,3 +1,7 @@
+# The rules of this scene (see CPlayScene::_ParseSection_GAMEMODE)
+[GAMEMODE]
+WorldMapGameMode
+
 # list of object assets to load in this scene
 [ASSETS]
 Content/Flipbooks/Mario
