@@ -12,11 +12,8 @@
 #include "Effects.h"
 #include "World.h"
 
-AGoomba::AGoomba()
+AGoomba::AGoomba() : AEnemyBase("Goomba")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("Goomba");
 	RenderLayer = ERenderLayer::Enemies;
 	Accel = FVector2D(0.0f, GOOMBA_GRAVITY);
 }

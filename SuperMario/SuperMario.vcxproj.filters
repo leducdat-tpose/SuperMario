@@ -150,6 +150,9 @@
     <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h">
       <Filter>Source\Game\Actors</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Actors\GameplayActor.h">
+      <Filter>Source\Game\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Actors\GameplayStatics.h">
       <Filter>Source\Game\Actors</Filter>
     </ClInclude>
@@ -366,6 +369,9 @@
       <Filter>Source\Engine\World</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp">
+      <Filter>Source\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Actors\GameplayActor.cpp">
       <Filter>Source\Game\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Actors\GameplayStatics.cpp">

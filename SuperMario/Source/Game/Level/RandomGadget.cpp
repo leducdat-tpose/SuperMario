@@ -11,11 +11,8 @@
 #include "GameClock.h"
 #include "BoundingBoxDraw.h"
 
-ARandomGadget::ARandomGadget()
+ARandomGadget::ARandomGadget() : APickupBase("RandomGadget")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("RandomGadget");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D(RANDOMGADGET_BBOX_WIDTH, RANDOMGADGET_BBOX_HEIGHT);
 	bCanScan = false;	// legacy IsCollidable 0

@@ -12,11 +12,8 @@
 #include "Effects.h"
 #include "PlayScene.h"
 
-APiranhaPlant::APiranhaPlant()
+APiranhaPlant::APiranhaPlant() : AEnemyBase("PiranhaPlant")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("PiranhaPlant");
 	RenderLayer = ERenderLayer::Enemies;
 	Box->BoxSize = FVector2D(PIRANHAPLANT_BBOX_WIDTH, PIRANHAPLANT_BBOX_HEIGHT);
 	Accel = FVector2D(0.0f, -PIRANHAPLANT_GRAVITY);

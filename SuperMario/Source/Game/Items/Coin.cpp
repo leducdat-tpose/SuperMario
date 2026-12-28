@@ -10,11 +10,8 @@
 #include "Effects.h"
 #include "World.h"
 
-ACoin::ACoin()
+ACoin::ACoin() : APickupBase("Coin")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("Coin");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D((float)COIN_BBOX_WIDTH, (float)COIN_BBOX_HEIGHT);
 }

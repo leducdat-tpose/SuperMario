@@ -107,6 +107,7 @@
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
     <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h" />
+    <ClInclude Include="Source\Game\Actors\GameplayActor.h" />
     <ClInclude Include="Source\Game\Actors\GameplayStatics.h" />
     <ClInclude Include="Source\Game\Actors\RoleLookup.h" />
     <ClInclude Include="Source\Game\Assets\AssetManager.h" />
@@ -181,6 +182,7 @@
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
     <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp" />
+    <ClCompile Include="Source\Game\Actors\GameplayActor.cpp" />
     <ClCompile Include="Source\Game\Actors\GameplayStatics.cpp" />
     <ClCompile Include="Source\Game\Assets\AssetManager.cpp" />
     <ClCompile Include="Source\Game\Assets\FlipbookComponent.cpp" />

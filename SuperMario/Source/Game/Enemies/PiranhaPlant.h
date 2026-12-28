@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define PIRANHAPLANT_BBOX_WIDTH 16
@@ -26,7 +26,7 @@
 	It moves itself (y += vy * dt) before the legacy collision Process, whose free move does nothing
 	for the plant (OnNoCollision is empty) and whose hits only count coverage.
 */
-class APiranhaPlant : public ABoxMoverActor, public IHarmful, public IDamageable
+class APiranhaPlant : public AEnemyBase, public IHarmful, public IDamageable
 {
 public:
 	APiranhaPlant();
@@ -35,7 +35,6 @@ public:
 
 	void Tick(float DeltaMs) override;
 	void Render() const override;
-	int GetDebugState() const override { return State; }
 
 	void SetState(int InState);
 
@@ -52,7 +51,6 @@ private:
 	void GoUpAndDown();
 	void Shoot();
 
-	int State = -1;
 	int Type = PIRANHAPLANT_TYPE_SHOOT;
 	float DisXToPlayer = 0;
 	float DisYToPlayer = 0;
@@ -60,7 +58,4 @@ private:
 	int bFlip = 0;
 	bool bHibernate = false;
 	unsigned long long ShootStartMs = (unsigned long long)-1;
-
-	// What it looks like (Content/Flipbooks/PiranhaPlant).
-	class UFlipbookComponent* Sprite = nullptr;
 };

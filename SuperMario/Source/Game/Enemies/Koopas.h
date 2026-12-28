@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "EngineTypes.h"
 #include "GameplayInterfaces.h"
 
@@ -46,7 +46,7 @@ class ACheckFall;
 	Order: the legacy koopa was added to the scene list right after its checkfall, so its order key
 	is set to that list position (after the sensor) and both update, collide and draw as before.
 */
-class AKoopas : public ABoxMoverActor, public IStompable, public IDamageable, public IHoldable
+class AKoopas : public AEnemyBase, public IStompable, public IDamageable, public IHoldable
 {
 public:
 	AKoopas();
@@ -55,7 +55,6 @@ public:
 
 	void Tick(float DeltaMs) override;
 	void Render() const override;
-	int GetDebugState() const override { return State; }
 
 	void SetState(int InState);
 
@@ -77,14 +76,10 @@ private:
 	void UpdateCheckFall();
 	void UpdateBoxSize();
 
-	int State = -1;
 	int DirKicked = 1;	// direction of the slide
 	bool bWings = false;
 	bool bFlying = false;
 	unsigned long long FlyStartMs = (unsigned long long)-1;
 	unsigned long long ComebackStartMs = (unsigned long long)-1;
 	FActorHandle CheckFall;
-
-	// What it looks like (Content/Flipbooks/Koopas).
-	class UFlipbookComponent* Sprite = nullptr;
 };

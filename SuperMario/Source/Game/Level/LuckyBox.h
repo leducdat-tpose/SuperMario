@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AssetIDs.h"
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define LUCKYBOX_DEFLECT_GRAVITY 0.0005f
@@ -20,7 +20,7 @@
 	bounces and, the first time, gives its item: a coin, or a power-up chosen by the player's form.
 	It moves only while bouncing (vertically, without scanning: legacy IsCollidable 0).
 */
-class ALuckyBox : public ABoxMoverActor, public IBumpable, public IDamageable
+class ALuckyBox : public ABlockBase, public IBumpable, public IDamageable
 {
 public:
 	ALuckyBox();
@@ -29,7 +29,6 @@ public:
 
 	void Tick(float DeltaMs) override;
 	void Render() const override;
-	int GetDebugState() const override { return State; }
 
 	void SetState(int InState);
 	void Bump();
@@ -46,12 +45,8 @@ public:
 private:
 	void SpawnObject();
 
-	int State = -1;
 	float InitY = 0;
 	unsigned long long FallStartMs = (unsigned long long)-1;
 	bool bCollected = false;
 	int ObjectSpawned = OBJECT_TYPE_COIN;
-
-	// What it looks like (Content/Flipbooks/LuckyBox).
-	class UFlipbookComponent* Sprite = nullptr;
 };

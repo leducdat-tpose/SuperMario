@@ -8,11 +8,8 @@
 #include "BoundingBoxDraw.h"
 #include "PlayerCharacter.h"
 
-AFireBall::AFireBall()
+AFireBall::AFireBall() : AEnemyBase("FireBall")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("FireBall");
 	RenderLayer = ERenderLayer::Enemies;
 	Box->BoxSize = FVector2D(FIREBALL_BBOX_WIDTH, FIREBALL_BBOX_HEIGHT);
 	bCanScan = false;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define MUSHROOM_GRAVITY 0.002f
@@ -17,7 +17,7 @@
 	mushrooms. IPickup: the player grows (small -> big, 1000 points) or, in the tail form, gets a
 	1-up effect.
 */
-class AMushroom : public ABoxMoverActor, public IPickup
+class AMushroom : public APickupBase
 {
 public:
 	AMushroom();
@@ -26,7 +26,6 @@ public:
 
 	void Tick(float DeltaMs) override;
 	void Render() const override;
-	int GetDebugState() const override { return State; }
 
 	void SetState(int InState);
 
@@ -36,9 +35,5 @@ public:
 	void OnCollisionHit(const FHitResult& Hit) override;
 
 private:
-	int State = -1;
 	bool bGreen = false;
-
-	// What it looks like (Content/Flipbooks/Mushroom).
-	class UFlipbookComponent* Sprite = nullptr;
 };

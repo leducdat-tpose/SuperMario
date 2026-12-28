@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define FIREBALL_GRAVITY	0.001f
@@ -17,7 +17,7 @@
 	with or above/below the plant (a zero distance), it does not move at all (the legacy aiming).
 	IHarmful: touching it hurts the player.
 */
-class AFireBall : public ABoxMoverActor, public IHarmful
+class AFireBall : public AEnemyBase, public IHarmful
 {
 public:
 	AFireBall();
@@ -34,7 +34,4 @@ public:
 
 private:
 	unsigned long long DisableStartMs = 0;
-
-	// What it looks like (Content/Flipbooks/FireBall).
-	class UFlipbookComponent* Sprite = nullptr;
 };

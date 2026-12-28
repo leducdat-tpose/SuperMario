@@ -16,11 +16,8 @@
 #include "RoleLookup.h"
 #include "World.h"
 
-AKoopas::AKoopas()
+AKoopas::AKoopas() : AEnemyBase("Koopas")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("Koopas");
 	RenderLayer = ERenderLayer::Enemies;
 	Accel = FVector2D(0.0f, KOOPAS_GRAVITY);
 }

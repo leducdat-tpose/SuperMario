@@ -13,11 +13,8 @@
 #include "PlayScene.h"
 #include "World.h"
 
-ABrick::ABrick()
+ABrick::ABrick() : ABlockBase("Brick")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("Brick");
 	RenderLayer = ERenderLayer::Blocks;
 	Box->BoxSize = FVector2D(BRICK_BBOX_WIDTH, BRICK_BBOX_HEIGHT);
 	Box->bBlocking = true;

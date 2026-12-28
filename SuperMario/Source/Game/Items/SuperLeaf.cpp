@@ -10,11 +10,8 @@
 #include "PlayerCharacter.h"
 #include "Effects.h"
 
-ASuperLeaf::ASuperLeaf()
+ASuperLeaf::ASuperLeaf() : APickupBase("SuperLeaf")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("SuperLeaf");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D(SUPERLEAF_BBOX_WIDTH, SUPERLEAF_BBOX_HEIGHT);
 	Accel = FVector2D(0.0f, SUPERLEAF_GRAVITY);

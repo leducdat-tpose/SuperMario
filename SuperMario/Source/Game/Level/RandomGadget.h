@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define RANDOMGADGET_GRAVITY -0.00017f
@@ -14,7 +14,7 @@
 	seeded from the game clock), finishes the level and floats the card up for
 	RANDOMGADGET_EXIST_TIME ms. It moves vertically without scanning (legacy IsCollidable 0).
 */
-class ARandomGadget : public ABoxMoverActor, public IPickup
+class ARandomGadget : public APickupBase
 {
 public:
 	ARandomGadget();
@@ -33,7 +33,4 @@ private:
 
 	int Collected = 0;	// 0, or the card (10, 20, 30)
 	unsigned long long DeleteStartMs = (unsigned long long)-1;
-
-	// What it looks like (Content/Flipbooks/RandomGadget).
-	class UFlipbookComponent* Sprite = nullptr;
 };

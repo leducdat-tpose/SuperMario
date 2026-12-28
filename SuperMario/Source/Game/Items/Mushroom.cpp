@@ -9,11 +9,8 @@
 #include "PlayerCharacter.h"
 #include "Effects.h"
 
-AMushroom::AMushroom()
+AMushroom::AMushroom() : APickupBase("Mushroom")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("Mushroom");
 	RenderLayer = ERenderLayer::Items;
 	Box->BoxSize = FVector2D(MUSHROOM_BBOX_WIDTH, MUSHROOM_BBOX_HEIGHT);
 	Accel = FVector2D(0.0f, MUSHROOM_GRAVITY);

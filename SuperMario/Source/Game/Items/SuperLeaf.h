@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define SUPERLEAF_GRAVITY 0.001f
@@ -20,7 +20,7 @@
 	blocking it stops scanning for collisions (the legacy inverted isCollidable flag), and as its
 	vertical velocity is assigned again every step it then sinks slowly through the floor.
 */
-class ASuperLeaf : public ABoxMoverActor, public IPickup
+class ASuperLeaf : public APickupBase
 {
 public:
 	ASuperLeaf();
@@ -29,7 +29,6 @@ public:
 
 	void Tick(float DeltaMs) override;
 	void Render() const override;
-	int GetDebugState() const override { return State; }
 
 	void SetState(int InState);
 
@@ -39,9 +38,5 @@ public:
 	void OnCollisionHit(const FHitResult& Hit) override;
 
 private:
-	int State = -1;
 	unsigned long long FallStartMs = (unsigned long long)-1;
-
-	// What it looks like (Content/Flipbooks/SuperLeaf).
-	class UFlipbookComponent* Sprite = nullptr;
 };

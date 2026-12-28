@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "EngineTypes.h"
 #include "GameplayInterfaces.h"
 
@@ -17,7 +17,7 @@
 	a coin for BRICK_CHANGE_TO_COIN_TIME ms once the hidden button is pressed (no collision of its
 	own meanwhile; if the coin was taken, the brick is gone when it turns back).
 */
-class ABrick : public ABoxMoverActor, public IDamageable
+class ABrick : public ABlockBase, public IDamageable
 {
 public:
 	ABrick();
@@ -44,7 +44,4 @@ private:
 	bool bChangedToCoin = false;
 	unsigned long long ChangeToCoinStartMs = (unsigned long long)-1;
 	FActorHandle Coin;	// the ACoin shown while changed to a coin
-
-	// What it looks like (Content/Flipbooks/Brick).
-	class UFlipbookComponent* Sprite = nullptr;
 };

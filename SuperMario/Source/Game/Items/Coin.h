@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define COIN_GRAVITY	0.014f
@@ -19,7 +19,7 @@
 	  IsCollected() and removes it (Destroy) when it turns back.
 	IPickup is its player-facing role.
 */
-class ACoin : public ABoxMoverActor, public IPickup
+class ACoin : public APickupBase
 {
 public:
 	ACoin();
@@ -42,7 +42,4 @@ private:
 	bool bFlyingUp = false;
 	bool bOwnedByBrick = false;
 	bool bCollected = false;
-
-	// What it looks like (Content/Flipbooks/Coin).
-	class UFlipbookComponent* Sprite = nullptr;
 };

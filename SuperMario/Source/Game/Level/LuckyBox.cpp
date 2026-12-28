@@ -10,11 +10,8 @@
 #include "PlayScene.h"
 #include "PlayerTypes.h"
 
-ALuckyBox::ALuckyBox()
+ALuckyBox::ALuckyBox() : ABlockBase("LuckyBox")
 {
-	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
-	Sprite->AttachTo(GetRootComponent());
-	Sprite->SetCharacter("LuckyBox");
 	RenderLayer = ERenderLayer::Blocks;
 	Box->BoxSize = FVector2D(LUCKYBOX_BBOX_WIDTH, LUCKYBOX_BBOX_HEIGHT);
 	Box->bBlocking = true;

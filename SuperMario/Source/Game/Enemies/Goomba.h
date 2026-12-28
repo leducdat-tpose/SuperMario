@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMover.h"
+#include "GameplayActor.h"
 #include "GameplayInterfaces.h"
 
 #define GOOMBA_GRAVITY 0.002f
@@ -33,7 +33,7 @@
 	kill it with a flip (it falls through the level, no collision as a mover).
 	Roles: IStompable (the player), IDamageable (tail, shell).
 */
-class AGoomba : public ABoxMoverActor, public IStompable, public IDamageable
+class AGoomba : public AEnemyBase, public IStompable, public IDamageable
 {
 public:
 	AGoomba();
@@ -42,7 +42,6 @@ public:
 
 	void Tick(float DeltaMs) override;
 	void Render() const override;
-	int GetDebugState() const override { return State; }
 
 	int GetState() const { return State; }
 	void SetState(int InState);
@@ -60,14 +59,10 @@ private:
 	void Die(bool bFlip);
 	void UpdateBoxSize();
 
-	int State = -1;
 	bool bWings = false;
 	bool bFlying = false;
 	bool bDieFlip = false;
 	int Facing = 1;	// legacy nx: never changed for a goomba (read when the paragoomba lands)
 	unsigned long long DieStartMs = (unsigned long long)-1;
 	unsigned long long FlyStartMs = (unsigned long long)-1;
-
-	// What it looks like (Content/Flipbooks/Goomba).
-	class UFlipbookComponent* Sprite = nullptr;
 };
