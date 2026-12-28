@@ -596,7 +596,8 @@ void CGame::SwitchScene()
 	DebugOut(L"[INFO] Switching to scene %d\n", next_scene);
 	// A new scene never starts paused (pause is global in CGame).
 	isPauseGame = -1;
-	scenes[current_scene]->Unload();
+	// Nothing to unload before the first scene.
+	if (LPSCENE old = GetCurrentScene()) old->Unload();
 	FEffectPool::Get().Reset();
 	CSprites::GetInstance()->Clear();
 	CAnimations::GetInstance()->Clear();

@@ -66,7 +66,7 @@ class CGame
 	ID3D10SamplerState* pPointSamplerState;
 
 	unordered_map<int, LPSCENE> scenes;
-	int current_scene;
+	int current_scene = -1;	// none until the first switch
 	int next_scene = -1;
 	std::string startLevelName;	// [SETTINGS] start
 
@@ -141,7 +141,7 @@ public:
 
 	ID3DX10Font* GetFont() { return this->font; }
 
-	LPSCENE GetCurrentScene() { return scenes[current_scene]; }
+	LPSCENE GetCurrentScene() { auto it = scenes.find(current_scene); return it != scenes.end() ? it->second : nullptr; }
 	void Load(LPCWSTR gameFile);
 	void SwitchScene();
 	void InitiateSwitchScene(int scene_id);

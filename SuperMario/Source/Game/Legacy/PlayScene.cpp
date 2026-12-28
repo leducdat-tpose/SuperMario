@@ -214,6 +214,8 @@ void CPlayScene::_ParseSection_PATHOVERWORLD(string line) {
 	int directLeft = atoi(tokens[6].c_str());
 	// The level the node enters, by name ("-": none).
 	CPath* path = new CPath(idPath, pathX, pathY, directUp, directDown, directRight, directLeft, tokens[7]);
+	if (path->HasLevel() && UGameInstance::Get().FindLevelId(tokens[7]) < 0)
+		DebugOut(L"[ERROR] path node %d: no level named %hs\n", idPath, tokens[7].c_str());
 	if (path->HasLevel() && CDataManager::getInstance()->getIsFinishStage(UGameInstance::Get().FindLevelId(tokens[7])))
 	{
 		world->SpawnActor<AIntroSceneEntity>(FVector2D(pathX, pathY))->Init(ENTITY_TYPE_FINISH_MARK);
@@ -486,7 +488,8 @@ void CPlayScene::Load()
 	f.close();
 	AddStaticObjects();
 	bLoading = false;
-	GetGameMode();	// the default one if the file named none
+	if (GetGameMode()->GetNextLevel().empty())	// the default mode if the file named none
+		DebugOut(L"[ERROR] %s: [GAMEMODE] names no next level (dying or finishing would go nowhere)\n", sceneFilePath);
 	playerController->Possess(player);
 	if (player != nullptr && levelSettings.bHasKillY) player->SetKillY(levelSettings.KillY);
 	// Actors created by the loader enter the world now, so they are there on the first step.

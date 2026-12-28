@@ -13,7 +13,8 @@ class UGameInstance
 public:
 	static UGameInstance& Get();
 
-	void RegisterLevel(const std::string& Name, int Id) { Levels[Name] = Id; }
+	// Rejects "-" (it means "no level") and warns about a name used twice (the last one wins).
+	void RegisterLevel(const std::string& Name, int Id);
 	// The level's id, or -1.
 	int FindLevelId(const std::string& Name) const;
 	// Opens the level at the next step boundary (deferred like every scene switch). Logs an error
