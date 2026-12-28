@@ -29,7 +29,7 @@ void FDebugOverlay::Render()
 	if (Font == nullptr) return;
 
 	int ObjectCount = -1;
-	if (CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene()))
+	if (CPlayScene* Scene = CPlayScene::GetCurrent())
 	{
 		ObjectCount = 0;
 		if (UWorld* World = Scene->GetWorld())

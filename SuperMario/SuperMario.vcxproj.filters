@@ -111,6 +111,9 @@
     <ClInclude Include="Source\Engine\GameFramework\BoxMover.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\Casts.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\GameFramework\Controller.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
@@ -145,6 +148,9 @@
       <Filter>Source\Engine\World</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h">
+      <Filter>Source\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Actors\GameplayStatics.h">
       <Filter>Source\Game\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Actors\RoleLookup.h">
@@ -360,6 +366,9 @@
       <Filter>Source\Engine\World</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp">
+      <Filter>Source\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Actors\GameplayStatics.cpp">
       <Filter>Source\Game\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Assets\AssetManager.cpp">

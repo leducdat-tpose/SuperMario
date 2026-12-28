@@ -68,6 +68,6 @@ void AOverGameMenu::RunOption()
 	bEnabled = false;
 	CDataManager::getInstance()->ResetData();
 	CGame::GetInstance()->SetIsGameOver(-1);
-	if (CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene())) Scene->ResetCurrentIdPath();
+	if (CPlayScene* Scene = CPlayScene::GetCurrent()) Scene->ResetCurrentIdPath();
 	if (Option == OPTION_END) CGame::GetInstance()->InitiateSwitchScene(SCENE_TITLE);
 }

@@ -94,6 +94,7 @@
     <ClInclude Include="Source\Engine\GameFramework\Actor.h" />
     <ClInclude Include="Source\Engine\GameFramework\ActorComponent.h" />
     <ClInclude Include="Source\Engine\GameFramework\BoxMover.h" />
+    <ClInclude Include="Source\Engine\GameFramework\Casts.h" />
     <ClInclude Include="Source\Engine\GameFramework\Controller.h" />
     <ClInclude Include="Source\Engine\GameFramework\EngineTypes.h" />
     <ClInclude Include="Source\Engine\GameFramework\GameModeBase.h" />
@@ -106,6 +107,7 @@
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
     <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h" />
+    <ClInclude Include="Source\Game\Actors\GameplayStatics.h" />
     <ClInclude Include="Source\Game\Actors\RoleLookup.h" />
     <ClInclude Include="Source\Game\Assets\AssetManager.h" />
     <ClInclude Include="Source\Game\Assets\FlipbookComponent.h" />
@@ -179,6 +181,7 @@
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
     <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp" />
+    <ClCompile Include="Source\Game\Actors\GameplayStatics.cpp" />
     <ClCompile Include="Source\Game\Assets\AssetManager.cpp" />
     <ClCompile Include="Source\Game\Assets\FlipbookComponent.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp" />

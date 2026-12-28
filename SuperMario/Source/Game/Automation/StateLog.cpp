@@ -59,7 +59,7 @@ void FStateLog::WriteFrame()
 	Frame++;
 
 	CGame* Game = CGame::GetInstance();
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	float CamX = 0, CamY = 0;
 	Game->GetCamPos(CamX, CamY);
 

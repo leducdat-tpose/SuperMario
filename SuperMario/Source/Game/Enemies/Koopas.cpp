@@ -12,6 +12,7 @@
 #include "PlayerCharacter.h"
 #include "Effects.h"
 #include "debug.h"
+#include "GameplayStatics.h"
 #include "RoleLookup.h"
 #include "World.h"
 
@@ -72,7 +73,6 @@ void AKoopas::Tick(float DeltaMs)
 void AKoopas::OnCollisionHit(const FHitResult& Hit)
 {
 	// Every koopa delivers shell hits; the targets only react while this koopa is a sliding shell.
-	if (IDamageable* Damageable = FindRole<IDamageable>(Hit.Other))
 	{
 		FDamageEvent Damage;
 		Damage.Type = EDamageType::Shell;
@@ -83,7 +83,7 @@ void AKoopas::OnCollisionHit(const FHitResult& Hit)
 		Damage.CauserDirection = 1;	// legacy nx: never changed for a koopa
 		Damage.NormalX = Hit.NormalX;
 		Damage.NormalY = Hit.NormalY;
-		Damageable->TakeDamage(Damage);
+		UGameplayStatics::ApplyDamage(Hit.Other, Damage);
 	}
 	if (!Hit.Other->IsBlockingCollider()) return;
 	if (IsBoxOf<AKoopas>(Hit.Other)) return;

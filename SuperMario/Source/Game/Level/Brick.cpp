@@ -38,7 +38,7 @@ void ABrick::SetChangedToCoin(bool bInChanged)
 void ABrick::Tick(float DeltaMs)
 {
 	if (Type != TYPE_GOLD_BRICK) return;
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	AHiddenButton* HiddenButton = Scene != nullptr ? Scene->GetHiddenButton() : nullptr;
 	if (HiddenButton != nullptr && HiddenButton->IsClicked() && HiddenButton->IsEnabled() && !bChangedToCoin)
 	{

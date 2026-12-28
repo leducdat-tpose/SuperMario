@@ -10,7 +10,7 @@
 
 static CPlayScene* GetPlayScene()
 {
-	return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	return CPlayScene::GetCurrent();
 }
 
 UWorld* FItemFactory::GetPlayWorld()

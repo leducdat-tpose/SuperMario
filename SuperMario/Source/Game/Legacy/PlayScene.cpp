@@ -35,6 +35,7 @@
 #include "PlatformerGameMode.h"
 #include "PlatformerPlayerController.h"
 #include "World.h"
+#include "Casts.h"
 #include "AssetManager.h"
 #include "BoxComponent.h"
 
@@ -691,7 +692,7 @@ void CPlayScene::GatherColliders(std::vector<ICollider*>& Out)
 		if (!world->IsCollisionTarget(actor)) continue;
 		for (const auto& component : actor->GetComponents())
 		{
-			UBoxComponent* box = dynamic_cast<UBoxComponent*>(component.get());
+			UBoxComponent* box = Cast<UBoxComponent>(component.get());
 			if (box != nullptr && box->IsColliderActive()) Out.push_back(box);
 		}
 	}
@@ -711,11 +712,11 @@ void CPlayScene::SetPlayerPositionOnPath()
 	player->SetPlayerPosition(GetCurrentPath()->GetPathX(), GetCurrentPath()->GetPathY());
 }
 
-CPlayScene* CPlayScene::GetCurrent() { return dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene()); }
+CPlayScene* CPlayScene::GetCurrent() { return Cast<CPlayScene>(CGame::GetInstance()->GetCurrentScene()); }
 
 IPlayer* CPlayScene::GetCurrentPlayer()
 {
-	CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	CPlayScene* scene = CPlayScene::GetCurrent();
 	return scene != nullptr ? scene->GetPlayerFacade() : nullptr;
 }
 

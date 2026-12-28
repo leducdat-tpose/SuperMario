@@ -42,7 +42,7 @@ void AHud::UpdateIndex()
 void AHud::UpdateHud(float DeltaMs)
 {
 	CGame* Game = CGame::GetInstance();
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	UpdateIndex();
 	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetId() != SCENE_INTRO && Game->GetIsPauseGame() == -1)
@@ -70,7 +70,7 @@ void AHud::UpdateHud(float DeltaMs)
 void AHud::Render() const
 {
 	CGame* Game = CGame::GetInstance();
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	FVector2D Location = GetActorLocation();
 	float PosHudX = Location.X, PosHudY = Location.Y;

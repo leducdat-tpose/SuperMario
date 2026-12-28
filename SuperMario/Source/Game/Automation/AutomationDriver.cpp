@@ -398,7 +398,7 @@ static std::vector<FSceneEntity> GatherEntities(CPlayScene* Scene)
 bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 {
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	const std::string& What = Arg(0);
 
 	if (What == "scene") return Scene != nullptr && Scene->GetId() == atoi(Arg(1).c_str());
@@ -436,7 +436,7 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 {
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
 	CGame* Game = CGame::GetInstance();
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 
 	if (Command.Name == "bbox" || Command.Name == "overlay")
@@ -584,7 +584,7 @@ void FAutomationDriver::SaveBackBuffer(const std::string& Path)
 void FAutomationDriver::LogState(const std::string& Label)
 {
 	CGame* Game = CGame::GetInstance();
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	if (Scene == nullptr)
 	{
 		Log("[STATE] frame %d %s scene=? (not a play scene)", Frame, Label.c_str());
@@ -610,7 +610,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 
 void FAutomationDriver::LogObjects(float Radius)
 {
-	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+	CPlayScene* Scene = CPlayScene::GetCurrent();
 	if (Scene == nullptr || Scene->GetPlayerCharacter() == nullptr) return;
 
 	float Px, Py;

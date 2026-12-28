@@ -3,6 +3,7 @@
 #include "BoxComponent.h"
 #include "ItemFactory.h"
 #include "BoundingBoxDraw.h"
+#include "GameplayStatics.h"
 #include "RoleLookup.h"
 #include "World.h"
 
@@ -36,7 +37,6 @@ void AHitBox::Tick(float DeltaMs)
 
 void AHitBox::OnCollisionHit(const FHitResult& Hit)
 {
-	if (IDamageable* Damageable = FindRole<IDamageable>(Hit.Other))
 	{
 		FDamageEvent Damage;
 		Damage.Type = EDamageType::Tail;
@@ -47,7 +47,7 @@ void AHitBox::OnCollisionHit(const FHitResult& Hit)
 		Damage.CauserDirection = Direction;
 		Damage.NormalX = Hit.NormalX;
 		Damage.NormalY = Hit.NormalY;
-		Damageable->TakeDamage(Damage);
+		UGameplayStatics::ApplyDamage(Hit.Other, Damage);
 	}
 	SetEnabled(false);
 }
