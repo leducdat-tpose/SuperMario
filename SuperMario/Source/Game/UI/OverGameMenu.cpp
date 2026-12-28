@@ -34,7 +34,7 @@ void AOverGameMenu::Tick(float DeltaMs)
 	if (!bSelectOptionAdded)
 	{
 		// The legacy menu added its arrow to the scene list here: that list position is its order.
-		if (Arrow != nullptr) Arrow->SetOrderKey(FDebugIds::ListOrderKeyNow());
+		if (Arrow != nullptr) Arrow->SetOrderKey(FDebugIds::OrderKeyAfterLastId());
 		bSelectOptionAdded = true;
 	}
 	if (!bEnabled && CGame::GetInstance()->GetIsGameOver() == 1)

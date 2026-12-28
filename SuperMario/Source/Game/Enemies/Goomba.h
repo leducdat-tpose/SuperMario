@@ -36,8 +36,7 @@
 	PARAGOOMBA_FLY_DELAY_TIME ms, then hops (flies) and walks again when it lands. Stomped, it loses
 	its wings or dies (squashed, removed after GOOMBA_DIE_TIMEOUT ms); the tail or a sliding shell
 	kill it with a flip (it falls through the level, no collision as a mover).
-	Legacy objects reach it through its CActorProxy: IStompable (the player), IDamageable (tail,
-	shell).
+	Roles: IStompable (the player), IDamageable (tail, shell).
 */
 class AGoomba : public ABoxMoverActor, public IStompable, public IDamageable
 {

@@ -54,7 +54,7 @@ void AAutomationProbe::Render() const
 	float CamX, CamY;
 	CGame::GetInstance()->GetCamPos(CamX, CamY);
 
-	// Same drawing as CGameObject::RenderBoundingBox: centre position, screen space.
+	// Same drawing as DrawBoundingBox: centre position, screen space.
 	RECT Body = { 0, 0, 16, 16 };
 	FVector2D Location = GetActorLocation();
 	CGame::GetInstance()->Draw(Location.X - CamX, Location.Y - CamY, Box, &Body, 0.8f);

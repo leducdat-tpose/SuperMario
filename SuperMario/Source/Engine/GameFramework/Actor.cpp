@@ -6,7 +6,7 @@
 
 AActor::AActor()
 {
-	DebugId = FDebugIds::Next();	// shared with legacy objects (see DebugIds.h)
+	DebugId = FDebugIds::Next();	// see DebugIds.h
 	// Every actor has a root component; it carries the actor's location.
 	RootComponent = CreateComponent<USceneComponent>("Root");
 }

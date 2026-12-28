@@ -204,7 +204,6 @@ bool UWorld::IsCollisionTarget(const AActor* Actor) const
 void UWorld::GatherColliders(std::vector<ICollider*>& Out) const
 {
 	if (ColliderGatherer) { ColliderGatherer(Out); return; }
-	if (ExternalColliders) ExternalColliders(Out);
 	ForEachActor([this, &Out](AActor* Actor)
 	{
 		if (!IsCollisionTarget(Actor)) return;

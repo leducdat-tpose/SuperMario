@@ -67,11 +67,9 @@ void FStateLog::WriteFrame()
 	vector<int> Gadgets;
 	CDataManager::getInstance()->GetData(World, Coin, Life, Point, Gadgets);
 
-	// Every legacy object and every actor as one kind of entry: a stable id (creation order), the type
-	// name without its C/A prefix (a class moved from CCoin to ACoin keeps the name "Coin"), position,
-	// speed, state, enable, deleted. Entries are sorted by id, so moving a class from the legacy list
-	// to the world does not change w when its behaviour does not change; o hashes the update order
-	// of the legacy list, so order changes stay visible.
+	// Every gameplay actor as one entry: a stable id (creation order), the type name without its A
+	// prefix, position, speed, state, enable, deleted. Entries are sorted by id. o is kept for the
+	// golden logs: it hashed the legacy object list's update order and is now a constant.
 	std::vector<std::string> Entries;
 	unsigned int OrderHash = 2166136261u;
 	char Item[200];

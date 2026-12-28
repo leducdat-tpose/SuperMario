@@ -27,7 +27,7 @@ void AKoopas::Init(bool bInWings)
 	CheckFall = SpawnCheckFall(Location.X + KOOPAS_BBOX_WIDTH / 2 + 1.5f, Location.Y, 3.0f, KOOPAS_BBOX_HEIGHT);
 	if (GetCheckFall() == nullptr) DebugOut(L"[ERROR] Can't spawn check fall from Koopas!");
 	// The legacy koopa entered the scene list after its checkfall: take that place in the order.
-	SetOrderKey(FDebugIds::ListOrderKeyNow());
+	SetOrderKey(FDebugIds::OrderKeyAfterLastId());
 	if (bWings) SetState(PARAKOOPAS_STATE_WALKING_LEFT);
 	else SetState(KOOPAS_STATE_WALKING_LEFT);
 }

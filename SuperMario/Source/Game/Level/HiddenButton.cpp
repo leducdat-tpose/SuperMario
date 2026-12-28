@@ -27,7 +27,7 @@ void AHiddenButton::Init()
 	if (ACheckFall* Sensor = GetCheckFall()) Sensor->SetEnabled(true);
 	else DebugOut(L"[ERROR] Can't spawn check fall from HiddenButton!");
 	// The legacy button entered the scene list after its checkfall: take that place in the order.
-	SetOrderKey(FDebugIds::ListOrderKeyNow());
+	SetOrderKey(FDebugIds::OrderKeyAfterLastId());
 }
 
 ACheckFall* AHiddenButton::GetCheckFall() const

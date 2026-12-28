@@ -26,8 +26,7 @@
 	timers): during TearDown the world is half freed. Clean-up that needs the world goes in EndPlay.
 	Render draws actors sorted by (RenderLayer, spawn order).
 
-	During the move from the legacy scene code, CPlayScene keeps its own object list and owns a
-	UWorld for new actors; both are updated every step (legacy first).
+	CPlayScene owns the world and ticks its actors one by one in order-key order (TickActor).
 */
 class UWorld : public UObject
 {
@@ -76,15 +75,14 @@ public:
 	//   DuringPhysics, ...). Work that must see every actor moved (camera, followers) runs after
 	//   the step, not in PostPhysics.
 	// - Actors that enter during the step (EnterPendingSpawns) tick in it but are not collision
-	//   targets (GatherColliders) until the next step, like legacy objects added during the loop,
-	//   which were not in that step's coObjects.
+	//   targets (GatherColliders) until the next step.
 	void BeginStep(float DeltaMs);
 	// Ticks one actor, all its tick groups in order (skipped when not begun, pending kill or filtered
 	// out). Returns whether it ticked.
 	bool TickActor(AActor* Actor, float DeltaMs);
 	void EndStep();
-	// Lets actors spawned during the step enter now (BeginPlay), so an interleaving host can tick
-	// them in the same step, as the legacy loop updated objects added during it. Never call it while
+	// Lets actors spawned during the step enter now (BeginPlay), so a host that ticks actors one by
+	// one (TickActor) can tick them in the same step. Never call it while
 	// the world itself is iterating (from inside TickActor).
 	// Appends the actors that entered (began play) to OutEntered, if given, in entry order.
 	void EnterPendingSpawns(std::vector<AActor*>* OutEntered = nullptr);
@@ -96,14 +94,12 @@ public:
 	// Ends play for every actor and frees them (scene unload).
 	void TearDown();
 
-	// Colliders for FCollisionSystem this step: the external ones (the legacy scene objects, set by
-	// the scene) first, then every active UBoxComponent of the actors in the world.
+	// Colliders for FCollisionSystem this step: every active UBoxComponent of the actors that are
+	// collision targets, in spawn order (unless a gatherer is set).
 	void GatherColliders(std::vector<ICollider*>& Out) const;
 	using FColliderSource = std::function<void(std::vector<ICollider*>&)>;
-	void SetExternalColliderSource(FColliderSource Source) { ExternalColliders = std::move(Source); }
-	// Replaces GatherColliders entirely (external colliders and actor boxes), for a host that needs
-	// its own target order (the play scene merges them in the legacy list order). It should use
-	// IsCollisionTarget for the actors.
+	// Replaces GatherColliders, for a host that needs its own target order (the play scene sorts by
+	// order key). It should use IsCollisionTarget for the actors.
 	void SetColliderGatherer(FColliderSource Gatherer) { ColliderGatherer = std::move(Gatherer); }
 	// Whether an actor's boxes are collision targets now: begun play, not pending kill, and not
 	// entered during the current step.
@@ -154,7 +150,6 @@ private:
 	std::vector<uint32_t> PendingSpawns;	// slot indices waiting to enter the world
 	std::vector<AActor*> PendingDestroys;
 	FTimerManager TimerManager;
-	FColliderSource ExternalColliders;
 	FTickFilter TickFilter;
 	bool bTornDown = false;
 };

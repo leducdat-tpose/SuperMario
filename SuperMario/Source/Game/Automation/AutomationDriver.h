@@ -43,7 +43,7 @@
 		                         hold the commands until the condition holds; a timeout fails the run.
 		                         Conditions: near <Type> <x> <tolerance>, state <Type> <state>,
 		                         level <n>, scene <id>, onground. Type as in the state log (Koopas).
-		place <id> <x> <y> [vx vy]  move a legacy object by its state-log id (test setup, recorded)
+		place <id> <x> <y> [vx vy]  move an actor by its state-log id (test setup, recorded)
 		kill                     the player dies
 		setlevel <1|2|3>         small / big / tail form
 		bbox <on|off>            bounding boxes

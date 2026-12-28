@@ -378,7 +378,7 @@ void CPlayScene::Load()
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
 	playerController->InitInput();
 	world->SetColliderGatherer([this](std::vector<ICollider*>& Out) { GatherColliders(Out); });
-	// Same update range as the legacy objects (see Update): actors far from the player wait.
+	// Actors more than 300 px (horizontally) from the player wait (the update range of the original game code).
 	world->SetTickFilter([this](const AActor* Actor)
 	{
 		return player == nullptr || abs(Actor->GetActorLocation().X - player->GetActorLocation().X) <= 300;
@@ -715,7 +715,7 @@ void CPlayScene::AddStaticObjects()
 {
 	if (bStaticObjectsAdded) return;
 	// All of them at the list position the legacy code pushed them (one shared key; ties by id).
-	for (AActor* actor : listStaticObjects) actor->SetOrderKey(FDebugIds::ListOrderKeyNow());
+	for (AActor* actor : listStaticObjects) actor->SetOrderKey(FDebugIds::OrderKeyAfterLastId());
 	bStaticObjectsAdded = true;
 }
 

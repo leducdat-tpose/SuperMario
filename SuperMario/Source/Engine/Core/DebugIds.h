@@ -1,9 +1,8 @@
 #pragma once
 
 /*
-	FDebugIds - one creation counter shared by legacy objects and actors, for regression logs.
-	A class moved from the legacy code to an actor and created in the same order keeps its ids, so
-	state logs stay comparable across the move.
+	FDebugIds - the creation counter of the gameplay actors, for regression logs (stable ids) and
+	for the order key that decides update, collision target and draw order.
 */
 class FDebugIds
 {
@@ -12,11 +11,11 @@ public:
 	// The last id handed out (0 before the first).
 	static int Last() { return Counter(); }
 
-	// Order keys merge the legacy object list and the world's actors into one sequence (collision
-	// targets, drawing) in the order the legacy list would have had: an actor sorts by its creation
-	// id, a legacy object by the moment it was added to the list (after every id handed out so far).
+	// An actor sorts by its creation id (ActorOrderKey). OrderKeyAfterLastId is a key after
+	// everything created so far, for an actor that must come later than it was created (where the
+	// legacy code added an object to its list late: koopa, hidden button, static map tiles, menu arrow).
 	static int ActorOrderKey(int DebugId) { return 2 * DebugId; }
-	static int ListOrderKeyNow() { return 2 * Last() + 1; }
+	static int OrderKeyAfterLastId() { return 2 * Last() + 1; }
 
 private:
 	static int& Counter() { static int Value = 0; return Value; }

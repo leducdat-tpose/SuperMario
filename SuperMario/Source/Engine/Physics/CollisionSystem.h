@@ -13,8 +13,7 @@
 	box and velocity, calls back on hits and reads the velocity again after a callback (the legacy
 	code changes velocity inside the hit callback, and the second sweep sees that change).
 
-	Both legacy objects (through an adapter in the game code) and UBoxComponent are colliders, so new
-	actors collide with the old level geometry and with each other.
+	UBoxComponent is the collider of the actors; tests may implement ICollider directly.
 */
 
 class ICollider

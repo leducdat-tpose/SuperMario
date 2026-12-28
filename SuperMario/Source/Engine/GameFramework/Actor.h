@@ -41,13 +41,11 @@ public:
 	// For state logs and debugging: a state code and velocity (a migrated legacy class reports the
 	// same values its legacy version did, so regression logs stay comparable).
 	virtual int GetDebugState() const { return -1; }
-	// Stable identity for logs: creation order, shared with legacy objects (FDebugIds), so a class
-	// moved from the legacy code and created in the same order keeps its ids.
+	// Stable identity for logs: creation order (FDebugIds); 0 for controllers.
 	virtual int GetDebugId() const { return DebugId; }
-	// Place in the order shared with legacy objects (update, collision targets, drawing; see
-	// FDebugIds): by default its creation id. A class that replaces a legacy object which was added
-	// to the scene list later than it was created (the koopa, added after its checkfall helper) sets
-	// the key that list position had.
+	// Place in the update, collision target and draw order (see FDebugIds): by default its creation
+	// id. An actor that must come later than it was created (the koopa, after its checkfall helper)
+	// sets FDebugIds::OrderKeyAfterLastId() at the right moment.
 	int GetOrderKey() const { return OrderKeyOverride != 0 ? OrderKeyOverride : FDebugIds::ActorOrderKey(DebugId); }
 	void SetOrderKey(int Key) { OrderKeyOverride = Key; }
 	virtual FVector2D GetDebugVelocity() const { return FVector2D(); }

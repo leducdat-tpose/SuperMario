@@ -18,7 +18,7 @@
 	  vanishes with a 100-point effect when it lands on a lucky box;
 	- shown by a gold brick (SetOwnedByBrick): picking it up only hides it, the brick asks
 	  IsCollected() and removes it (Destroy) when it turns back.
-	Legacy objects (the player) see it through its CActorProxy; IPickup is its player-facing role.
+	IPickup is its player-facing role.
 */
 class ACoin : public ABoxMoverActor, public IPickup
 {

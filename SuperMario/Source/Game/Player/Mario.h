@@ -193,11 +193,9 @@ class IHoldable;
 	  collision target during the power-up transform.
 	- Tick is the legacy Update in the same order; the player controller (APlatformerPlayerController) calls SetState and the
 	  other input functions before it, as before.
-	- Collision targets are every legacy object and actor box, in the order the legacy coObjects had
-	  (UWorld::GatherColliders); the hit handler is the legacy OnCollisionWith with the roles found by
-	  FindRole (triggers first, then the blocking response, then one player-facing role).
-	- Order: created where the legacy CMario was and added to the list right away, so its creation id
-	  gives the place the legacy list had (nothing is created between the two).
+	- Collision targets are the actor boxes by order key (UWorld::GatherColliders); the hit handler
+	  is the legacy OnCollisionWith with the roles found by FindRole (triggers first, then the
+	  blocking response, then one player-facing role).
 */
 class AMario : public ABoxMoverActor, public IPlayer
 {

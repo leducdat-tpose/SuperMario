@@ -9,7 +9,7 @@
 /*
 	UBoxComponent - an axis-aligned collision box centred on the component's world location.
 
-	It is a collider for FCollisionSystem (other boxes and legacy objects hit it) and the box that
+	It is a collider for FCollisionSystem (other actors' boxes hit it) and the box that
 	a movement component sweeps. OnComponentHit is broadcast for every hit this box makes while
 	moving (blocking and non-blocking, in the legacy callback order).
 */
