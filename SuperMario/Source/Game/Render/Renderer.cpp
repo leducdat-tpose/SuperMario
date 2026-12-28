@@ -326,6 +326,7 @@ LPTEXTURE FRenderer::LoadTexture(LPCWSTR texturePath)
 	return new CTexture(tex, gSpriteTextureRV);
 }
 
+// Never runs (the instance is never freed, like the legacy CGame); kept as the release list.
 FRenderer::~FRenderer()
 {
 	pBlendStateAlpha->Release();

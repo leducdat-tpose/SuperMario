@@ -26,7 +26,7 @@ enum class ERenderLayer : uint8_t
 	Player,
 	Effects,
 	Foreground,
-	HUD
+	HUD		// the top layer, drawn last; only AHud uses it (a second HUD actor would tie with it in spawn order)
 };
 
 enum class EEndPlayReason : uint8_t

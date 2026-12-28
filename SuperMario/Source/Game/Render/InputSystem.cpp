@@ -139,6 +139,13 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		return;
 	}
 
+	// No keyboard device (DirectInput failed to start): no input, but no crash.
+	if (didv == NULL)
+	{
+		FInputRecorder::Get()->MarkNoInput();
+		return;
+	}
+
 	// Collect all key states first
 	hr = didv->GetDeviceState(sizeof(keyStates), keyStates);
 	if (FAILED(hr))

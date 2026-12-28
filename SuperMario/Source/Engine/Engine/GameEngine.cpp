@@ -114,6 +114,7 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 	SetDebugWindow(hWnd);
 	FRenderer::Get().Init(hWnd, hInstance);
 
+	FInputSystem::Get().Init(hWnd, hInstance);
 	FInputSystem::Get().InitKeyboard();
 
 	UGameInstance::Get().Load(L"mario-sample.txt");
