@@ -1,4 +1,4 @@
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "FlipbookComponent.h"
 
 #include <cmath>
@@ -18,7 +18,7 @@
 #include "World.h"
 #include "debug.h"
 
-AMario::AMario()
+APlayerCharacter::APlayerCharacter()
 {
 	Sprite = CreateComponent<UFlipbookComponent>("Sprite");
 	Sprite->AttachTo(GetRootComponent());
@@ -31,10 +31,10 @@ AMario::AMario()
 	UpdateBoxSize();
 }
 
-void AMario::Init(bool bInIntro) { SetInIntroScene(bInIntro); }
+void APlayerCharacter::Init(bool bInIntro) { SetInIntroScene(bInIntro); }
 
 // The legacy GetBoundingBox (integer half sizes; UBoxComponent rounds the same way).
-void AMario::UpdateBoxSize()
+void APlayerCharacter::UpdateBoxSize()
 {
 	if (Level == MARIO_LEVEL_BIG || Level == MARIO_LEVEL_RACCOON)
 	{
@@ -46,7 +46,7 @@ void AMario::UpdateBoxSize()
 	Box->bCollisionEnabled = !bInTransform;
 }
 
-void AMario::Tick(float DeltaMs)
+void APlayerCharacter::Tick(float DeltaMs)
 {
 	// After dying, go back to the world map once the death animation had its time.
 	if (State == MARIO_STATE_DIE && SwitchSceneStartMs != (ULONGLONG)-1
@@ -112,7 +112,7 @@ void AMario::Tick(float DeltaMs)
 }
 
 // Braking (accelerating against the direction of motion) on the ground ends a kick.
-void AMario::CancelKickWhenBraking()
+void APlayerCharacter::CancelKickWhenBraking()
 {
 	if (!bKick || State == MARIO_STATE_DIE || bInTransform || bInIntroScene) return;
 	if (Level == MARIO_LEVEL_RACCOON && bAniFly) return;	// flying animation, no brace
@@ -131,7 +131,7 @@ static int TargetDebugId(const ICollider* Target)
 }
 #endif
 
-void AMario::OnCollisionHit(const FHitResult& Hit)
+void APlayerCharacter::OnCollisionHit(const FHitResult& Hit)
 {
 	FHitInfo Info;
 	Info.NormalX = Hit.NormalX;
@@ -188,13 +188,13 @@ void AMario::OnCollisionHit(const FHitResult& Hit)
 		Harmful->OnTouchedPlayer(this, Info);
 }
 
-void AMario::CollectCoin()
+void APlayerCharacter::CollectCoin()
 {
 	Coin++;
 	CDataManager::getInstance()->AddCoin(1);
 }
 
-const char* AMario::GetAnimationSmall() const
+const char* APlayerCharacter::GetAnimationSmall() const
 {
 	float Vx = Velocity().X;
 	float Ax = Accel.X;
@@ -229,7 +229,7 @@ const char* AMario::GetAnimationSmall() const
 	return AniId;
 }
 
-const char* AMario::GetAnimationBig() const
+const char* APlayerCharacter::GetAnimationBig() const
 {
 	float Vx = Velocity().X;
 	float Ax = Accel.X;
@@ -264,7 +264,7 @@ const char* AMario::GetAnimationBig() const
 	return AniId;
 }
 
-const char* AMario::GetAnimationRaccoon() const
+const char* APlayerCharacter::GetAnimationRaccoon() const
 {
 	float Vx = Velocity().X;
 	float Ax = Accel.X;
@@ -311,7 +311,7 @@ const char* AMario::GetAnimationRaccoon() const
 	return AniId;
 }
 
-void AMario::Render() const
+void APlayerCharacter::Render() const
 {
 	CAnimations* Animations = CAnimations::GetInstance();
 	float Px = X(), Py = Y();
@@ -342,7 +342,7 @@ void AMario::Render() const
 	DrawBoundingBox(GetActorLocation(), Box->GetCollisionBox());
 }
 
-void AMario::SetState(int InState)
+void APlayerCharacter::SetState(int InState)
 {
 	// DIE is the end state, cannot be changed! (The return to the world map is driven by Tick.)
 	if (State == MARIO_STATE_DIE) return;
@@ -433,7 +433,7 @@ void AMario::SetState(int InState)
 	UpdateBoxSize();
 }
 
-void AMario::SetLevel(int InLevel)
+void APlayerCharacter::SetLevel(int InLevel)
 {
 	// Adjust position to avoid falling off platform
 	if (Level == MARIO_LEVEL_SMALL) MoveBy(0, -(MARIO_BIG_BBOX_HEIGHT - MARIO_SMALL_BBOX_HEIGHT) / 2);
@@ -462,7 +462,7 @@ void AMario::SetLevel(int InLevel)
 	UpdateBoxSize();
 }
 
-void AMario::DamagedMario()
+void APlayerCharacter::DamagedMario()
 {
 	if (Untouchable != 0) { COVERAGE("Mario.Damage.Untouchable"); return; }
 	COVERAGE("Mario.Damage");
@@ -486,7 +486,7 @@ void AMario::DamagedMario()
 	}
 }
 
-void AMario::StartAttack()
+void APlayerCharacter::StartAttack()
 {
 	if (bSitting) return;
 	if (AutoMoving != 0) return;
@@ -498,29 +498,29 @@ void AMario::StartAttack()
 		Tail->Launch(FVector2D(X(), Y() + 5.0f), Nx, FVector2D((MARIO_WALKING_SPEED + 0.01f) * Nx, 0));
 }
 
-AHitBox* AMario::GetHitBox() const
+AHitBox* APlayerCharacter::GetHitBox() const
 {
 	return GetWorld() != nullptr ? GetWorld()->ResolveAs<AHitBox>(HitBox) : nullptr;
 }
 
-void AMario::AddHitBox()
+void APlayerCharacter::AddHitBox()
 {
 	HitBox = SpawnHitBox(X(), Y());
 	if (GetHitBox() == nullptr) DebugOut(L"[ERROR] Can't spawn Mario's hitbox");
 }
 
-void AMario::StopKick()
+void APlayerCharacter::StopKick()
 {
 	bKick = false;
 	KickStartMs = (ULONGLONG)-1;
 }
 
-IHoldable* AMario::GetHeldKoopas() const
+IHoldable* APlayerCharacter::GetHeldKoopas() const
 {
 	return GetWorld() != nullptr ? dynamic_cast<IHoldable*>(GetWorld()->Resolve(HeldKoopas)) : nullptr;
 }
 
-void AMario::HoldKoopas()
+void APlayerCharacter::HoldKoopas()
 {
 	if (Level == MARIO_LEVEL_RACCOON) return;
 	if (bKeyRunDown == false) return;
@@ -532,7 +532,7 @@ void AMario::HoldKoopas()
 	}
 }
 
-void AMario::ReleaseKoopas()
+void APlayerCharacter::ReleaseKoopas()
 {
 	if (Level == MARIO_LEVEL_RACCOON) return;
 	if (bKeyRunDown == true) return;
@@ -545,7 +545,7 @@ void AMario::ReleaseKoopas()
 	HeldKoopas = FActorHandle();
 }
 
-void AMario::StartFly()
+void APlayerCharacter::StartFly()
 {
 	if (State != MARIO_STATE_RUNNING_LEFT && State != MARIO_STATE_RUNNING_RIGHT
 		&& State != MARIO_STATE_JUMP && State != MARIO_STATE_RELEASE_JUMP) return;
@@ -554,7 +554,7 @@ void AMario::StartFly()
 	FlyCooldownStartMs = FGameClock::NowMs();
 }
 
-void AMario::Fly()
+void APlayerCharacter::Fly()
 {
 	if (Level != MARIO_LEVEL_RACCOON || bFly == false) return;
 	if (FGameClock::NowMs() - AllowFlyStartMs > MARIO_ALLOW_FLY_TIME)
@@ -571,7 +571,7 @@ void AMario::Fly()
 	}
 }
 
-void AMario::AllowToFly()
+void APlayerCharacter::AllowToFly()
 {
 	if (GetLevel() != MARIO_LEVEL_RACCOON) return;
 	if (FGameClock::NowMs() - AllowFlyStartMs > MARIO_ALLOW_FLY_TIME)
@@ -581,7 +581,7 @@ void AMario::AllowToFly()
 	}
 }
 
-void AMario::MarioDecelerate()
+void APlayerCharacter::MarioDecelerate()
 {
 	FVector2D& V = Velocity();
 	if (V.X == 0 || State != MARIO_STATE_IDLE) return;
@@ -605,14 +605,14 @@ void AMario::MarioDecelerate()
 	}
 }
 
-void AMario::StartTransform()
+void APlayerCharacter::StartTransform()
 {
 	bInTransform = true;
 	TransformStartMs = FGameClock::NowMs();
 	// The box is updated by the callers (SetLevel ends with UpdateBoxSize).
 }
 
-void AMario::CheckingNextToWall()
+void APlayerCharacter::CheckingNextToWall()
 {
 	if (!bNextToWall) return;
 	if (fabsf(PreX - X()) > 1.0f) bNextToWall = false;

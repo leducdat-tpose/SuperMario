@@ -5,7 +5,7 @@
 
 #include "Controller.h"
 
-class AMario;
+class APlayerCharacter;
 class CPlayScene;
 
 /*
@@ -33,10 +33,10 @@ protected:
 
 private:
 	CPlayScene* GetScene() const;
-	AMario* GetMario() const;
+	APlayerCharacter* GetPlayerCharacter() const;
 	void OnPressed(const std::string& Action);
 	void OnReleased(const std::string& Action);
-	void OnDebugAction(const std::string& Action, AMario* Mario);
+	void OnDebugAction(const std::string& Action, APlayerCharacter* Mario);
 
 	// Keys released while paused; their release runs when the game resumes (the world is frozen,
 	// so releasing e.g. the run key must not kick a held shell during the pause).

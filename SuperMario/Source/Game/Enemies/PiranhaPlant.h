@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "GameplayInterfaces.h"
 
 #define PIRANHAPLANT_BBOX_WIDTH 16

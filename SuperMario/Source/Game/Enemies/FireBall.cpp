@@ -6,7 +6,7 @@
 #include "Coverage.h"
 #include "GameClock.h"
 #include "BoundingBoxDraw.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 
 AFireBall::AFireBall()
 {

@@ -8,7 +8,7 @@
 #include "GameClock.h"
 #include "Koopas.h"
 #include "BoundingBoxDraw.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "Effects.h"
 #include "World.h"
 

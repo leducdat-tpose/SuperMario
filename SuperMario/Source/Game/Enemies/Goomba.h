@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "GameplayInterfaces.h"
 
 #define GOOMBA_GRAVITY 0.002f

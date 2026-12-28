@@ -1,5 +1,6 @@
 #include "Controller.h"
 
+#include "Pawn.h"
 #include "World.h"
 
 AController::AController() : AActor(ENoDebugId::Tag)
@@ -7,11 +8,23 @@ AController::AController() : AActor(ENoDebugId::Tag)
 	bCanEverTick = false;
 }
 
-void AController::Possess(AActor* InPawn) { Pawn = InPawn != nullptr ? InPawn->GetHandle() : FActorHandle(); }
-
-AActor* AController::GetPawn() const
+void AController::Possess(APawn* InPawn)
 {
-	return GetWorld() != nullptr ? GetWorld()->Resolve(Pawn) : nullptr;
+	UnPossess();
+	if (InPawn == nullptr) return;
+	Pawn = InPawn->GetHandle();
+	InPawn->PossessedBy(this);
+}
+
+void AController::UnPossess()
+{
+	if (APawn* Old = GetPawn()) Old->UnPossessed();
+	Pawn = FActorHandle();
+}
+
+APawn* AController::GetPawn() const
+{
+	return GetWorld() != nullptr ? GetWorld()->ResolveAs<APawn>(Pawn) : nullptr;
 }
 
 APlayerController::APlayerController()

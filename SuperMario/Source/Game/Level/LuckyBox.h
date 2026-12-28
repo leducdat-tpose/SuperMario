@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AssetIDs.h"
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "GameplayInterfaces.h"
 
 #define LUCKYBOX_DEFLECT_GRAVITY 0.0005f

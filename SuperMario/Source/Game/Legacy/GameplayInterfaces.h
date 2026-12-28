@@ -7,7 +7,7 @@
 
 	Rule: an actor has at most ONE of the roles the player dispatches on (IStompable, IPressable,
 	IPickup, IBumpable, IHarmful), otherwise the order of the player's checks would decide which
-	reaction runs. AMario checks this in Debug builds. IDamageable and ITrigger are separate.
+	reaction runs. APlayerCharacter checks this in Debug builds. IDamageable and ITrigger are separate.
 
 	The reaction lives in the actor that is hit (the coin knows what picking it up does), side
 	effects in the order the regression logs expect.
@@ -23,7 +23,7 @@ struct FHitInfo
 	float Time = 0;
 };
 
-// The player as the roles' handlers see it (AMario implements it).
+// The player as the roles' handlers see it (APlayerCharacter implements it).
 class IPlayer
 {
 public:

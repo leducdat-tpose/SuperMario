@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "EngineTypes.h"
 #include "GameplayInterfaces.h"
 

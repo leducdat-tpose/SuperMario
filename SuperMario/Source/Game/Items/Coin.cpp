@@ -6,7 +6,7 @@
 #include "Coverage.h"
 #include "GameClock.h"
 #include "RoleLookup.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "Effects.h"
 #include "World.h"
 

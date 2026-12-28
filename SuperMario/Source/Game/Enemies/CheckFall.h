@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "EngineTypes.h"
 
 #define CHECKFALL_GRAVITY 0.002f

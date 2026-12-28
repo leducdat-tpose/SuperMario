@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "GameplayInterfaces.h"
 
 #define COIN_GRAVITY	0.014f

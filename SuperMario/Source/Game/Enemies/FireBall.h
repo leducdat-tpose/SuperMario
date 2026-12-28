@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 #include "GameplayInterfaces.h"
 
 #define FIREBALL_GRAVITY	0.001f

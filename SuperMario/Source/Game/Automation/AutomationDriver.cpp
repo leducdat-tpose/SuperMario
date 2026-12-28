@@ -9,7 +9,7 @@
 
 #include "Game.h"
 #include "PlayScene.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "DataManager.h"
 #include "InputRecorder.h"
 #include "StateLog.h"
@@ -403,7 +403,7 @@ bool FAutomationDriver::EvaluateCondition(const FCommand& Command)
 
 	if (What == "scene") return Scene != nullptr && Scene->GetId() == atoi(Arg(1).c_str());
 	if (Scene == nullptr) return false;
-	AMario* Mario = Scene->GetMario();
+	APlayerCharacter* Mario = Scene->GetPlayerCharacter();
 	if (What == "level") return Mario != nullptr && Mario->GetLevel() == atoi(Arg(1).c_str());
 	if (What == "onground") return Mario != nullptr && Mario->IsOnPlatform();
 	if (What == "near")
@@ -437,7 +437,7 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 	auto Arg = [&](size_t Index) -> std::string { return Index < Command.Args.size() ? Command.Args[Index] : std::string(); };
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
-	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 
 	if (Command.Name == "bbox" || Command.Name == "overlay")
 	{
@@ -591,7 +591,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 		return;
 	}
 
-	AMario* Mario = Scene->GetMario();
+	APlayerCharacter* Mario = Scene->GetPlayerCharacter();
 	float CamX = 0, CamY = 0;
 	Game->GetCamPos(CamX, CamY);
 	if (Mario == nullptr)
@@ -611,13 +611,13 @@ void FAutomationDriver::LogState(const std::string& Label)
 void FAutomationDriver::LogObjects(float Radius)
 {
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
-	if (Scene == nullptr || Scene->GetMario() == nullptr) return;
+	if (Scene == nullptr || Scene->GetPlayerCharacter() == nullptr) return;
 
 	float Px, Py;
-	Scene->GetMario()->GetPlayerPosition(Px, Py);
+	Scene->GetPlayerCharacter()->GetPlayerPosition(Px, Py);
 	for (const FSceneEntity& E : GatherEntities(Scene))
 	{
-		if (E.Actor == Scene->GetMario()) continue;
+		if (E.Actor == Scene->GetPlayerCharacter()) continue;
 		if (fabsf(E.X - Px) > Radius || fabsf(E.Y - Py) > Radius) continue;
 		// Static level geometry is noise here.
 		if (E.Type == "Ground" || E.Type == "Platform" || E.Type == "Brick") continue;

@@ -6,7 +6,7 @@
 #include "DataManager.h"
 #include "Define.h"
 #include "Game.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "PlayScene.h"
 
 AHud::AHud()
@@ -43,7 +43,7 @@ void AHud::UpdateHud(float DeltaMs)
 {
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
-	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	UpdateIndex();
 	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetId() != SCENE_INTRO && Game->GetIsPauseGame() == -1)
 		Time += (int)DeltaMs;
@@ -71,7 +71,7 @@ void AHud::Render() const
 {
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = dynamic_cast<CPlayScene*>(Game->GetCurrentScene());
-	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	FVector2D Location = GetActorLocation();
 	float PosHudX = Location.X, PosHudY = Location.Y;
 	Sprite->Draw(PosHudX, PosHudY, 10);

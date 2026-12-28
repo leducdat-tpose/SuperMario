@@ -2,7 +2,7 @@
 
 #include "Game.h"
 #include "PlayScene.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "DataManager.h"
 
 #include <algorithm>
@@ -104,7 +104,7 @@ void FStateLog::WriteFrame()
 	}
 
 	char Line[512];
-	AMario* Mario = Scene != nullptr ? Scene->GetMario() : nullptr;
+	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	if (Mario != nullptr)
 	{
 		FVector2D Location = Mario->GetActorLocation();

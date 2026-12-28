@@ -108,6 +108,9 @@
     <ClInclude Include="Source\Engine\GameFramework\ActorComponent.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\BoxMover.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\GameFramework\Controller.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
@@ -115,6 +118,9 @@
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\GameFramework\Object.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\Pawn.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Input\InputComponent.h">
@@ -136,9 +142,6 @@
       <Filter>Source\Engine\World</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h">
-      <Filter>Source\Game\Actors</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Actors\BoxMoverActor.h">
       <Filter>Source\Game\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Actors\RoleLookup.h">
@@ -285,10 +288,10 @@
     <ClInclude Include="Source\Game\Player\HitBox.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Player\Mario.h">
+    <ClInclude Include="Source\Game\Player\PlatformerPlayerController.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Player\PlatformerPlayerController.h">
+    <ClInclude Include="Source\Game\Player\PlayerCharacter.h">
       <Filter>Source\Game\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\UI\Hud.h">
@@ -320,6 +323,9 @@
     <ClCompile Include="Source\Engine\GameFramework\Controller.cpp">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\GameFramework\Pawn.cpp">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClCompile>
@@ -342,9 +348,6 @@
       <Filter>Source\Engine\World</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp">
-      <Filter>Source\Game\Actors</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp">
       <Filter>Source\Game\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Assets\AssetManager.cpp">
@@ -464,10 +467,10 @@
     <ClCompile Include="Source\Game\Player\HitBox.cpp">
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Player\Mario.cpp">
+    <ClCompile Include="Source\Game\Player\PlatformerPlayerController.cpp">
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Player\PlatformerPlayerController.cpp">
+    <ClCompile Include="Source\Game\Player\PlayerCharacter.cpp">
       <Filter>Source\Game\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\UI\Hud.cpp">

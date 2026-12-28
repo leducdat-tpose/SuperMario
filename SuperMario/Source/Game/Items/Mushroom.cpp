@@ -6,7 +6,7 @@
 #include "Coverage.h"
 #include "RoleLookup.h"
 #include "BoundingBoxDraw.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "Effects.h"
 
 AMushroom::AMushroom()

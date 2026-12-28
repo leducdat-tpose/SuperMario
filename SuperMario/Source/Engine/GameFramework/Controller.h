@@ -6,6 +6,8 @@
 #include "InputComponent.h"
 #include "InputMap.h"
 
+class APawn;
+
 /*
 	AController - an actor that drives another actor, its pawn (Unreal style Possess). It is not a
 	gameplay object: it takes no debug id (state logs and test lookups skip it), does not tick by
@@ -16,9 +18,9 @@ class AController : public AActor
 public:
 	AController();
 
-	virtual void Possess(AActor* InPawn);
-	virtual void UnPossess() { Pawn = FActorHandle(); }
-	AActor* GetPawn() const;
+	virtual void Possess(APawn* InPawn);
+	virtual void UnPossess();
+	APawn* GetPawn() const;
 	template <typename T> T* GetPawnAs() const { return dynamic_cast<T*>(GetPawn()); }
 
 private:

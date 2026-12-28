@@ -237,7 +237,7 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		}
 		// An actor: it takes its creation id here, where the legacy CMario was created and added to
 		// the list (nothing in between), so it keeps its place in the order.
-		player = world->SpawnActor<AMario>(FVector2D(x, y));
+		player = world->SpawnActor<APlayerCharacter>(FVector2D(x, y));
 		player->Init(id == SCENE_INTRO || id == SCENE_TITLE);
 
 		DebugOut(L"[INFO] Player object has been created!\n");
@@ -598,7 +598,7 @@ void CPlayScene::UpdateCameraPosition()
 {
 	float cx, cy;
 	cameraIndexFollowY = 0;
-	AMario* mario = GetMario();
+	APlayerCharacter* mario = GetPlayerCharacter();
 	FVector2D marioLocation = mario->GetActorLocation();
 	cx = marioLocation.X;
 	cy = marioLocation.Y;

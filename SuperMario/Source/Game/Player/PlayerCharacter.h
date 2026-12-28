@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "Pawn.h"
 #include "EngineTypes.h"
 #include "GameClock.h"
 #include "GameplayInterfaces.h"
@@ -92,7 +92,7 @@ class IHoldable;
 #define MARIO_ALLOW_FLY_TIME 100 //Time to allow Mario can get in his fly form
 
 /*
-	AMario - the player (moved from the legacy CMario, same behaviour and state-log values).
+	APlayerCharacter - the player (moved from the legacy CMario, same behaviour and state-log values).
 
 	Like the other movers, the location is the actor's, the velocity the box's (UBoxComponent::Velocity)
 	and the acceleration Accel (legacy ax, ay), so the box, the proxies legacy objects collide with,
@@ -107,10 +107,10 @@ class IHoldable;
 	  is the legacy OnCollisionWith with the roles found by FindRole (triggers first, then the
 	  blocking response, then one player-facing role).
 */
-class AMario : public ABoxMoverActor, public IPlayer
+class APlayerCharacter : public ACharacter, public IPlayer
 {
 public:
-	AMario();
+	APlayerCharacter();
 	// Right after spawning (the legacy constructor): the intro and title scenes have no gravity.
 	void Init(bool bInIntroScene);
 

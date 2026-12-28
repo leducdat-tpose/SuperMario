@@ -93,9 +93,11 @@
     <ClInclude Include="Source\Engine\Engine\GameEngine.h" />
     <ClInclude Include="Source\Engine\GameFramework\Actor.h" />
     <ClInclude Include="Source\Engine\GameFramework\ActorComponent.h" />
+    <ClInclude Include="Source\Engine\GameFramework\BoxMover.h" />
     <ClInclude Include="Source\Engine\GameFramework\Controller.h" />
     <ClInclude Include="Source\Engine\GameFramework\EngineTypes.h" />
     <ClInclude Include="Source\Engine\GameFramework\Object.h" />
+    <ClInclude Include="Source\Engine\GameFramework\Pawn.h" />
     <ClInclude Include="Source\Engine\Input\InputComponent.h" />
     <ClInclude Include="Source\Engine\Input\InputMap.h" />
     <ClInclude Include="Source\Engine\Physics\CollisionSystem.h" />
@@ -103,7 +105,6 @@
     <ClInclude Include="Source\Engine\World\TimerManager.h" />
     <ClInclude Include="Source\Engine\World\World.h" />
     <ClInclude Include="Source\Game\Actors\BoundingBoxDraw.h" />
-    <ClInclude Include="Source\Game\Actors\BoxMoverActor.h" />
     <ClInclude Include="Source\Game\Actors\RoleLookup.h" />
     <ClInclude Include="Source\Game\Assets\AssetManager.h" />
     <ClInclude Include="Source\Game\Assets\FlipbookComponent.h" />
@@ -152,8 +153,8 @@
     <ClInclude Include="Source\Game\Level\RandomGadget.h" />
     <ClInclude Include="Source\Game\Level\Teleport.h" />
     <ClInclude Include="Source\Game\Player\HitBox.h" />
-    <ClInclude Include="Source\Game\Player\Mario.h" />
     <ClInclude Include="Source\Game\Player\PlatformerPlayerController.h" />
+    <ClInclude Include="Source\Game\Player\PlayerCharacter.h" />
     <ClInclude Include="Source\Game\UI\Hud.h" />
     <ClInclude Include="Source\Game\UI\OverGameMenu.h" />
     <ClInclude Include="Source\Game\WorldMap\IntroScene.h" />
@@ -165,6 +166,7 @@
     <ClCompile Include="Source\Engine\Engine\GameEngine.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\Actor.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\Controller.cpp" />
+    <ClCompile Include="Source\Engine\GameFramework\Pawn.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp" />
     <ClCompile Include="Source\Engine\Input\InputMap.cpp" />
     <ClCompile Include="Source\Engine\Launch\main.cpp" />
@@ -173,7 +175,6 @@
     <ClCompile Include="Source\Engine\World\TimerManager.cpp" />
     <ClCompile Include="Source\Engine\World\World.cpp" />
     <ClCompile Include="Source\Game\Actors\BoundingBoxDraw.cpp" />
-    <ClCompile Include="Source\Game\Actors\BoxMoverActor.cpp" />
     <ClCompile Include="Source\Game\Assets\AssetManager.cpp" />
     <ClCompile Include="Source\Game\Assets\FlipbookComponent.cpp" />
     <ClCompile Include="Source\Game\Automation\AutomationDriver.cpp" />
@@ -213,8 +214,8 @@
     <ClCompile Include="Source\Game\Level\RandomGadget.cpp" />
     <ClCompile Include="Source\Game\Level\Teleport.cpp" />
     <ClCompile Include="Source\Game\Player\HitBox.cpp" />
-    <ClCompile Include="Source\Game\Player\Mario.cpp" />
     <ClCompile Include="Source\Game\Player\PlatformerPlayerController.cpp" />
+    <ClCompile Include="Source\Game\Player\PlayerCharacter.cpp" />
     <ClCompile Include="Source\Game\UI\Hud.cpp" />
     <ClCompile Include="Source\Game\UI\OverGameMenu.cpp" />
     <ClCompile Include="Source\Game\WorldMap\IntroScene.cpp" />

@@ -4,7 +4,7 @@
 
 #include "DebugOverlay.h"
 #include "Game.h"
-#include "Mario.h"
+#include "PlayerCharacter.h"
 #include "OverGameMenu.h"
 #include "PlayScene.h"
 #include "debug.h"
@@ -45,7 +45,7 @@ CPlayScene* APlatformerPlayerController::GetScene() const
 }
 
 // The possessed pawn (the scene's player).
-AMario* APlatformerPlayerController::GetMario() const { return GetPawnAs<AMario>(); }
+APlayerCharacter* APlatformerPlayerController::GetPlayerCharacter() const { return GetPawnAs<APlayerCharacter>(); }
 
 void APlatformerPlayerController::InputKey(int Key, EInputEvent Event)
 {
@@ -63,7 +63,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	CGame* Game = CGame::GetInstance();
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr) return;
-	AMario* Mario = GetMario();
+	APlayerCharacter* Mario = GetPlayerCharacter();
 	if (Scene->GetId() == SCENE_TITLE)
 	{
 		if (Action == "Start") Game->InitiateSwitchScene(SCENE_INTRO);
@@ -125,7 +125,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 }
 
 // Cheats and debug views; Debug builds only.
-void APlatformerPlayerController::OnDebugAction(const std::string& Action, AMario* Mario)
+void APlatformerPlayerController::OnDebugAction(const std::string& Action, APlayerCharacter* Mario)
 {
 #ifdef _DEBUG
 	if (Action == "Debug.Small") Mario->SetLevel(MARIO_LEVEL_SMALL);
@@ -147,7 +147,7 @@ void APlatformerPlayerController::OnReleased(const std::string& Action)
 {
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr || Scene->GetId() == SCENE_INTRO) return;
-	AMario* Mario = GetMario();
+	APlayerCharacter* Mario = GetPlayerCharacter();
 	if (Action == "Jump")
 	{
 		Mario->bKeyJumpDown = false;
@@ -166,7 +166,7 @@ void APlatformerPlayerController::ProcessHeldInput(const std::function<bool(int)
 {
 	CPlayScene* Scene = GetScene();
 	if (Scene == nullptr || Scene->GetId() == SCENE_INTRO) return;
-	AMario* Mario = GetMario();
+	APlayerCharacter* Mario = GetPlayerCharacter();
 	// No movement input while paused (key releases are still handled).
 	if (CGame::GetInstance()->GetIsPauseGame() == 1) return;
 	auto Held = [&](const char* Action) { return InputMap.IsActionDown(Action, IsKeyDown); };

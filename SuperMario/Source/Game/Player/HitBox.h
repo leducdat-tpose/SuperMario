@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoxMoverActor.h"
+#include "BoxMover.h"
 
 /*
 	AHitBox - the tail form's swing (moved from the legacy CHitBox, same behaviour and state-log
