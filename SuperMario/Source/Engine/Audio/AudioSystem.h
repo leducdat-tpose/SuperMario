@@ -11,7 +11,8 @@ struct IXAudio2SourceVoice;
 
 /*
 	FAudioSystem - sound effects through XAudio2. Sounds are PCM WAV files named by their file
-	name, loaded on first use from the sound folder (Content/Audio). Each sound has a few voices,
+	name, all loaded by Init from the sound folder (Content/Audio; a name not there is tried once
+	on first use). Each sound has a few voices,
 	so it can overlap itself; when all are busy the oldest restarts.
 
 	Off (every call does nothing) until Init succeeds, and Init is not called for automation runs

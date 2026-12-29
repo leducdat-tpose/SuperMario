@@ -86,6 +86,20 @@ bool FAudioSystem::Init(const std::wstring& InSoundFolder)
 		return false;
 	}
 	LOG(LogAudio, Display, "XAudio2 started");
+	// Every sound now, so the first jump or coin does not read a file during the game step.
+	WIN32_FIND_DATAW Found;
+	HANDLE Search = FindFirstFileW((SoundFolder + L"/*.wav").c_str(), &Found);
+	if (Search != INVALID_HANDLE_VALUE)
+	{
+		do
+		{
+			std::wstring File = Found.cFileName;
+			std::string Name;	// ASCII names, without ".wav"
+			for (size_t i = 0; i + 4 < File.size(); i++) Name += (char)File[i];
+			FindOrLoad(Name);
+		} while (FindNextFileW(Search, &Found));
+		FindClose(Search);
+	}
 	return true;
 }
 
