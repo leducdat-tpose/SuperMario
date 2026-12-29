@@ -183,6 +183,7 @@ void UWorld::TearDown()
 	if (bTornDown) return;
 	bTornDown = true;
 	GameMode = nullptr;	// freed with the other actors below
+	GameState = nullptr;
 	for (uint32_t Index : Order)
 	{
 		AActor* Actor = Slots[Index].Actor.get();

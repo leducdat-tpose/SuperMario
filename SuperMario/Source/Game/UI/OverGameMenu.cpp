@@ -1,7 +1,7 @@
 #include "OverGameMenu.h"
 
 #include "AssetIDs.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 #include "DebugIds.h"
 #include "GameInstance.h"
 #include "InputSystem.h"
@@ -75,7 +75,7 @@ void AOverGameMenu::RunOption()
 {
 	if (AIntroSceneEntity* Arrow = GetSelectOption()) Arrow->SetEnabled(false);
 	bEnabled = false;
-	CDataManager::getInstance()->ResetData();
+	UPlatformerGameInstance::Get().ResetProgress();
 	UGameInstance::Get().SetIsGameOver(-1);
 	ULevel* Scene = ULevel::GetCurrent();
 	if (Scene != nullptr) Scene->ResetCurrentIdPath();

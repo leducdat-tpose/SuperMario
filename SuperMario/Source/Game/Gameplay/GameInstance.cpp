@@ -5,7 +5,6 @@
 
 #include "Animations.h"
 #include "AssetManager.h"
-#include "DataManager.h"
 #include "Define.h"
 #include "Effects.h"
 #include "InputSystem.h"
@@ -15,14 +14,7 @@
 #include "Utils.h"
 #include "debug.h"
 
-// The game data exists from start-up, as with the legacy CGame's global.
-static LPDATAMANAGER dataManager = CDataManager::getInstance();
-
-UGameInstance& UGameInstance::Get()
-{
-	static UGameInstance Instance;
-	return Instance;
-}
+// UGameInstance::Get is in PlatformerGameInstance.cpp: the instance is this game's subclass.
 
 void UGameInstance::RegisterLevel(const std::string& Name, int Id)
 {

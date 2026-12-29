@@ -135,6 +135,9 @@
     <ClInclude Include="Source\Engine\GameFramework\GameModeBase.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\GameFramework\GameStateBase.h">
+      <Filter>Source\Engine\GameFramework</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\GameFramework\Object.h">
       <Filter>Source\Engine\GameFramework</Filter>
     </ClInclude>
@@ -231,6 +234,9 @@
     <ClInclude Include="Source\Game\Gameplay\ItemFactory.h">
       <Filter>Source\Game\Gameplay</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\PlatformerGameInstance.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h">
       <Filter>Source\Game\Gameplay</Filter>
     </ClInclude>
@@ -247,9 +253,6 @@
       <Filter>Source\Game\Items</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h">
-      <Filter>Source\Game\Legacy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\Legacy\DataManager.h">
       <Filter>Source\Game\Legacy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Legacy\debug.h">
@@ -280,6 +283,9 @@
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Level\PlatformerGameMode.h">
+      <Filter>Source\Game\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Level\PlatformerGameState.h">
       <Filter>Source\Game\Level</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Level\Portal.h">
@@ -452,6 +458,9 @@
     <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp">
       <Filter>Source\Game\Gameplay</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Gameplay\PlatformerGameInstance.cpp">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Gameplay\SaveGame.cpp">
       <Filter>Source\Game\Gameplay</Filter>
     </ClCompile>
@@ -463,9 +472,6 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp">
       <Filter>Source\Game\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\Legacy\DataManager.cpp">
-      <Filter>Source\Game\Legacy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Legacy\debug.cpp">
       <Filter>Source\Game\Legacy</Filter>
@@ -492,6 +498,9 @@
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Level\PlatformerGameMode.cpp">
+      <Filter>Source\Game\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Level\PlatformerGameState.cpp">
       <Filter>Source\Game\Level</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Level\Portal.cpp">

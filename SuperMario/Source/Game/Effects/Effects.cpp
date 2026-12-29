@@ -5,7 +5,7 @@
 #include <cstdlib>
 
 #include "Animations.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 #include "AssetIDs.h"
 #include "Define.h"
 #include "GameInstance.h"
@@ -114,10 +114,10 @@ void AEffects::Play(float X, float Y, int InType, int InPoint, float InAx, float
 		Ay = EFFECT_CRUMB_GRAVITY;
 	}
 	if (Type == EFFECT_TYPE_POINT && Point != 0)
-		CDataManager::getInstance()->AddPoint(Point);
+		UPlatformerGameInstance::Get().AddScore(Point);
 	else if (Type == EFFECT_TYPE_1UP)
 	{
-		CDataManager::getInstance()->AddLife(1);
+		UPlatformerGameInstance::Get().AddLives(1);
 		FAudioSystem::Get().Play("OneUp");
 	}
 }

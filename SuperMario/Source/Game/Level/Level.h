@@ -13,10 +13,10 @@
 #include "Sprites.h"
 #include "PlayerCharacter.h"
 #include "Define.h"
+#include "debug.h"
 #include "Effects.h"
 #include "IntroScene.h"
 #include "OverGameMenu.h"
-#include "DataManager.h"
 
 #include <memory>
 #include <unordered_map>
@@ -78,6 +78,8 @@ protected:
 	FActorHandle hiddenbutton;	// the level's AHiddenButton
 	//Player information or player status
 	class AHud* hud;	// the world owns it
+	// The level clock (no debug id; the world owns it).
+	class APlatformerGameState* gameState = nullptr;
 	//Game over menu
 	class AOverGameMenu* gameOverMenu;	// the world owns it
 

@@ -38,6 +38,8 @@
 #include "ActorClassRegistry.h"
 #include "GameInstance.h"
 #include "PlatformerGameMode.h"
+#include "PlatformerGameInstance.h"
+#include "PlatformerGameState.h"
 #include "PlatformerPlayerController.h"
 #include "World.h"
 #include "Casts.h"
@@ -188,7 +190,7 @@ void ULevel::_ParseSection_PATHOVERWORLD(string line) {
 	CPath* path = new CPath(idPath, pathX, pathY, directUp, directDown, directRight, directLeft, tokens[7]);
 	if (path->HasLevel() && UGameInstance::Get().FindLevelId(tokens[7]) < 0)
 		DebugOut(L"[ERROR] path node %d: no level named %hs\n", idPath, tokens[7].c_str());
-	if (path->HasLevel() && CDataManager::getInstance()->getIsFinishStage(UGameInstance::Get().FindLevelId(tokens[7])))
+	if (path->HasLevel() && UPlatformerGameInstance::Get().IsLevelFinished(UGameInstance::Get().FindLevelId(tokens[7])))
 	{
 		world->SpawnActor<AIntroSceneEntity>(FVector2D(pathX, pathY))->Init(ENTITY_TYPE_FINISH_MARK);
 	}
@@ -416,6 +418,8 @@ void ULevel::Load()
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
 	FInputConfig::Get().ApplyTo(playerController->GetInputMap());	// Content/Config/Input.ini (GameEngine reports its problems)
 	playerController->InitInput();
+	gameState = world->SpawnActor<APlatformerGameState>();	// no debug id
+	world->SetGameState(gameState);
 	world->bOrderByKey = true;	// update, collision targets and drawing by order key
 	// Actors more than 300 px (horizontally) from the player wait (the update range of the original game code).
 	world->SetTickFilter([this](const AActor* Actor)
@@ -593,7 +597,8 @@ void ULevel::Update(DWORD dt)
 	bool bWorldPaused = UGameInstance::Get().GetIsPauseGame() == 1;
 	if (!bWorldPaused && world) world->StepInOrder((float)dt);
 
-	// The HUD is updated exactly once per step, after the world (also while paused).
+	// The level clock, then the HUD, exactly once per step after the world (also while paused).
+	if (gameState != nullptr) gameState->UpdateClock((float)dt);
 	if (hud != nullptr) hud->UpdateHud((float)dt);
 
 	// skip the rest if scene was already unloaded
@@ -731,6 +736,7 @@ void ULevel::Unload()
 	player = NULL;
 	playerController = nullptr;
 	gameMode = nullptr;
+	gameState = nullptr;
 	hiddenbutton = FActorHandle();
 	hud = NULL;
 	gameOverMenu = NULL;

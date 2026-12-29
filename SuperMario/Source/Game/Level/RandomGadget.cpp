@@ -7,7 +7,8 @@
 #include "Animations.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
+#include "Level.h"
 #include "GameInstance.h"
 #include "InputSystem.h"
 #include "Renderer.h"
@@ -57,8 +58,8 @@ void ARandomGadget::CollectGadget()
 	Collected = Distribution(Generator) * 10;
 	Accel.Y = RANDOMGADGET_GRAVITY;
 	DeleteStartMs = FGameClock::NowMs();
-	CDataManager::getInstance()->SetIsFinishStage(UGameInstance::Get().GetCurrentLevel()->GetId(), true);
-	CDataManager::getInstance()->UpdateGadget(Collected);
+	UPlatformerGameInstance::Get().SetLevelFinished(UGameInstance::Get().GetCurrentLevel()->GetId(), true);
+	UPlatformerGameInstance::Get().AddCard(Collected);
 	FAudioSystem::Get().Play("Clear");
 }
 

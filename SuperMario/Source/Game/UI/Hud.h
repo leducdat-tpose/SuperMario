@@ -8,9 +8,9 @@
 
 /*
 	AHud - the status bar: world, lives, points, coins, power meter, cards, time, and the pause
-	sign (moved from the legacy CPlayer, same behaviour). Counts the level time and kills the player
-	when it runs out. The progress comes from CDataManager's OnProgressChanged and OnCardsChanged
-	(bound from BeginPlay to EndPlay), not from reading it every step.
+	sign (moved from the legacy CPlayer, same behaviour). The time is the level clock of the game
+	state (APlatformerGameState). The progress comes from UPlatformerGameInstance's OnProgressChanged
+	and OnCardsChanged (bound from BeginPlay to EndPlay), not from reading it every step.
 
 	Menu overlays: while paused, or while the level's game over menu is shown, the screen behind the
 	HUD is darkened (bMenuTint) and the pause sign or the game over menu (AOverGameMenu::DrawMenu) is
@@ -50,7 +50,6 @@ private:
 	int Coin = 0;
 	int Life = 0;
 	int Point = 0;
-	int Time = 0;
 	std::vector<int> GadgetsList;
 	std::vector<LPSPRITE> MarioSpeed;
 	std::vector<LPSPRITE> GadgetsSprite;

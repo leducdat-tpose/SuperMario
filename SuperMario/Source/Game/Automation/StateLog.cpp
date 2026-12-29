@@ -5,7 +5,7 @@
 #include "Renderer.h"
 #include "Level.h"
 #include "PlayerCharacter.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 
 #include <algorithm>
 #include <cctype>
@@ -64,9 +64,8 @@ void FStateLog::WriteFrame()
 	float CamX = 0, CamY = 0;
 	FRenderer::Get().GetCamPos(CamX, CamY);
 
-	int World = 0, Coin = 0, Life = 0, Point = 0;
-	vector<int> Gadgets;
-	CDataManager::getInstance()->GetData(World, Coin, Life, Point, Gadgets);
+	const UPlatformerGameInstance& Progress = UPlatformerGameInstance::Get();
+	const int Coin = Progress.GetCoins(), Life = Progress.GetLives(), Point = Progress.GetScore();
 
 	// Every gameplay actor as one entry: a stable id (creation order), the type name without its A
 	// prefix, position, speed, state, enable, deleted. Entries are sorted by id. o is kept for the

@@ -28,7 +28,7 @@ public:
 	virtual bool UsesIntroPlayer() const { return false; }
 	// The player stands on the current node of the scene's path ([PATHOVERWORLD]).
 	virtual bool PlacesPlayerOnPath() const { return false; }
-	// The HUD counts the level time.
+	// The level clock counts (APlatformerGameState).
 	virtual bool CountsLevelTime() const { return true; }
 
 	// Where the scene leads ([GAMEMODE] Class NextLevel): a level goes back to the world map when the
@@ -59,4 +59,5 @@ class ATitleGameMode : public APlatformerGameMode
 public:
 	bool StartOpensWorldMap() const override { return true; }
 	bool UsesIntroPlayer() const override { return true; }
+	bool CountsLevelTime() const override { return false; }	// it has no HUD; the clock never counted
 };

@@ -17,7 +17,9 @@ class ULevel;
 class UGameInstance
 {
 public:
+	// The one instance: a UPlatformerGameInstance (PlatformerGameInstance.cpp).
 	static UGameInstance& Get();
+	virtual ~UGameInstance() = default;
 
 	// Rejects "-" (it means "no level") and warns about a name used twice (the last one wins).
 	void RegisterLevel(const std::string& Name, int Id);
@@ -38,6 +40,8 @@ public:
 	void SetIsGameOver(int InIsGameOver) { isGameOver = InIsGameOver; }
 	int GetIsGameOver() const { return isGameOver; }
 
+protected:
+	UGameInstance() = default;
 
 private:
 	void _ParseSection_SETTINGS(std::string line);

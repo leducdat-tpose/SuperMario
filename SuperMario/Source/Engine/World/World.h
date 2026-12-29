@@ -6,6 +6,7 @@
 
 #include "Actor.h"
 #include "GameModeBase.h"
+#include "GameStateBase.h"
 #include <functional>
 
 #include "TimerManager.h"
@@ -37,6 +38,10 @@ public:
 	AGameModeBase* GetAuthGameMode() const { return GameMode; }
 	void SetGameMode(AGameModeBase* InGameMode) { GameMode = InGameMode; }
 	template <typename T> T* GetAuthGameModeAs() const { return dynamic_cast<T*>(GameMode); }
+	// The level's state (AGameStateBase); the world owns it like any actor.
+	AGameStateBase* GetGameState() const { return GameState; }
+	void SetGameState(AGameStateBase* InGameState) { GameState = InGameState; }
+	template <typename T> T* GetGameStateAs() const { return dynamic_cast<T*>(GameState); }
 
 	UWorld();
 	~UWorld() override;
@@ -165,6 +170,7 @@ private:
 	void TickGroup(ETickGroup Group, float DeltaMs);
 
 	AGameModeBase* GameMode = nullptr;
+	AGameStateBase* GameState = nullptr;
 	std::vector<FSlot> Slots;
 	std::vector<uint32_t> FreeSlots;
 	std::vector<uint32_t> Order;	// slot indices of actors in the world, in spawn order

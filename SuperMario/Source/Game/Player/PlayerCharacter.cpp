@@ -10,7 +10,7 @@
 #include "PowerForms.h"
 #include "BoxComponent.h"
 #include "Coverage.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 #include "Define.h"
 #include "GameInstance.h"
 #include "InputSystem.h"
@@ -182,7 +182,7 @@ void APlayerCharacter::OnCollisionHit(const FHitResult& Hit)
 void APlayerCharacter::CollectCoin()
 {
 	Coin++;
-	CDataManager::getInstance()->AddCoin(1);
+	UPlatformerGameInstance::Get().AddCoins(1);
 	FAudioSystem::Get().Play("Coin");
 }
 

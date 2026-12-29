@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <windows.h>
 
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 #include "Json.h"
 #include "debug.h"
 
@@ -16,10 +16,9 @@ bool FSaveGame::Save()
 	if (!bEnabled) return false;
 	size_t Slash = Path.find_last_of(L"/\\");
 	if (Slash != std::wstring::npos) CreateDirectoryW(Path.substr(0, Slash).c_str(), nullptr);
-	CDataManager* Data = CDataManager::getInstance();
-	int World, Coin, Life, Point;
-	std::vector<int> Gadgets;
-	Data->GetData(World, Coin, Life, Point, Gadgets);
+	const UPlatformerGameInstance& Data = UPlatformerGameInstance::Get();
+	const int World = Data.GetWorldId(), Coin = Data.GetCoins(), Life = Data.GetLives(), Point = Data.GetScore();
+	const std::vector<int>& Gadgets = Data.GetCards();
 	// Written next to the save, then moved over it: a crash while writing leaves the old save whole.
 	const std::wstring TempPath = Path + L".tmp";
 	FILE* File = nullptr;
@@ -32,7 +31,7 @@ bool FSaveGame::Save()
 	for (size_t i = 0; i < Gadgets.size(); i++) fprintf(File, "%s%d", i ? ", " : "", Gadgets[i]);
 	fprintf(File, "],\n  \"finishedLevels\": [");
 	bool bFirst = true;
-	for (const auto& Entry : Data->GetFinishedStages())
+	for (const auto& Entry : Data.GetFinishedLevels())
 	{
 		if (!Entry.second) continue;
 		fprintf(File, "%s%d", bFirst ? "" : ", ", Entry.first);
@@ -70,7 +69,6 @@ bool FSaveGame::Load()
 	{
 		return Reject(L"not a version 1 save game");
 	}
-	CDataManager* Data = CDataManager::getInstance();
 	std::vector<int> Gadgets;
 	// The HUD draws exactly three cards and only knows these kinds: anything else is an empty slot.
 	for (const FJsonValue& Gadget : Root["gadgets"].AsArray())
@@ -89,7 +87,7 @@ bool FSaveGame::Load()
 	}
 	std::vector<int> Finished;
 	for (const FJsonValue& Level : Root["finishedLevels"].AsArray()) Finished.push_back(Level.AsInt());
-	Data->LoadData(World, Coin, Life, Point, Gadgets, Finished);
+	UPlatformerGameInstance::Get().LoadProgress(World, Coin, Life, Point, Gadgets, Finished);
 	DebugOut(L"[INFO] Game loaded from %s\n", GetPath().c_str());
 	return true;
 }

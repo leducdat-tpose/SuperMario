@@ -221,7 +221,7 @@ GameMode được chọn theo map (property trong file map), thay cho `if (id ==
 | `CTeleport` | `AWarpVolume` |
 | `CGround`, `CPlatform` | tile collision trong `ULevel` |
 | `CEffects` + `CObjectPool` | `AEffectActor` spawn/destroy bình thường (pool chỉ thêm khi đo thấy cần) |
-| `CDataManager` | `UPlatformerGameInstance` + `APlatformerGameState` |
+| `CDataManager` | `UPlatformerGameInstance` (tiến trình qua các màn) + `APlatformerGameState` (đồng hồ của màn) — đã làm |
 | `CPlayer` (HUD), `COverGameMenu` | `APlatformerHUD` |
 | `CIntroScene`, `CPath` | `AWorldMapNode` + `AWorldMapGameMode` + `AWorldMapPawn` |
 | `CCollision` | `FCollisionSystem` |
@@ -356,8 +356,9 @@ Bước 2 (tuỳ chọn): Tiled.
 **Xong khi:** thêm một màn mới chỉ cần file map + một dòng trong danh sách map, không sửa C++; replay golden đạt trên map đã convert.
 
 ### Phase 7 — Hoàn thiện
-- [x] Save/load (`Saved/SaveGame.json`, `FSaveGame`): lưu khi mở bản đồ, nạp lúc khởi động. Dữ liệu vẫn ở `CDataManager` (chưa tách `UPlatformerGameInstance`).
-- [x] HUD dùng delegate thay cho polling (`CDataManager::OnProgressChanged` / `OnCardsChanged`). Chưa tách `APlatformerGameState`.
+- [x] Save/load (`Saved/SaveGame.json`, `FSaveGame`): lưu khi mở bản đồ, nạp lúc khởi động. Dữ liệu ở `UPlatformerGameInstance`.
+- [x] HUD dùng delegate thay cho polling (`UPlatformerGameInstance::OnProgressChanged` / `OnCardsChanged`); thời gian lấy từ `APlatformerGameState`.
+- [x] Tách `CDataManager`: tiến trình vào `UPlatformerGameInstance`, đồng hồ màn vào `APlatformerGameState` (quyết định ghi trong HANDOVER).
 - [x] Pause / game over overlay trong HUD: lớp tối 50% (`FRenderer::DrawScreenTint`), HUD vẽ menu game over trên đó (`AOverGameMenu::DrawMenu`). Tắt khi chạy automation trừ khi có `--overlay`.
 - [x] Âm thanh XAudio2 (`FAudioSystem`), hiệu ứng tự tổng hợp (`Tools/Audio/make_sfx.py`), phát ở chỗ xảy ra sự kiện.
 - [x] Rebinding phím (`Content/Config/Input.ini`, `FInputConfig`), tay cầm XInput (nút là phím, `EGamepadKey`).
@@ -439,4 +440,4 @@ Bước 2 (tuỳ chọn): Tiled.
 - **Phase 4 (đang làm):** `TBoxMover`, `APawn`, `ACharacter`; `APlayerCharacter` thay `AMario`; `UPowerForm` (`USmallForm` / `UBigForm` / `UTailForm`); `UPlayerFlightComponent`; `AGameModeBase` + `APlatformerGameMode::HandlePlayerDeath`; không còn `dynamic_cast` trong `Source/Game/Player`. Golden giống từng byte (chỉ đổi tên log `Mario` → `PlayerCharacter`). Chưa làm: enum `EPlayerAction` (các cờ chồng nhau, sẽ đổi hành vi), đuôi thành component, `PlayerCharacter.cpp` < 400 dòng.
 - **Phase 5 (đang làm):** `Cast<T>`, `CPlayScene::GetCurrent`, `UGameplayStatics::ApplyDamage` (không còn `dynamic_cast` trong `Source/Game`); `AGameplayActor` + `AEnemyBase` / `APickupBase` / `ABlockBase`; `Legacy/` chỉ còn loader, `CGame`, `CDataManager`, header id. Golden giống từng byte. Chưa làm: volume (cùng Phase 6), `UWingComponent`.
 - **Phase 6 (đang làm):** bảng va chạm tile (`Content/Maps/tileset_1.collision`), `[OBJECTS]` theo tên class (`FActorClassRegistry`), `[LEVEL]` (camera, `killY`; thay cho volume), ống có đích trong file scene, `[GAMEMODE]` (`APlatformerGameMode` / `AWorldMapGameMode` / `ATitleGameMode`). Golden giống từng byte. `UGameInstance::OpenLevel(tên)`, màn tiếp theo trong `[GAMEMODE]`, nút bản đồ trỏ tên màn; hằng `SCENE_*` đã xoá. `CGame` tách thành `FRenderer` / `FInputSystem` / `UGameInstance`; `CPlayScene` thành `ULevel`; `CScene` và key handler đã xoá. Chưa làm: `AWorldMapNode`, Tiled.
-- **Phase 7 (gần xong):** save game, `Input.ini`, XInput, HUD qua delegate, âm thanh XAudio2, fade-in, overlay pause / game over (`9d05265`..). Tất cả tắt khi chạy automation (cờ test: `--save-game`, `--input-ini`, `--sound`, `--fade`, `--overlay`), nên golden giống từng byte và ảnh giống từng pixel. Hành động có nhiều phím: nhấn bởi phím đầu, nhả bởi phím cuối (`APlayerController::InputKey`). Chưa làm: tách `UPlatformerGameInstance` / `APlatformerGameState` khỏi `CDataManager`.
+- **Phase 7 (xong):** save game, `Input.ini`, XInput, HUD qua delegate, âm thanh XAudio2, fade-in, overlay pause / game over (`9d05265`..). Tất cả tắt khi chạy automation (cờ test: `--save-game`, `--input-ini`, `--sound`, `--fade`, `--overlay`), nên golden giống từng byte và ảnh giống từng pixel. Hành động có nhiều phím: nhấn bởi phím đầu, nhả bởi phím cuối (`APlayerController::InputKey`). `CDataManager` đã xoá: `UPlatformerGameInstance` + `APlatformerGameState`.

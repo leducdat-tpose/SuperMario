@@ -3,7 +3,9 @@
 #include <ctime>
 
 #include "AssetIDs.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
+#include "PlatformerGameState.h"
+#include "World.h"
 #include "Define.h"
 #include "GameInstance.h"
 #include "InputSystem.h"
@@ -35,23 +37,28 @@ void AHud::Init()
 void AHud::BeginPlay()
 {
 	AActor::BeginPlay();
-	CDataManager* Data = CDataManager::getInstance();
-	Data->OnProgressChanged.AddMember(this, &AHud::OnProgressChanged);
-	Data->OnCardsChanged.AddMember(this, &AHud::OnCardsChanged);
+	UPlatformerGameInstance& Data = UPlatformerGameInstance::Get();
+	Data.OnProgressChanged.AddMember(this, &AHud::OnProgressChanged);
+	Data.OnCardsChanged.AddMember(this, &AHud::OnCardsChanged);
 	OnCardsChanged();	// anything that changed between Init and now
 }
 
 void AHud::EndPlay(EEndPlayReason Reason)
 {
-	CDataManager* Data = CDataManager::getInstance();
-	Data->OnProgressChanged.RemoveAll(this);
-	Data->OnCardsChanged.RemoveAll(this);
+	UPlatformerGameInstance& Data = UPlatformerGameInstance::Get();
+	Data.OnProgressChanged.RemoveAll(this);
+	Data.OnCardsChanged.RemoveAll(this);
 	AActor::EndPlay(Reason);
 }
 
 void AHud::OnProgressChanged()
 {
-	CDataManager::getInstance()->GetData(IdWorld, Coin, Life, Point, GadgetsList);
+	const UPlatformerGameInstance& Data = UPlatformerGameInstance::Get();
+	IdWorld = Data.GetWorldId();
+	Coin = Data.GetCoins();
+	Life = Data.GetLives();
+	Point = Data.GetScore();
+	GadgetsList = Data.GetCards();
 }
 
 void AHud::OnCardsChanged()
@@ -63,17 +70,8 @@ void AHud::OnCardsChanged()
 
 void AHud::UpdateHud(float DeltaMs)
 {
-	ULevel* Scene = ULevel::GetCurrent();
-	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
-	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetGameMode()->CountsLevelTime() && UGameInstance::Get().GetIsPauseGame() == -1)
-		Time += (int)DeltaMs;
-	int RemainTime = DEFAULT_TIME_PLAY - Time / CLOCKS_PER_SEC;
-	CDataManager::getInstance()->UpdatePlayTime(Time / CLOCKS_PER_SEC);
-	if (RemainTime <= 0)
-	{
-		RemainTime = 0;
-		if (Mario != nullptr) Mario->SetState(MARIO_STATE_DIE);
-	}
+	const APlatformerGameState* GameState = GetWorld() != nullptr ? GetWorld()->GetGameStateAs<APlatformerGameState>() : nullptr;
+	int RemainTime = GameState != nullptr ? GameState->GetRemainingSeconds() : DEFAULT_TIME_PLAY;
 	std::string PointStr = std::to_string(Point);
 	while (PointStr.length() < 7) PointStr = "0" + PointStr;
 	std::string TimeStr = std::to_string(RemainTime);

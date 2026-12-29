@@ -16,9 +16,9 @@ public:
 	static std::wstring Path;	// ../Saved/SaveGame.json unless --save-game names another
 	static const std::wstring& GetPath() { return Path; }
 
-	// The current CDataManager data to the save file; false if it cannot be written.
+	// The current progress (UPlatformerGameInstance) to the save file; false if it cannot be written.
 	static bool Save();
-	// The save file into CDataManager; false if there is none or it is not valid (nothing changes;
+	// The save file into UPlatformerGameInstance; false if there is none or it is not valid (nothing changes;
 	// an invalid file also turns saving off for this run, so it is kept as it is).
 	static bool Load();
 

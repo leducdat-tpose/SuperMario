@@ -12,7 +12,7 @@
 #include "Renderer.h"
 #include "Level.h"
 #include "PlayerCharacter.h"
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 #include "InputKeys.h"
 #include "InputRecorder.h"
 #include "StateLog.h"
@@ -611,7 +611,7 @@ void FAutomationDriver::LogState(const std::string& Label)
 	float X = Location.X, Y = Location.Y, Vx = Speed.X, Vy = Speed.Y;
 	Log("[STATE] frame %d %s scene=%d pos=(%.1f,%.1f) vel=(%.3f,%.3f) state=%d level=%d onGround=%d life=%d paused=%d enable=%d cam=(%.1f,%.1f)",
 		Frame, Label.c_str(), Scene->GetId(), X, Y, Vx, Vy, Mario->GetState(), Mario->GetLevel(),
-		(int)Mario->IsOnPlatform(), CDataManager::getInstance()->getLifeIndex(), (int)(UGameInstance::Get().GetIsPauseGame() == 1), (int)Mario->IsDebugEnabled(), CamX, CamY);
+		(int)Mario->IsOnPlatform(), UPlatformerGameInstance::Get().GetLives(), (int)(UGameInstance::Get().GetIsPauseGame() == 1), (int)Mario->IsDebugEnabled(), CamX, CamY);
 }
 
 void FAutomationDriver::LogObjects(float Radius)

@@ -99,6 +99,7 @@
     <ClInclude Include="Source\Engine\GameFramework\Controller.h" />
     <ClInclude Include="Source\Engine\GameFramework\EngineTypes.h" />
     <ClInclude Include="Source\Engine\GameFramework\GameModeBase.h" />
+    <ClInclude Include="Source\Engine\GameFramework\GameStateBase.h" />
     <ClInclude Include="Source\Engine\GameFramework\Object.h" />
     <ClInclude Include="Source\Engine\GameFramework\Pawn.h" />
     <ClInclude Include="Source\Engine\Input\InputComponent.h" />
@@ -131,13 +132,13 @@
     <ClInclude Include="Source\Game\Gameplay\GameInstance.h" />
     <ClInclude Include="Source\Game\Gameplay\GameplayInterfaces.h" />
     <ClInclude Include="Source\Game\Gameplay\ItemFactory.h" />
+    <ClInclude Include="Source\Game\Gameplay\PlatformerGameInstance.h" />
     <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h" />
     <ClInclude Include="Source\Game\Gameplay\SaveGame.h" />
     <ClInclude Include="Source\Game\Items\Coin.h" />
     <ClInclude Include="Source\Game\Items\Mushroom.h" />
     <ClInclude Include="Source\Game\Items\SuperLeaf.h" />
     <ClInclude Include="Source\Game\Legacy\AssetIDs.h" />
-    <ClInclude Include="Source\Game\Legacy\DataManager.h" />
     <ClInclude Include="Source\Game\Legacy\debug.h" />
     <ClInclude Include="Source\Game\Legacy\Define.h" />
     <ClInclude Include="Source\Game\Legacy\Utils.h" />
@@ -148,6 +149,7 @@
     <ClInclude Include="Source\Game\Level\LuckyBox.h" />
     <ClInclude Include="Source\Game\Level\Platform.h" />
     <ClInclude Include="Source\Game\Level\PlatformerGameMode.h" />
+    <ClInclude Include="Source\Game\Level\PlatformerGameState.h" />
     <ClInclude Include="Source\Game\Level\Portal.h" />
     <ClInclude Include="Source\Game\Level\RandomGadget.h" />
     <ClInclude Include="Source\Game\Level\Teleport.h" />
@@ -206,11 +208,11 @@
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp" />
     <ClCompile Include="Source\Game\Gameplay\GameInstance.cpp" />
     <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp" />
+    <ClCompile Include="Source\Game\Gameplay\PlatformerGameInstance.cpp" />
     <ClCompile Include="Source\Game\Gameplay\SaveGame.cpp" />
     <ClCompile Include="Source\Game\Items\Coin.cpp" />
     <ClCompile Include="Source\Game\Items\Mushroom.cpp" />
     <ClCompile Include="Source\Game\Items\SuperLeaf.cpp" />
-    <ClCompile Include="Source\Game\Legacy\DataManager.cpp" />
     <ClCompile Include="Source\Game\Legacy\debug.cpp" />
     <ClCompile Include="Source\Game\Legacy\Utils.cpp" />
     <ClCompile Include="Source\Game\Level\Brick.cpp" />
@@ -220,6 +222,7 @@
     <ClCompile Include="Source\Game\Level\LuckyBox.cpp" />
     <ClCompile Include="Source\Game\Level\Platform.cpp" />
     <ClCompile Include="Source\Game\Level\PlatformerGameMode.cpp" />
+    <ClCompile Include="Source\Game\Level\PlatformerGameState.cpp" />
     <ClCompile Include="Source\Game\Level\Portal.cpp" />
     <ClCompile Include="Source\Game\Level\RandomGadget.cpp" />
     <ClCompile Include="Source\Game\Level\Teleport.cpp" />

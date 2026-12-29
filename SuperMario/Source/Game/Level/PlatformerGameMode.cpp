@@ -1,6 +1,6 @@
 #include "PlatformerGameMode.h"
 
-#include "DataManager.h"
+#include "PlatformerGameInstance.h"
 #include "Define.h"
 #include "GameInstance.h"
 #include "InputSystem.h"
@@ -11,7 +11,7 @@
 
 void APlatformerGameMode::HandlePlayerDeath(APlayerCharacter* Player)
 {
-	CDataManager::getInstance()->AddLife(-1);
+	UPlatformerGameInstance::Get().AddLives(-1);
 	ReturnToMapStartMs = FGameClock::NowMs();
 }
 
