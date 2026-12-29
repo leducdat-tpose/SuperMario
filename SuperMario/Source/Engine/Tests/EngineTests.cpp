@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "BoxComponent.h"
+#include "Controller.h"
 #include "Delegate.h"
 #include "InputConfig.h"
 #include "InputKeys.h"
@@ -533,6 +534,39 @@ namespace
 		for (int Key = EGamepadKey::First; Key < EGamepadKey::End; Key++) CHECK(FInputKeys::FromName(FInputKeys::ToName(Key)) == Key);
 	}
 
+	// An action with several keys: pressed by the first key down, released by the last key up.
+	void TestMultiKeyAction()
+	{
+		UWorld World;
+		APlayerController* Controller = World.SpawnActor<APlayerController>();
+		Controller->GetInputMap().AddMapping("Run", 10);
+		Controller->GetInputMap().AddMapping("Run", 11);
+		Controller->GetInputMap().AddMapping("Jump", 12);
+		std::vector<std::string> Log;
+		UInputComponent* Input = Controller->GetInputComponent();
+		Input->BindAction("Run", EInputEvent::Pressed, [&]() { Log.push_back("+Run"); });
+		Input->BindAction("Run", EInputEvent::Released, [&]() { Log.push_back("-Run"); });
+		Input->BindAction("Jump", EInputEvent::Pressed, [&]() { Log.push_back("+Jump"); });
+		Input->BindAction("Jump", EInputEvent::Released, [&]() { Log.push_back("-Jump"); });
+		Controller->InputKey(10, EInputEvent::Pressed);
+		Controller->InputKey(11, EInputEvent::Pressed);	// Run already down
+		Controller->InputKey(12, EInputEvent::Pressed);
+		Controller->InputKey(11, EInputEvent::Released);	// 10 still holds Run
+		Controller->InputKey(12, EInputEvent::Released);
+		Controller->InputKey(10, EInputEvent::Released);
+		Controller->InputKey(10, EInputEvent::Released);	// a release without a press still dispatches (as before)
+		CHECK((Log == std::vector<std::string>{ "+Run", "+Jump", "-Jump", "-Run", "-Run" }));
+		// A handler that sends more key events (resuming from pause does): no stale state.
+		Input->BindAction("Pause", EInputEvent::Pressed, [&]() { Controller->InputKey(10, EInputEvent::Released); });
+		Controller->GetInputMap().AddMapping("Pause", 13);
+		Log.clear();
+		Controller->InputKey(10, EInputEvent::Pressed);
+		Controller->InputKey(13, EInputEvent::Pressed);
+		Controller->InputKey(13, EInputEvent::Released);
+		Controller->InputKey(10, EInputEvent::Pressed);
+		CHECK((Log == std::vector<std::string>{ "+Run", "-Run", "+Run" }));
+	}
+
 	void TestInputConfig()
 	{
 		const int Space = FInputKeys::FromName("SPACE"), S = FInputKeys::FromName("S"), A = FInputKeys::FromName("A");
@@ -582,6 +616,7 @@ int RunEngineTests(FILE* Out)
 	TestInterleavedStep();
 	TestInputKeys();
 	TestInputConfig();
+	TestMultiKeyAction();
 
 	fprintf(GOut, "%s: %d checks, %d failed\n", GFailures == 0 ? "PASS" : "FAIL", GChecks, GFailures);
 	return GFailures == 0 ? 0 : 1;

@@ -40,7 +40,8 @@ public:
 	// Call once the input map is filled: binds the actions (subclasses override).
 	void InitInput() { InputComponent->ClearBindings(); SetupInputComponent(); }
 
-	// A key went down or up: dispatches the actions mapped to it.
+	// A key went down or up: dispatches the actions mapped to it. An action with several keys is
+	// pressed by the first of them to go down and released by the last to go up.
 	virtual void InputKey(int Key, EInputEvent Event);
 	// Once per simulation step, before the scene updates (FInputSystem::ProcessKeyboard, see UGameEngine::RunStep).
 	virtual void ProcessHeldInput(const std::function<bool(int)>& IsKeyDown) {}
@@ -54,4 +55,7 @@ protected:
 
 	FInputMap InputMap;
 	UInputComponent* InputComponent = nullptr;
+
+private:
+	std::vector<int> DownKeys;	// from the key events, for actions with several keys
 };

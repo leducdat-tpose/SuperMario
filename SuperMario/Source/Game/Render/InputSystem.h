@@ -39,6 +39,7 @@ private:
 	int GamepadRetryFrames = 0;	// frames until the next search for a pad (a search of empty slots is slow)
 	// The gamepad's button states into keyStates (all up without a pad).
 	void ReadGamepad();
+	void DeliverGamepadEvents();
 	DIDEVICEOBJECTDATA keyEvents[KEYBOARD_BUFFER_SIZE];	// Buffered keyboard data
 	// To the current level's player controller: held keys (ProcessHeldInput) and key events (InputKey).
 	void DeliverHeldKeys();

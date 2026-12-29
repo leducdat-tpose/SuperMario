@@ -20,10 +20,12 @@ bool FSaveGame::Save()
 	int World, Coin, Life, Point;
 	std::vector<int> Gadgets;
 	Data->GetData(World, Coin, Life, Point, Gadgets);
+	// Written next to the save, then moved over it: a crash while writing leaves the old save whole.
+	const std::wstring TempPath = Path + L".tmp";
 	FILE* File = nullptr;
-	if (_wfopen_s(&File, GetPath().c_str(), L"w") != 0 || File == nullptr)
+	if (_wfopen_s(&File, TempPath.c_str(), L"w") != 0 || File == nullptr)
 	{
-		DebugOut(L"[ERROR] Cannot write %s\n", GetPath().c_str());
+		DebugOut(L"[ERROR] Cannot write %s\n", TempPath.c_str());
 		return false;
 	}
 	fprintf(File, "{\n  \"version\": 1,\n  \"world\": %d,\n  \"coin\": %d,\n  \"life\": %d,\n  \"point\": %d,\n  \"gadgets\": [", World, Coin, Life, Point);
@@ -37,9 +39,25 @@ bool FSaveGame::Save()
 		bFirst = false;
 	}
 	fprintf(File, "]\n}\n");
-	fclose(File);
+	bool bWritten = ferror(File) == 0;
+	bWritten = fclose(File) == 0 && bWritten;
+	if (!bWritten || !MoveFileExW(TempPath.c_str(), Path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		DebugOut(L"[ERROR] Cannot write %s\n", Path.c_str());
+		DeleteFileW(TempPath.c_str());
+		return false;
+	}
 	DebugOut(L"[INFO] Game saved to %s\n", GetPath().c_str());
 	return true;
+}
+
+// An existing save that cannot be used is left alone: no saving this run, so it is not overwritten
+// (it may be damaged, or from a newer build).
+bool FSaveGame::Reject(const wchar_t* Reason)
+{
+	DebugOut(L"[ERROR] %s: %s; ignored, and the game will not save over it\n", Path.c_str(), Reason);
+	bEnabled = false;
+	return false;
 }
 
 bool FSaveGame::Load()
@@ -47,11 +65,10 @@ bool FSaveGame::Load()
 	if (!bEnabled) return false;
 	FJsonValue Root;
 	std::string Error;
-	if (!FJsonValue::ParseFile(GetPath(), Root, Error)) return false;	// no save yet
-	if (!Root.IsObject() || Root["version"].AsInt() != 1)
+	if (GetFileAttributesW(Path.c_str()) == INVALID_FILE_ATTRIBUTES) return false;	// no save yet
+	if (!FJsonValue::ParseFile(GetPath(), Root, Error) || !Root.IsObject() || Root["version"].AsInt() != 1)
 	{
-		DebugOut(L"[ERROR] %s: not a version 1 save game, ignored\n", GetPath().c_str());
-		return false;
+		return Reject(L"not a version 1 save game");
 	}
 	CDataManager* Data = CDataManager::getInstance();
 	std::vector<int> Gadgets;
@@ -68,8 +85,7 @@ bool FSaveGame::Load()
 	int World = Root["world"].AsInt(1), Coin = Root["coin"].AsInt(), Life = Root["life"].AsInt(DEFAULT_LIFE), Point = Root["point"].AsInt();
 	if (World < 1 || Coin < 0 || Life < 1 || Point < 0)
 	{
-		DebugOut(L"[ERROR] %s: world, coin, life or point out of range, ignored\n", GetPath().c_str());
-		return false;
+		return Reject(L"world, coin, life or point out of range");
 	}
 	std::vector<int> Finished;
 	for (const FJsonValue& Level : Root["finishedLevels"].AsArray()) Finished.push_back(Level.AsInt());

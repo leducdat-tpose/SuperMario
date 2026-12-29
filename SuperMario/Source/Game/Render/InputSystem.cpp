@@ -191,10 +191,19 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		return;
 	}
 
-	// No keyboard device (DirectInput failed to start): no input, but no crash.
+	// No keyboard device (DirectInput failed to start): the gamepad alone, or no input (no crash).
 	if (didv == NULL)
 	{
-		FInputRecorder::Get()->MarkNoInput();
+		memset(keyStates, 0, KEYBOARD_STATE_SIZE);
+		if (GetForegroundWindow() == hWnd) ReadGamepad();
+		if (GamepadIndex < 0)
+		{
+			FInputRecorder::Get()->MarkNoInput();
+			return;
+		}
+		FInputRecorder::Get()->SetKeyStates(keyStates);
+		DeliverHeldKeys();
+		if (bDeliverEvents) DeliverGamepadEvents();
 		return;
 	}
 
@@ -252,7 +261,12 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 			DeliverKey(EInputEvent::Released, KeyCode);
 	}
 
-	// The gamepad has no event buffer: its events are the changes since the last delivery.
+	DeliverGamepadEvents();
+}
+
+// The gamepad has no event buffer: its events are the changes since the last delivery.
+void FInputSystem::DeliverGamepadEvents()
+{
 	for (int KeyCode = EGamepadKey::First; KeyCode < EGamepadKey::End; KeyCode++)
 	{
 		bool bWasDown = (deliveredKeyStates[KeyCode] & 0x80) != 0;

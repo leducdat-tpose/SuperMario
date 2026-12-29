@@ -17,7 +17,8 @@
 	for example:  42 16 D:205,31 E:+205 A:teleport|120|120
 	Actions are the script commands that change the game directly (teleport, kill, ...), so a replay
 	of a scripted run reproduces them.
-	The file is replayed with --replay <file> (see FAutomationDriver).
+	The file is replayed with --replay <file> (see FAutomationDriver). The file holds keys, not
+	actions: a run recorded with --input-ini <ini> replays the same only with the same --input-ini.
 */
 class FInputRecorder
 {

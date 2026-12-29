@@ -18,6 +18,10 @@ public:
 
 	// The current CDataManager data to the save file; false if it cannot be written.
 	static bool Save();
-	// The save file into CDataManager; false if there is none or it is not valid (nothing changes).
+	// The save file into CDataManager; false if there is none or it is not valid (nothing changes;
+	// an invalid file also turns saving off for this run, so it is kept as it is).
 	static bool Load();
+
+private:
+	static bool Reject(const wchar_t* Reason);
 };
