@@ -9,13 +9,13 @@
 /*
 	AHud - the status bar: world, lives, points, coins, power meter, cards, time, and the pause
 	sign (moved from the legacy CPlayer, same behaviour). Counts the level time and kills the player
-	when it runs out.
+	when it runs out. The progress comes from CDataManager's OnProgressChanged and OnCardsChanged
+	(bound from BeginPlay to EndPlay), not from reading it every step.
 
 	Menu overlays: while paused, or while the level's game over menu is shown, the screen behind the
 	HUD is darkened (bMenuTint) and the pause sign or the game over menu (AOverGameMenu::DrawMenu) is
 	drawn over it. The tint is off in automation runs (UGameEngine, unless --overlay), so their
-	screenshots do not depend on it. The progress comes from CDataManager's OnProgressChanged and OnCardsChanged
-	(bound from BeginPlay to EndPlay), not from reading it every step.
+	screenshots do not depend on it.
 
 	Not ticked by the world: the scene updates it once per step after the world (UpdateHud, also
 	while paused) and draws it last, over everything, as before.

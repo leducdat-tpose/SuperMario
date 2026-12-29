@@ -16,7 +16,10 @@ class AIntroSceneEntity;
 	it to the scene list.
 
 	The world does not draw it: the HUD calls DrawMenu over its tint (AHud::Render), so the menu and
-	its arrow stay bright over the darkened map. The order is the old one (map, menu, arrow, HUD bar).
+	its arrow stay bright over the darkened map: map, menu, arrow, HUD bar. A level with this menu
+	needs a Hud, or the menu is never drawn (only the world map has one, with its Hud).
+	Unlike before, the menu is over every world actor, including the map's entry curtain
+	(SceneFadeIn): in normal play the renderer's fade-in (FRenderer::DrawFade) still covers it.
 */
 class AOverGameMenu : public AActor
 {
