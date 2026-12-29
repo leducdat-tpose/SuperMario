@@ -196,6 +196,7 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 	{
 		memset(keyStates, 0, KEYBOARD_STATE_SIZE);
 		if (GetForegroundWindow() == hWnd) ReadGamepad();
+		else memset(keyStates + EGamepadKey::First, 0, EGamepadKey::End - EGamepadKey::First);	// released on focus loss
 		if (GamepadIndex < 0)
 		{
 			FInputRecorder::Get()->MarkNoInput();
