@@ -86,6 +86,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--input-ini" && i + 1 < Argc) InputConfigPath = Argv[++i];
 		else if (Arg == L"--mute") bMuted = true;
 		else if (Arg == L"--sound") bSound = true;
+		else if (Arg == L"--fade") bFade = true;
 	}
 	LocalFree(Argv);
 

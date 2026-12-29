@@ -56,6 +56,14 @@ public:
 
 	ID3DX10Font* GetFont() { return this->font; }
 
+	// The screen starts black and clears over DurationMs of game time (after a level switch).
+	// Drawing only: the game does not wait for it.
+	void StartFadeIn(float DurationMs);
+	// The fade over what is drawn so far (call after the level, before overlays).
+	void DrawFade();
+	// Off: no fade (automation runs, so their screenshots do not depend on it, unless --fade).
+	void SetFadeEnabled(bool bEnabled) { bFadeEnabled = bEnabled; }
+
 	~FRenderer();
 
 private:
@@ -74,4 +82,8 @@ private:
 	float cam_y = 0.0f;
 	D3DXVECTOR3 cameraPosition;
 	int isDisplayBoundingBox = -1;
+	LPTEXTURE FadeTexture = nullptr;	// one black pixel, stretched over the screen
+	bool bFadeEnabled = true;
+	ULONGLONG FadeStartMs = 0;
+	float FadeDurationMs = 0;
 };

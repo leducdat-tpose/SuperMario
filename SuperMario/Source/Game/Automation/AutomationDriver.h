@@ -95,6 +95,8 @@ public:
 	bool IsMuted() const { return bMuted; }
 	// --sound: sound also in a scripted run (to test the audio; it never changes the game).
 	bool WantsSound() const { return bSound; }
+	// --fade: the level-switch fade also in a scripted run (off there, so screenshots do not depend on it).
+	bool WantsFade() const { return bFade; }
 	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
 	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
@@ -140,6 +142,7 @@ private:
 	std::wstring InputConfigPath;
 	bool bMuted = false;
 	bool bSound = false;
+	bool bFade = false;
 	bool bFinished = false;
 	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;

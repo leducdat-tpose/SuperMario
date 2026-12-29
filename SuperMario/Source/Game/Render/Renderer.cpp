@@ -1,4 +1,5 @@
 #include "Renderer.h"
+#include "GameClock.h"
 
 #include "Define.h"
 #define DIRECTINPUT_VERSION 0x0800
@@ -327,8 +328,52 @@ LPTEXTURE FRenderer::LoadTexture(LPCWSTR texturePath)
 }
 
 // Never runs (the instance is never freed, like the legacy CGame); kept as the release list.
+void FRenderer::StartFadeIn(float DurationMs)
+{
+	if (!bFadeEnabled || DurationMs <= 0) return;
+	FadeStartMs = FGameClock::NowMs();
+	FadeDurationMs = DurationMs;
+}
+
+void FRenderer::DrawFade()
+{
+	if (FadeDurationMs <= 0) return;
+	float Alpha = 1.0f - (float)(FGameClock::NowMs() - FadeStartMs) / FadeDurationMs;
+	if (Alpha <= 0) { FadeDurationMs = 0; return; }
+	if (FadeTexture == nullptr)
+	{
+		const UINT Black = 0xFF000000;	// RGBA bytes 0, 0, 0, 255
+		D3D10_TEXTURE2D_DESC Desc = {};
+		Desc.Width = 1;
+		Desc.Height = 1;
+		Desc.MipLevels = 1;
+		Desc.ArraySize = 1;
+		Desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+		Desc.SampleDesc.Count = 1;
+		Desc.Usage = D3D10_USAGE_IMMUTABLE;
+		Desc.BindFlags = D3D10_BIND_SHADER_RESOURCE;
+		D3D10_SUBRESOURCE_DATA Data = { &Black, sizeof(Black), 0 };
+		ID3D10Texture2D* Texture = nullptr;
+		ID3D10ShaderResourceView* View = nullptr;
+		if (FAILED(pD3DDevice->CreateTexture2D(&Desc, &Data, &Texture)) || FAILED(pD3DDevice->CreateShaderResourceView(Texture, nullptr, &View)))
+		{
+			if (Texture != nullptr) Texture->Release();
+			DebugOut(L"[ERROR] Cannot create the fade texture: no fade\n");
+			bFadeEnabled = false;
+			FadeDurationMs = 0;
+			return;
+		}
+		FadeTexture = new CTexture(Texture, View);
+	}
+	// Text is batched until the sprite batch ends: draw it now, so the fade covers it too.
+	spriteObject->Flush();
+	// Draw takes the centre; a pixel more on each side covers the edges.
+	Draw(backBufferWidth / 2.0f, backBufferHeight / 2.0f, FadeTexture, nullptr, Alpha, backBufferWidth + 2, backBufferHeight + 2);
+}
+
 FRenderer::~FRenderer()
 {
+	delete FadeTexture;
 	pBlendStateAlpha->Release();
 	spriteObject->Release();
 	pRenderTargetView->Release();

@@ -1,4 +1,5 @@
 #include "GameInstance.h"
+#include "Renderer.h"
 
 #include <fstream>
 
@@ -160,6 +161,7 @@ void UGameInstance::SwitchScene()
 	ULevel* s = scenes[next_scene];
 	s->Load();
 	FEffectPool::Get().Init();
+	FRenderer::Get().StartFadeIn(300.0f);
 }
 
 void UGameInstance::InitiateSwitchScene(int scene_id)

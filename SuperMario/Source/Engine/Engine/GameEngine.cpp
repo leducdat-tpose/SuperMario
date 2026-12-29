@@ -142,6 +142,7 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 
 	SetDebugWindow(hWnd);
 	FRenderer::Get().Init(hWnd, hInstance);
+	FRenderer::Get().SetFadeEnabled(!bScripted || automation->WantsFade());
 
 	FInputSystem::Get().Init(hWnd, hInstance);
 	FInputSystem::Get().InitKeyboard();
@@ -189,6 +190,7 @@ void UGameEngine::Render()
 	pD3DDevice->OMSetBlendState(FRenderer::Get().GetAlphaBlending(), NewBlendFactor, 0xffffffff);
 
 	if (ULevel* Level = UGameInstance::Get().GetCurrentLevel()) Level->Render();	// none: the start level is missing (logged)
+	FRenderer::Get().DrawFade();
 	FDebugOverlay::Get()->Render();
 	
 	spriteHandler->End();
