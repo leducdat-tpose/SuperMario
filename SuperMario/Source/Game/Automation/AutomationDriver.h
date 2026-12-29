@@ -1,5 +1,6 @@
 #pragma once
 
+#include "InputKeys.h"
 #include <windows.h>
 #include <cstdio>
 #include <string>
@@ -139,7 +140,7 @@ private:
 	size_t NextCommand = 0;
 	int WaitFrames = 0;
 	int Frame = 0;
-	BYTE KeyStates[256] = {};
+	BYTE KeyStates[FInputKeys::Count] = {};	// keyboard codes, then gamepad keys
 	std::vector<std::pair<int, int>> PendingReleases; // (key, frames left)
 	std::vector<std::string> PendingShots;
 	FILE* LogFile = nullptr;

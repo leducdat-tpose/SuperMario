@@ -154,7 +154,7 @@ void FAutomationDriver::BeginReplayFrame()
 	memset(KeyStates, 0, sizeof(KeyStates));
 	for (int Key : Replay.DownKeys)
 	{
-		if (Key >= 0 && Key < 256) KeyStates[Key] = 0x80;
+		if (Key >= 0 && Key < FInputKeys::Count) KeyStates[Key] = 0x80;
 	}
 	FrameEvents = Replay.Events;
 	bHasFrameEvents = true;

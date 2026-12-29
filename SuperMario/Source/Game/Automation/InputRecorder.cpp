@@ -1,4 +1,5 @@
 #include "InputRecorder.h"
+#include "InputKeys.h"
 
 #include <fstream>
 #include <sstream>
@@ -56,7 +57,7 @@ void FInputRecorder::SetKeyStates(const BYTE* States)
 {
 	if (File == nullptr) return;
 	DownKeys.clear();
-	for (int Key = 0; Key < 256; Key++)
+	for (int Key = 0; Key < FInputKeys::Count; Key++)
 	{
 		if (States[Key] & 0x80) DownKeys.push_back(Key);
 	}
@@ -153,7 +154,7 @@ bool LoadReplayFile(const std::wstring& Path, std::vector<FReplayFrame>& OutFram
 		for (const std::string& Event : SplitList(Events))
 		{
 			int Key = Event.size() >= 2 ? atoi(Event.c_str() + 1) : -1;
-			if ((Event[0] != '+' && Event[0] != '-') || Key <= 0 || Key > 255)
+			if ((Event[0] != '+' && Event[0] != '-') || Key <= 0 || Key >= FInputKeys::Count)
 			{
 				OutError = "invalid event '" + Event + "' on line " + std::to_string(LineNumber);
 				return false;

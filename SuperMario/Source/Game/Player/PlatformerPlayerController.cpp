@@ -1,4 +1,5 @@
 #include "PlatformerPlayerController.h"
+#include "InputKeys.h"
 
 #include <algorithm>
 
@@ -32,6 +33,19 @@ void APlatformerPlayerController::MakeDefaultInputMap(FInputMap& Map)
 	Map.AddMapping("Debug.Overlay", DIK_O);
 	Map.AddMapping("Debug.WorldMap", DIK_P);
 	Map.AddMapping("Debug.Position", DIK_T);
+	// Gamepad: the D-pad or the left stick moves, A jumps, X or B runs, Start pauses.
+	Map.AddMapping("Left", EGamepadKey::DPadLeft);
+	Map.AddMapping("Left", EGamepadKey::LeftStickLeft);
+	Map.AddMapping("Right", EGamepadKey::DPadRight);
+	Map.AddMapping("Right", EGamepadKey::LeftStickRight);
+	Map.AddMapping("Up", EGamepadKey::DPadUp);
+	Map.AddMapping("Up", EGamepadKey::LeftStickUp);
+	Map.AddMapping("Down", EGamepadKey::DPadDown);
+	Map.AddMapping("Down", EGamepadKey::LeftStickDown);
+	Map.AddMapping("Jump", EGamepadKey::A);
+	Map.AddMapping("Run", EGamepadKey::X);
+	Map.AddMapping("Run", EGamepadKey::B);
+	Map.AddMapping("Start", EGamepadKey::Start);
 }
 
 void APlatformerPlayerController::SetupInputComponent()

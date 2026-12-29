@@ -25,6 +25,16 @@ namespace
 		{ "NUMPAD0", DIK_NUMPAD0 }, { "NUMPAD1", DIK_NUMPAD1 }, { "NUMPAD2", DIK_NUMPAD2 }, { "NUMPAD3", DIK_NUMPAD3 },
 		{ "NUMPAD4", DIK_NUMPAD4 }, { "NUMPAD5", DIK_NUMPAD5 }, { "NUMPAD6", DIK_NUMPAD6 }, { "NUMPAD7", DIK_NUMPAD7 },
 		{ "NUMPAD8", DIK_NUMPAD8 }, { "NUMPAD9", DIK_NUMPAD9 },
+		{ "GAMEPAD_DPAD_UP", EGamepadKey::DPadUp }, { "GAMEPAD_DPAD_DOWN", EGamepadKey::DPadDown },
+		{ "GAMEPAD_DPAD_LEFT", EGamepadKey::DPadLeft }, { "GAMEPAD_DPAD_RIGHT", EGamepadKey::DPadRight },
+		{ "GAMEPAD_START", EGamepadKey::Start }, { "GAMEPAD_BACK", EGamepadKey::Back },
+		{ "GAMEPAD_LTHUMB", EGamepadKey::LeftThumb }, { "GAMEPAD_RTHUMB", EGamepadKey::RightThumb },
+		{ "GAMEPAD_LB", EGamepadKey::LeftShoulder }, { "GAMEPAD_RB", EGamepadKey::RightShoulder },
+		{ "GAMEPAD_A", EGamepadKey::A }, { "GAMEPAD_B", EGamepadKey::B },
+		{ "GAMEPAD_X", EGamepadKey::X }, { "GAMEPAD_Y", EGamepadKey::Y },
+		{ "GAMEPAD_LT", EGamepadKey::LeftTrigger }, { "GAMEPAD_RT", EGamepadKey::RightTrigger },
+		{ "GAMEPAD_LSTICK_UP", EGamepadKey::LeftStickUp }, { "GAMEPAD_LSTICK_DOWN", EGamepadKey::LeftStickDown },
+		{ "GAMEPAD_LSTICK_LEFT", EGamepadKey::LeftStickLeft }, { "GAMEPAD_LSTICK_RIGHT", EGamepadKey::LeftStickRight },
 	};
 }
 

@@ -6,6 +6,9 @@
 #include "InputRecorder.h"
 #include "debug.h"
 
+#include <Xinput.h>
+#pragma comment(lib, "Xinput.lib")
+
 FInputSystem& FInputSystem::Get()
 {
 	static FInputSystem Instance;
@@ -32,7 +35,56 @@ void FInputSystem::DeliverKey(EInputEvent Event, int KeyCode)
 
 int FInputSystem::IsKeyDown(int KeyCode)
 {
+	if (KeyCode < 0 || KeyCode >= FInputKeys::Count) return 0;
 	return (keyStates[KeyCode] & 0x80) > 0;
+}
+
+void FInputSystem::ReadGamepad()
+{
+	memset(keyStates + EGamepadKey::First, 0, EGamepadKey::End - EGamepadKey::First);
+	XINPUT_STATE State = {};
+	if (GamepadIndex >= 0 && XInputGetState(GamepadIndex, &State) != ERROR_SUCCESS)
+	{
+		DebugOut(L"[INFO] Gamepad %d disconnected\n", GamepadIndex);
+		GamepadIndex = -1;
+	}
+	if (GamepadIndex < 0)
+	{
+		if (GamepadRetryFrames-- > 0) return;
+		GamepadRetryFrames = 120;
+		for (DWORD Index = 0; Index < XUSER_MAX_COUNT && GamepadIndex < 0; Index++)
+		{
+			if (XInputGetState(Index, &State) == ERROR_SUCCESS)
+			{
+				GamepadIndex = (int)Index;
+				DebugOut(L"[INFO] Gamepad %d connected\n", GamepadIndex);
+			}
+		}
+		if (GamepadIndex < 0) return;
+	}
+	const XINPUT_GAMEPAD& Pad = State.Gamepad;
+	struct FButton { WORD Mask; int Key; };
+	static const FButton Buttons[] = {
+		{ XINPUT_GAMEPAD_DPAD_UP, EGamepadKey::DPadUp }, { XINPUT_GAMEPAD_DPAD_DOWN, EGamepadKey::DPadDown },
+		{ XINPUT_GAMEPAD_DPAD_LEFT, EGamepadKey::DPadLeft }, { XINPUT_GAMEPAD_DPAD_RIGHT, EGamepadKey::DPadRight },
+		{ XINPUT_GAMEPAD_START, EGamepadKey::Start }, { XINPUT_GAMEPAD_BACK, EGamepadKey::Back },
+		{ XINPUT_GAMEPAD_LEFT_THUMB, EGamepadKey::LeftThumb }, { XINPUT_GAMEPAD_RIGHT_THUMB, EGamepadKey::RightThumb },
+		{ XINPUT_GAMEPAD_LEFT_SHOULDER, EGamepadKey::LeftShoulder }, { XINPUT_GAMEPAD_RIGHT_SHOULDER, EGamepadKey::RightShoulder },
+		{ XINPUT_GAMEPAD_A, EGamepadKey::A }, { XINPUT_GAMEPAD_B, EGamepadKey::B },
+		{ XINPUT_GAMEPAD_X, EGamepadKey::X }, { XINPUT_GAMEPAD_Y, EGamepadKey::Y },
+	};
+	for (const FButton& Button : Buttons)
+	{
+		if (Pad.wButtons & Button.Mask) keyStates[Button.Key] = 0x80;
+	}
+	if (Pad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) keyStates[EGamepadKey::LeftTrigger] = 0x80;
+	if (Pad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) keyStates[EGamepadKey::RightTrigger] = 0x80;
+	// The stick counts as pressed in a direction past the dead zone (both on a diagonal).
+	const int DeadZone = XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE;
+	if (Pad.sThumbLY > DeadZone) keyStates[EGamepadKey::LeftStickUp] = 0x80;
+	if (Pad.sThumbLY < -DeadZone) keyStates[EGamepadKey::LeftStickDown] = 0x80;
+	if (Pad.sThumbLX < -DeadZone) keyStates[EGamepadKey::LeftStickLeft] = 0x80;
+	if (Pad.sThumbLX > DeadZone) keyStates[EGamepadKey::LeftStickRight] = 0x80;
 }
 
 void FInputSystem::InitKeyboard()
@@ -128,7 +180,7 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		}
 
 		// Script: events derived from state changes since the last time events were delivered.
-		for (int keyCode = 0; keyCode < KEYBOARD_STATE_SIZE; keyCode++)
+		for (int keyCode = 0; keyCode < FInputKeys::Count; keyCode++)
 		{
 			bool wasDown = (deliveredKeyStates[keyCode] & 0x80) != 0;
 			bool isDown = (keyStates[keyCode] & 0x80) != 0;
@@ -147,7 +199,7 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 	}
 
 	// Collect all key states first
-	hr = didv->GetDeviceState(sizeof(keyStates), keyStates);
+	hr = didv->GetDeviceState(KEYBOARD_STATE_SIZE, keyStates);
 	if (FAILED(hr))
 	{
 		// If the keyboard lost focus or was not acquired then try to get control back.
@@ -172,6 +224,9 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 		}
 	}
 
+	// The gamepad only while the game window has focus, like the keyboard.
+	if (GetForegroundWindow() == hWnd) ReadGamepad();
+	else memset(keyStates + EGamepadKey::First, 0, EGamepadKey::End - EGamepadKey::First);
 	FInputRecorder::Get()->SetKeyStates(keyStates);
 	DeliverHeldKeys();
 	if (!bDeliverEvents) return;	// buffered events stay queued for the next frame's first step
@@ -195,5 +250,16 @@ void FInputSystem::ProcessKeyboard(bool bDeliverEvents)
 			DeliverKey(EInputEvent::Pressed, KeyCode);
 		else
 			DeliverKey(EInputEvent::Released, KeyCode);
+	}
+
+	// The gamepad has no event buffer: its events are the changes since the last delivery.
+	for (int KeyCode = EGamepadKey::First; KeyCode < EGamepadKey::End; KeyCode++)
+	{
+		bool bWasDown = (deliveredKeyStates[KeyCode] & 0x80) != 0;
+		bool bIsDown = (keyStates[KeyCode] & 0x80) != 0;
+		if (bIsDown == bWasDown) continue;
+		FInputRecorder::Get()->AddEvent(KeyCode, bIsDown);
+		DeliverKey(bIsDown ? EInputEvent::Pressed : EInputEvent::Released, KeyCode);
+		deliveredKeyStates[KeyCode] = keyStates[KeyCode];
 	}
 }

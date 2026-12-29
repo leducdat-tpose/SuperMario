@@ -529,6 +529,8 @@ namespace
 		CHECK(FInputKeys::FromName("NOPE") == -1);
 		CHECK(FInputKeys::FromName(FInputKeys::ToName(FInputKeys::FromName("F5"))) == FInputKeys::FromName("F5"));
 		CHECK(FInputKeys::ToName(200 + 50) == "dik:250");
+		CHECK(FInputKeys::FromName("gamepad_a") == EGamepadKey::A && FInputKeys::ToName(EGamepadKey::LeftStickRight) == "GAMEPAD_LSTICK_RIGHT");
+		for (int Key = EGamepadKey::First; Key < EGamepadKey::End; Key++) CHECK(FInputKeys::FromName(FInputKeys::ToName(Key)) == Key);
 	}
 
 	void TestInputConfig()
