@@ -14,6 +14,9 @@ class AIntroSceneEntity;
 	confirm (RunOption). Its selection arrow is an AIntroSceneEntity spawned with it (the legacy id
 	order) that takes its place in the order at the menu's first tick, where the legacy menu added
 	it to the scene list.
+
+	The world does not draw it: the HUD calls DrawMenu over its tint (AHud::Render), so the menu and
+	its arrow stay bright over the darkened map. The order is the old one (map, menu, arrow, HUD bar).
 */
 class AOverGameMenu : public AActor
 {
@@ -23,8 +26,10 @@ public:
 	void Init();
 
 	void Tick(float DeltaMs) override;
-	void Render() const override;
 	bool IsDebugEnabled() const override { return bEnabled; }
+	bool IsShown() const;
+	// The menu and its arrow (the HUD calls it while IsShown).
+	void DrawMenu() const;
 
 	void ChooseOption(int InOption);
 	void RunOption();

@@ -39,10 +39,15 @@ public:
 	void Render() const override;
 	bool IsDebugEnabled() const override { return bEnabled; }
 	void SetEnabled(bool bInEnabled) { bEnabled = bInEnabled; }
+	// Drawn by its owner (DrawNow), not by the world: the game over menu's arrow, which the HUD
+	// draws over its tint.
+	void SetDrawnByOwner(bool bInDrawnByOwner) { bDrawnByOwner = bInDrawnByOwner; }
+	void DrawNow() const;
 
 private:
 	int Type = ENTITY_TYPE_TREE;
 	bool bEnabled = true;
+	bool bDrawnByOwner = false;
 
 	// What it looks like (Content/Flipbooks/WorldMap).
 	class UFlipbookComponent* Sprite = nullptr;

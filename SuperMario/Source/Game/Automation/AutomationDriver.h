@@ -97,6 +97,8 @@ public:
 	bool WantsSound() const { return bSound; }
 	// --fade: the level-switch fade also in a scripted run (off there, so screenshots do not depend on it).
 	bool WantsFade() const { return bFade; }
+	// --overlay: the menu tint (pause, game over) also in a scripted run.
+	bool WantsOverlay() const { return bOverlay; }
 	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
 	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
@@ -143,6 +145,7 @@ private:
 	bool bMuted = false;
 	bool bSound = false;
 	bool bFade = false;
+	bool bOverlay = false;
 	bool bFinished = false;
 	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;

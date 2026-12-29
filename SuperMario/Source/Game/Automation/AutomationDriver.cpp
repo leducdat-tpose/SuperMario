@@ -87,6 +87,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--mute") bMuted = true;
 		else if (Arg == L"--sound") bSound = true;
 		else if (Arg == L"--fade") bFade = true;
+		else if (Arg == L"--overlay") bOverlay = true;
 	}
 	LocalFree(Argv);
 

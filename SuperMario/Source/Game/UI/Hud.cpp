@@ -11,6 +11,9 @@
 #include "PlayerCharacter.h"
 #include "PlatformerGameMode.h"
 #include "Level.h"
+#include "OverGameMenu.h"
+
+bool AHud::bMenuTint = true;
 
 AHud::AHud()
 {
@@ -90,8 +93,13 @@ void AHud::Render() const
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
 	FVector2D Location = GetActorLocation();
 	float PosHudX = Location.X, PosHudY = Location.Y;
+	const bool bPaused = UGameInstance::Get().GetIsPauseGame() == 1;
+	AOverGameMenu* Menu = Scene != nullptr ? Scene->GetGameOverMenu() : nullptr;
+	const bool bMenuShown = Menu != nullptr && Menu->IsShown();
+	if (bMenuTint && (bPaused || bMenuShown)) FRenderer::Get().DrawScreenTint(MenuTintAlpha);
+	if (bMenuShown) Menu->DrawMenu();
 	Sprite->Draw(PosHudX, PosHudY, 10);
-	if (UGameInstance::Get().GetIsPauseGame() == 1) PauseGameSprite->Draw((VIEW_WIDTH - 20) / 2, PosHudY - 120, 10);
+	if (bPaused) PauseGameSprite->Draw((VIEW_WIDTH - 20) / 2, PosHudY - 120, 10);
 	int SpeedIndex = Mario != nullptr ? (int)((Mario->GetSpeedX() - MARIO_WALKING_SPEED) / MarioSpeedSub) - 1 : 0;
 	if (SpeedIndex < 0) SpeedIndex = 0;
 	MarioSpeed[SpeedIndex]->Draw(PosHudX - 31, PosHudY - 4, 10);

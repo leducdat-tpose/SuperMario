@@ -63,6 +63,8 @@ public:
 	void DrawFade();
 	// Off: no fade (automation runs, so their screenshots do not depend on it, unless --fade).
 	void SetFadeEnabled(bool bEnabled) { bFadeEnabled = bEnabled; }
+	// Black at this opacity (0..1) over what is drawn so far, the whole screen (menu overlays).
+	void DrawScreenTint(float Alpha);
 
 	~FRenderer();
 
@@ -82,7 +84,10 @@ private:
 	float cam_y = 0.0f;
 	D3DXVECTOR3 cameraPosition;
 	int isDisplayBoundingBox = -1;
+	bool EnsureBlackTexture();
+
 	LPTEXTURE FadeTexture = nullptr;	// one black pixel, stretched over the screen
+	bool bBlackTextureFailed = false;
 	bool bFadeEnabled = true;
 	ULONGLONG FadeStartMs = 0;
 	float FadeDurationMs = 0;

@@ -22,6 +22,7 @@
 #include "AudioSystem.h"
 #include "SaveGame.h"
 #include "AssetIDs.h"
+#include "Hud.h"
 
 #define WINDOW_CLASS_NAME L"SuperMario"
 #define MAIN_WINDOW_TITLE L"SuperMario"
@@ -143,6 +144,7 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 	SetDebugWindow(hWnd);
 	FRenderer::Get().Init(hWnd, hInstance);
 	FRenderer::Get().SetFadeEnabled(!bScripted || automation->WantsFade());
+	AHud::bMenuTint = !bScripted || automation->WantsOverlay();
 
 	FInputSystem::Get().Init(hWnd, hInstance);
 	FInputSystem::Get().InitKeyboard();

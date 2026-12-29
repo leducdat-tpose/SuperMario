@@ -30,6 +30,11 @@ AIntroSceneEntity::AIntroSceneEntity()
 
 void AIntroSceneEntity::Render() const
 {
+	if (!bDrawnByOwner) DrawNow();
+}
+
+void AIntroSceneEntity::DrawNow() const
+{
 	if (!bEnabled) return;
 	FVector2D Location = GetActorLocation();
 	const char* AniId = "Scene1Entity";

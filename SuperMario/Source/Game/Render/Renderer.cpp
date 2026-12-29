@@ -339,7 +339,29 @@ void FRenderer::DrawFade()
 	if (FadeDurationMs <= 0) return;
 	float Alpha = 1.0f - (float)(FGameClock::NowMs() - FadeStartMs) / FadeDurationMs;
 	if (Alpha <= 0) { FadeDurationMs = 0; return; }
-	if (FadeTexture == nullptr)
+	if (!EnsureBlackTexture())
+	{
+		bFadeEnabled = false;
+		FadeDurationMs = 0;
+		return;
+	}
+	DrawScreenTint(Alpha);
+}
+
+void FRenderer::DrawScreenTint(float Alpha)
+{
+	if (Alpha <= 0 || !EnsureBlackTexture()) return;
+	// Text is batched until the sprite batch ends: draw it now, so the tint covers it too.
+	spriteObject->Flush();
+	// Draw takes the centre; a pixel more on each side covers the edges.
+	Draw(backBufferWidth / 2.0f, backBufferHeight / 2.0f, FadeTexture, nullptr, Alpha, backBufferWidth + 2, backBufferHeight + 2);
+}
+
+// The one black pixel the fade and the tint stretch over the screen, made on first use.
+bool FRenderer::EnsureBlackTexture()
+{
+	if (FadeTexture != nullptr) return true;
+	if (bBlackTextureFailed) return false;
 	{
 		const UINT Black = 0xFF000000;	// RGBA bytes 0, 0, 0, 255
 		D3D10_TEXTURE2D_DESC Desc = {};
@@ -357,17 +379,13 @@ void FRenderer::DrawFade()
 		if (FAILED(pD3DDevice->CreateTexture2D(&Desc, &Data, &Texture)) || FAILED(pD3DDevice->CreateShaderResourceView(Texture, nullptr, &View)))
 		{
 			if (Texture != nullptr) Texture->Release();
-			DebugOut(L"[ERROR] Cannot create the fade texture: no fade\n");
-			bFadeEnabled = false;
-			FadeDurationMs = 0;
-			return;
+			DebugOut(L"[ERROR] Cannot create the black texture: no fade or menu tint\n");
+			bBlackTextureFailed = true;
+			return false;
 		}
 		FadeTexture = new CTexture(Texture, View);
 	}
-	// Text is batched until the sprite batch ends: draw it now, so the fade covers it too.
-	spriteObject->Flush();
-	// Draw takes the centre; a pixel more on each side covers the edges.
-	Draw(backBufferWidth / 2.0f, backBufferHeight / 2.0f, FadeTexture, nullptr, Alpha, backBufferWidth + 2, backBufferHeight + 2);
+	return true;
 }
 
 // Never runs (the instance is never freed, like the legacy CGame); kept as the release list.

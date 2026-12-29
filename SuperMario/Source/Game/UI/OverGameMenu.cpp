@@ -23,6 +23,7 @@ void AOverGameMenu::Init()
 	AIntroSceneEntity* Arrow = GetWorld()->SpawnActor<AIntroSceneEntity>(FVector2D(Location.X - 15, Location.Y + 12));
 	Arrow->Init(ENTITY_TYPE_SELECT_OPTION);
 	Arrow->SetEnabled(false);
+	Arrow->SetDrawnByOwner(true);
 	SelectOption = Arrow->GetHandle();
 }
 
@@ -47,11 +48,16 @@ void AOverGameMenu::Tick(float DeltaMs)
 	}
 }
 
-void AOverGameMenu::Render() const
+bool AOverGameMenu::IsShown() const
 {
-	if (UGameInstance::Get().GetIsGameOver() != 1) return;
+	return UGameInstance::Get().GetIsGameOver() == 1;
+}
+
+void AOverGameMenu::DrawMenu() const
+{
 	FVector2D Location = GetActorLocation();
 	CSprites::GetInstance()->Get(ID_SPRITE_GAMEOVER_MENU)->Draw(Location.X, Location.Y);
+	if (AIntroSceneEntity* Arrow = GetSelectOption()) Arrow->DrawNow();
 }
 
 void AOverGameMenu::ChooseOption(int InOption)
