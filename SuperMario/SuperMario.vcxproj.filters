@@ -222,6 +222,9 @@
     <ClInclude Include="Source\Game\Gameplay\PlayerTypes.h">
       <Filter>Source\Game\Gameplay</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Gameplay\SaveGame.h">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Items\Coin.h">
       <Filter>Source\Game\Items</Filter>
     </ClInclude>
@@ -426,6 +429,9 @@
       <Filter>Source\Game\Gameplay</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Gameplay\ItemFactory.cpp">
+      <Filter>Source\Game\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Gameplay\SaveGame.cpp">
       <Filter>Source\Game\Gameplay</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Items\Coin.cpp">

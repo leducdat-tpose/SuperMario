@@ -26,6 +26,7 @@ public:
 	bool Open(const std::wstring& Path, bool bFull = false);
 	void Close();
 	void WriteFrame();
+	bool IsOpen() const { return File != nullptr; }
 
 private:
 	FStateLog() = default;

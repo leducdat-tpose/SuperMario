@@ -86,6 +86,8 @@ public:
 	// --hidden: a scripted or replayed run keeps its window hidden (no window, no taskbar button). The
 	// game still renders every frame into the back buffer, so shots work as usual.
 	bool IsHidden() const { return bHidden; }
+	// --save-game <path>: tests use this save file even in a scripted run (empty: none given).
+	const std::wstring& GetSaveGamePath() const { return SaveGamePath; }
 	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
 	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
@@ -127,6 +129,7 @@ private:
 
 	bool bActive = false;
 	bool bHidden = false;
+	std::wstring SaveGamePath;
 	bool bFinished = false;
 	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;

@@ -1,3 +1,4 @@
+#include "SaveGame.h"
 #include <unordered_set>
 #include <climits>
 #include "Effects.h"
@@ -464,6 +465,7 @@ void ULevel::Load()
 	if (player != nullptr && levelSettings.bHasKillY) player->SetKillY(levelSettings.KillY);
 	// Actors created by the loader enter the world now, so they are there on the first step.
 	world->FlushPending();
+	if (GetGameMode()->UsesWorldMapControls()) FSaveGame::Save();	// progress is kept each time the world map opens
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
 }
 

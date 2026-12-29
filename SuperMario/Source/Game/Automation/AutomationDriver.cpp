@@ -81,6 +81,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--log" && i + 1 < Argc) LogPath = Argv[++i];
 		else if (Arg == L"--frame-ms" && i + 1 < Argc) SimulatedFrameMs = (DWORD)_wtoi(Argv[++i]);
 		else if (Arg == L"--hidden") bHidden = true;
+		else if (Arg == L"--save-game" && i + 1 < Argc) SaveGamePath = Argv[++i];
 	}
 	LocalFree(Argv);
 

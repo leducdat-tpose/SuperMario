@@ -91,6 +91,20 @@ public:
 	{
 		return this->life;
 	}
+	const unordered_map<int, bool>& GetFinishedStages() const { return finishStageOverWorld_1; }
+	// From a save game (FSaveGame): replaces the progress.
+	void LoadData(int InWorld, int InCoin, int InLife, int InPoint, const vector<int>& InGadgets, const vector<int>& InFinishedLevels)
+	{
+		id_world = InWorld;
+		coin = InCoin;
+		life = InLife;
+		point = InPoint;
+		gadgets = InGadgets;
+		changeAlert = 1;	// the HUD redraws the cards
+		finishStageOverWorld_1.clear();
+		finishStageOverWorld_1[1] = false;
+		for (int Level : InFinishedLevels) finishStageOverWorld_1[Level] = true;
+	}
 	void SetIsFinishStage(int idScene, bool isFinish)
 	{
 		finishStageOverWorld_1[idScene] = isFinish;

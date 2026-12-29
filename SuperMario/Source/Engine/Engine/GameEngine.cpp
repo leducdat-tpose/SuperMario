@@ -16,6 +16,7 @@
 #include "DebugOverlay.h"
 #include "InputRecorder.h"
 #include "StateLog.h"
+#include "SaveGame.h"
 #include "AssetIDs.h"
 
 #define WINDOW_CLASS_NAME L"SuperMario"
@@ -118,6 +119,11 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 	FInputSystem::Get().InitKeyboard();
 
 	UGameInstance::Get().Load(L"mario-sample.txt");
+	// Only a normal interactive run reads and writes the save game (runs and replays start from the
+	// defaults), unless --save-game names a file for a test.
+	if (!automation->GetSaveGamePath().empty()) FSaveGame::Path = automation->GetSaveGamePath();
+	FSaveGame::bEnabled = !automation->GetSaveGamePath().empty() || automationInit == EAutomationInit::NotRequested && !FInputRecorder::Get()->IsRecording() && !FStateLog::Get()->IsOpen();
+	FSaveGame::Load();
 
 	// Size the window so its client area is exactly the view at VIEW_SCALE (sharp integer scaling).
 	RECT windowRect = { 0, 0, VIEW_WIDTH * viewScale, VIEW_HEIGHT * viewScale };
