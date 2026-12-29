@@ -59,5 +59,5 @@ class ATitleGameMode : public APlatformerGameMode
 public:
 	bool StartOpensWorldMap() const override { return true; }
 	bool UsesIntroPlayer() const override { return true; }
-	bool CountsLevelTime() const override { return false; }	// it has no HUD; the clock never counted
+	bool CountsLevelTime() const override { return false; }	// no clock (no Hud to show it; it never counted)
 };
