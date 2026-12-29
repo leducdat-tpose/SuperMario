@@ -116,7 +116,7 @@ def check(args):
         scene_id = scene_id_of(args.scene)
         text = game.script_for(path.goal_path)
         code, script, state, log = game.run_script(text, OUT, name + "_path", args.config)
-        ok, message = game.judge(lv, state, log, scene_id, physics.FORMS[args.form])
+        ok, message = game.judge(lv, state, log, scene_id, {"small": 1, "big": 2}[args.form])
         report.append("in the game: %s - %s (script %s)" % ("PASS" if ok else "FAIL", message, os.path.relpath(script, ROOT)))
         passed = passed and ok and code == 0
     with open(os.path.join(OUT, name + ".txt"), "w") as f:

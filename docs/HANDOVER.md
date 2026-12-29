@@ -45,7 +45,9 @@ python Tools\Automation\run_tests.py
   - Kết quả và ảnh ở `Saved/LevelCheck/<scene>.txt` / `.png`. Màn 1 (dạng nhỏ): đường đi 853 frame, PASS trong game; xu trên trời (cần bay) và phòng bí mật (cần ngồi vào ống) không tới được, đúng như mong đợi.
   - `--calibrate`: so mô hình với log của `run_tests.py` (chạy test trước): 98,8% bước khớp tới 0,01 px; phần lệch là pause, tự đi sau đích, frame đầu màn.
   - Chưa mô hình: kẻ địch, power-up, đuôi (bay), ngồi / ống, platform di chuyển. Mô hình dùng double, game dùng float: lệch ~0,01 px sau vài trăm bước, nên đường đi luôn phải được kiểm bằng `--verify`.
-  - `HiddenButton` không phải khối rắn lúc đầu (chỉ hiện khi gạch mở ra). Lưu ý: role `platform-end-oneway` trong `tileset_1.collision` tạo platform **rắn** (`APlatform::Init(..., bInHard)`), ngược với comment trong file đó; công cụ làm theo code.
+  - Chấm đạt bằng tín hiệu của game: script có `expect_coverage Mario.RandomGadget`, và không được chết hay đổi dạng trước đó. Đường đi bị cắt ngắn thì báo FAIL (đã thử).
+  - Còn mở (theo review): mô hình dùng double; nếu một màn mới hay fail ở `--verify` vì đường đi sát mép thì giả lập float32, hoặc thử đường đi kế tiếp.
+  - `HiddenButton` và `Teleport` không phải khối rắn (nút chỉ hiện khi gạch mở ra; ống là trigger không chặn). Lưu ý: role `platform-end-oneway` trong `tileset_1.collision` tạo platform **rắn** (`APlatform::Init(..., bInHard)`), ngược với comment trong file đó; công cụ làm theo code.
 - **Cờ dòng lệnh của Phase 7** (chạy automation mặc định tắt hết, để test không phụ thuộc máy): `--save-game <file>`, `--input-ini <file>`, `--sound`, `--fade`, `--overlay` (lớp tối khi pause / game over); chơi thường: `--mute`. Chơi thường (không script, không `--record` / `--statelog`) mới đọc `Saved/SaveGame.json` và `Content/Config/Input.ini`.
 
 ### Đọc golden

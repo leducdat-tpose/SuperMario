@@ -39,9 +39,9 @@ SOLID_OBJECTS = {
     "GoldBrick": (16, 16),
     "LuckyBox": (16, 16),
     "LuckyBoxMushroom": (16, 16),
-    "Teleport": (32, 16),
 }
-# Not solid at the start: the hidden button appears only when a brick reveals it.
+# Not solid: the hidden button (its box is off until a brick reveals it) and the teleport, a
+# non-blocking trigger (sitting on it moves the player; ATeleport bBlocking = false).
 BUMPABLE = {"LuckyBox", "LuckyBoxMushroom", "Brick", "GoldBrick"}
 ENEMIES = {"Goomba", "ParaGoomba", "Koopas", "ParaKoopas", "PiranhaPlant", "PiranhaPlantNoShoot"}
 
@@ -108,8 +108,8 @@ def load(scene_path):
 def _load_tiles(level, map_path, cols, rows, roles):
     with open(map_path, encoding="latin-1") as f:
         grid = [[int(n) for n in line.split()] for line in f if line.strip()]
+    begin = None        # kept across rows, like ULevel::LoadObjectsFromMap
     for i in range(min(rows, len(grid))):
-        begin = None
         length = 0
         for j in range(min(cols, len(grid[i]))):
             role = roles.get(grid[i][j])
@@ -143,9 +143,10 @@ def _add_object(level, tok):
         level.solids.append(box)
         if name in BUMPABLE:
             level.bumpables.append(box)
-        if name == "Teleport" and len(tok) >= 9:
-            n = [float(v) for v in tok[3:9]]
-            level.pipes.append((box, (n[0], n[1], n[2], n[3]), (n[4], n[5])))
+    elif name == "Teleport":
+        box = centred(x, y, 32, 16, "trigger", name)
+        n = [float(v) for v in tok[3:9]] if len(tok) >= 9 else None
+        level.pipes.append((box, tuple(n[:4]) if n else None, tuple(n[4:]) if n else None))
     elif name == "Platform" and len(tok) >= 6:
         cw, ch, length = float(tok[3]), float(tok[4]), int(tok[5])
         l, t = x - cw / 2, y - ch / 2

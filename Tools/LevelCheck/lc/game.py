@@ -2,8 +2,9 @@
 
 The path becomes a script: the same start as the regression scripts (title, world map, level 1),
 then "clearenemies" (the model has no enemies), a wait until the player stands, then one press /
-release per key change of the path and waits in between. The game writes a state log; the run
-passes when the player touches the goal box and the level ends without a death.
+release per key change of the path and waits in between, and "expect_coverage
+Mario.RandomGadget". The run passes when the game itself reports the goal collected (the coverage
+line of its log, not a box test on logged positions), with no death and no change of form before it.
 """
 
 import os
@@ -27,7 +28,7 @@ hold S 2            # enter level 1
 wait 2
 clearenemies
 wait {settle}
-"""
+expect_coverage Mario.RandomGadget"""
 
 KEYS = (("left", "LEFT"), ("right", "RIGHT"), ("run", "A"), ("jump", "S"))
 
@@ -63,6 +64,7 @@ def find_exe(config="Debug"):
 
 
 def run_script(script_text, out_dir, name, config="Debug", timeout=300):
+    out_dir = os.path.abspath(out_dir)     # the game runs in SuperMario/
     os.makedirs(out_dir, exist_ok=True)
     script = os.path.join(out_dir, name + ".txt")
     state = os.path.join(out_dir, name + ".state")
@@ -74,24 +76,25 @@ def run_script(script_text, out_dir, name, config="Debug", timeout=300):
     return code, script, state, log
 
 
-def judge(level, state_path, log_path, scene_id, form_size=(13, 12)):
-    """(passed, message): the goal touched in the level, and no death before it."""
+def judge(level, state_path, log_path, scene_id, form_level=1):
+    """(passed, message): the game reported the goal collected, no death and no change of form."""
     states = read_states(state_path)
-    w, h = form_size
-    g = level.goal
-    lives = None
+    log = open(log_path, encoding="latin-1").read() if os.path.exists(log_path) else ""
+    collected = re.search(r"\[COVERAGE\] Mario\.RandomGadget (\d+)", log)
+    first = None
     for n in sorted(states):
         s = states[n]
         if s["scene"] != scene_id:
             continue
+        if first is None:
+            first = n
         if s["st"] == -10:
             return False, "the player died at frame %d (%.1f, %.1f)" % (n, s["x"], s["y"])
-        l, t = s["x"] - w // 2, s["y"] - h // 2
-        if g is not None and g.l <= l + w and l <= g.r and g.t <= t + h and t <= g.b:
-            return True, "goal touched at frame %d (%.1f, %.1f)" % (n, s["x"], s["y"])
-    last = states[max(states)] if states else None
-    where = "(%.1f, %.1f)" % (last["x"], last["y"]) if last and "x" in last else "?"
-    errors = ""
-    if os.path.exists(log_path):
-        errors = "; ".join(l.strip() for l in open(log_path, encoding="latin-1") if "[ERROR]" in l)
-    return False, "the goal was not reached; last position %s %s" % (where, errors)
+        if s["lv"] != form_level and n > first:
+            return False, "the form changed at frame %d (level %d): the model does not cover it" % (n, s["lv"])
+    if collected and int(collected.group(1)) > 0:
+        return True, "the game collected the goal (coverage Mario.RandomGadget %s)" % collected.group(1)
+    inside = [states[n] for n in sorted(states) if states[n]["scene"] == scene_id]
+    where = "(%.1f, %.1f)" % (inside[-1]["x"], inside[-1]["y"]) if inside else "?"
+    errors = "; ".join(l.strip() for l in log.splitlines() if "[ERROR]" in l)
+    return False, "the goal was not collected; last position in the level %s %s" % (where, errors)

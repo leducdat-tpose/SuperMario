@@ -78,9 +78,9 @@ def run_move(world, s, move, on_frame):
 
 
 def explore(world, start, max_nodes=200000, for_path=False):
-    coarse = not for_path
     """Best-first over standing positions by frames from the start. for_path: moves that bump a
     box are not taken (the path to the goal must not depend on what a box releases)."""
+    coarse = not for_path
     level = world.level
     res = Result()
     s = start.copy()
