@@ -1,3 +1,4 @@
+#include "InputConfig.h"
 #include "SaveGame.h"
 #include <unordered_set>
 #include <climits>
@@ -413,6 +414,7 @@ void ULevel::Load()
 	// The rules (no debug id), then the player's controller (no debug id); it possesses the player below.
 	playerController = world->SpawnActor<APlatformerPlayerController>();
 	APlatformerPlayerController::MakeDefaultInputMap(playerController->GetInputMap());
+	FInputConfig::Get().ApplyTo(playerController->GetInputMap());	// Content/Config/Input.ini (GameEngine reports its problems)
 	playerController->InitInput();
 	world->bOrderByKey = true;	// update, collision targets and drawing by order key
 	// Actors more than 300 px (horizontally) from the player wait (the update range of the original game code).

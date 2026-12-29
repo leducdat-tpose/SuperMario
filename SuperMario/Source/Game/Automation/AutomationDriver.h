@@ -88,6 +88,8 @@ public:
 	bool IsHidden() const { return bHidden; }
 	// --save-game <path>: tests use this save file even in a scripted run (empty: none given).
 	const std::wstring& GetSaveGamePath() const { return SaveGamePath; }
+	// --input-ini <path>: tests use these key bindings even in a scripted run (empty: none given).
+	const std::wstring& GetInputConfigPath() const { return InputConfigPath; }
 	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
 	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
@@ -130,6 +132,7 @@ private:
 	bool bActive = false;
 	bool bHidden = false;
 	std::wstring SaveGamePath;
+	std::wstring InputConfigPath;
 	bool bFinished = false;
 	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;

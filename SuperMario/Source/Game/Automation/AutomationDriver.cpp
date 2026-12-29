@@ -13,6 +13,7 @@
 #include "Level.h"
 #include "PlayerCharacter.h"
 #include "DataManager.h"
+#include "InputKeys.h"
 #include "InputRecorder.h"
 #include "StateLog.h"
 #include "DebugOverlay.h"
@@ -82,6 +83,7 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--frame-ms" && i + 1 < Argc) SimulatedFrameMs = (DWORD)_wtoi(Argv[++i]);
 		else if (Arg == L"--hidden") bHidden = true;
 		else if (Arg == L"--save-game" && i + 1 < Argc) SaveGamePath = Argv[++i];
+		else if (Arg == L"--input-ini" && i + 1 < Argc) InputConfigPath = Argv[++i];
 	}
 	LocalFree(Argv);
 
@@ -653,22 +655,5 @@ void FAutomationDriver::Log(const char* Fmt, ...)
 
 int FAutomationDriver::ParseKey(const std::string& Name)
 {
-	struct FKeyName { const char* Name; int Code; };
-	static const FKeyName Keys[] = {
-		{ "LEFT", DIK_LEFT }, { "RIGHT", DIK_RIGHT }, { "UP", DIK_UP }, { "DOWN", DIK_DOWN },
-		{ "A", DIK_A }, { "S", DIK_S }, { "W", DIK_W }, { "R", DIK_R }, { "P", DIK_P },
-		{ "U", DIK_U }, { "T", DIK_T }, { "I", DIK_I }, { "O", DIK_O },
-		{ "0", DIK_0 }, { "1", DIK_1 }, { "2", DIK_2 }, { "3", DIK_3 }, { "4", DIK_4 },
-		{ "5", DIK_5 }, { "6", DIK_6 }, { "7", DIK_7 }, { "8", DIK_8 }, { "9", DIK_9 },
-	};
-	for (const FKeyName& Key : Keys)
-	{
-		if (_stricmp(Key.Name, Name.c_str()) == 0) return Key.Code;
-	}
-	if (_strnicmp(Name.c_str(), "dik:", 4) == 0)
-	{
-		int Code = atoi(Name.c_str() + 4);
-		if (Code > 0 && Code < 256) return Code;
-	}
-	return -1;
+	return FInputKeys::FromName(Name);	// the same names as Content/Config/Input.ini
 }

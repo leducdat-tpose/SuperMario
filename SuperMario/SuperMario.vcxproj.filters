@@ -138,6 +138,12 @@
     <ClInclude Include="Source\Engine\Input\InputComponent.h">
       <Filter>Source\Engine\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Input\InputConfig.h">
+      <Filter>Source\Engine\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Input\InputKeys.h">
+      <Filter>Source\Engine\Input</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Input\InputMap.h">
       <Filter>Source\Engine\Input</Filter>
     </ClInclude>
@@ -355,6 +361,12 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp">
       <Filter>Source\Engine\GameFramework</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Input\InputConfig.cpp">
+      <Filter>Source\Engine\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Input\InputKeys.cpp">
+      <Filter>Source\Engine\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Input\InputMap.cpp">
       <Filter>Source\Engine\Input</Filter>

@@ -101,6 +101,8 @@
     <ClInclude Include="Source\Engine\GameFramework\Object.h" />
     <ClInclude Include="Source\Engine\GameFramework\Pawn.h" />
     <ClInclude Include="Source\Engine\Input\InputComponent.h" />
+    <ClInclude Include="Source\Engine\Input\InputConfig.h" />
+    <ClInclude Include="Source\Engine\Input\InputKeys.h" />
     <ClInclude Include="Source\Engine\Input\InputMap.h" />
     <ClInclude Include="Source\Engine\Physics\CollisionSystem.h" />
     <ClInclude Include="Source\Engine\Tests\EngineTests.h" />
@@ -175,6 +177,8 @@
     <ClCompile Include="Source\Engine\GameFramework\Controller.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\Pawn.cpp" />
     <ClCompile Include="Source\Engine\GameFramework\SceneComponent.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputConfig.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputKeys.cpp" />
     <ClCompile Include="Source\Engine\Input\InputMap.cpp" />
     <ClCompile Include="Source\Engine\Launch\main.cpp" />
     <ClCompile Include="Source\Engine\Physics\CollisionSystem.cpp" />

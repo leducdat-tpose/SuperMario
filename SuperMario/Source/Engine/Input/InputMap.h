@@ -12,7 +12,14 @@
 class FInputMap
 {
 public:
+	// A mapping on NoKey keeps an action known (bound) while no key triggers it.
+	static constexpr int NoKey = -1;
+
 	void AddMapping(const std::string& Action, int Key);
+	// Replaces Action's keys, keeping its place in the mapping order (no keys: mapped on NoKey).
+	void SetActionKeys(const std::string& Action, const std::vector<int>& Keys);
+	// Action's keys in mapping order (NoKey left out).
+	std::vector<int> GetKeysForAction(const std::string& Action) const;
 	void Clear() { Mappings.clear(); }
 
 	// The actions Key triggers, in mapping order.

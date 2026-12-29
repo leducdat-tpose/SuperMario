@@ -6,6 +6,9 @@
 
 #include "BoxComponent.h"
 #include "Delegate.h"
+#include "InputConfig.h"
+#include "InputKeys.h"
+#include "InputMap.h"
 #include "MathTypes.h"
 #include "TimerManager.h"
 #include "World.h"
@@ -515,6 +518,43 @@ namespace
 		World.Tick(64.0f);
 		CHECK(Fired == 1);
 	}
+
+	// ---------------------------------------------------------------- input
+
+	void TestInputKeys()
+	{
+		CHECK(FInputKeys::FromName("space") == FInputKeys::FromName("SPACE") && FInputKeys::FromName("SPACE") > 0);
+		CHECK(FInputKeys::FromName("dik:57") == 57);
+		CHECK(FInputKeys::FromName("dik:5x") == -1 && FInputKeys::FromName("dik:0") == -1);
+		CHECK(FInputKeys::FromName("NOPE") == -1);
+		CHECK(FInputKeys::FromName(FInputKeys::ToName(FInputKeys::FromName("F5"))) == FInputKeys::FromName("F5"));
+		CHECK(FInputKeys::ToName(200 + 50) == "dik:250");
+	}
+
+	void TestInputConfig()
+	{
+		const int Space = FInputKeys::FromName("SPACE"), S = FInputKeys::FromName("S"), A = FInputKeys::FromName("A");
+		const int Z = FInputKeys::FromName("Z"), W = FInputKeys::FromName("W");
+		FInputMap Map;
+		Map.AddMapping("Jump", S);
+		Map.AddMapping("Run", A);
+		Map.AddMapping("Start", W);
+		Map.AddMapping("Up", W);
+		FInputConfig Config;
+		Config.LoadText("; comment\n[Other]\nJump=Q\n[ActionMappings]\nJump = SPACE, S ; two keys\nRun=Z\nRun=Z, NOPE\nStart=\nFly=A\nbroken\nUp=NOPE\n");
+		CHECK(Config.GetErrors().size() == 4);	// [Other], NOPE, broken, NOPE
+		std::vector<std::string> Errors;
+		Config.ApplyTo(Map, &Errors);
+		CHECK(Errors.size() == 1);	// Fly is not an action
+		CHECK((Map.GetKeysForAction("Jump") == std::vector<int>{ Space, S }));
+		CHECK((Map.GetKeysForAction("Run") == std::vector<int>{ Z }));
+		CHECK(Map.GetKeysForAction("Start").empty() && Map.HasAction("Start"));
+		CHECK((Map.GetActions() == std::vector<std::string>{ "Jump", "Run", "Start", "Up" }));	// order kept
+		CHECK((Map.GetActionsForKey(W) == std::vector<std::string>{ "Up" }));	// Up=NOPE kept W
+		CHECK(Map.GetActionsForKey(A).empty());
+		CHECK(Map.GetActionsForKey(FInputMap::NoKey).empty());
+		CHECK(!Map.IsActionDown("Start", [](int) { return true; }));
+	}
 }
 
 int RunEngineTests(FILE* Out)
@@ -538,6 +578,8 @@ int RunEngineTests(FILE* Out)
 	TestAttachment();
 	TestWorldTimers();
 	TestInterleavedStep();
+	TestInputKeys();
+	TestInputConfig();
 
 	fprintf(GOut, "%s: %d checks, %d failed\n", GFailures == 0 ? "PASS" : "FAIL", GChecks, GFailures);
 	return GFailures == 0 ? 0 : 1;

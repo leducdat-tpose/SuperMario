@@ -16,6 +16,9 @@
 #include "DebugOverlay.h"
 #include "InputRecorder.h"
 #include "StateLog.h"
+#include "InputConfig.h"
+#include "InputMap.h"
+#include "PlatformerPlayerController.h"
 #include "SaveGame.h"
 #include "AssetIDs.h"
 
@@ -89,6 +92,30 @@ static HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth,
 	return hWnd;
 }
 
+// Key bindings from Content/Config/Input.ini over the defaults. Like the save game, only a normal
+// interactive run reads it (scripts and replays name the default keys), unless --input-ini names one.
+static void LoadInputConfig(FAutomationDriver* Automation, bool bNormalRun)
+{
+	FInputConfig& Config = FInputConfig::Get();
+	std::wstring Path = Automation->GetInputConfigPath();
+	if (Path.empty())
+	{
+		if (!bNormalRun) return;
+		Path = L"Content/Config/Input.ini";
+	}
+	if (!Config.LoadFile(Path))
+	{
+		if (!Automation->GetInputConfigPath().empty()) DebugOut(L"[ERROR] Cannot read %s\n", Path.c_str());
+		return;	// no file: the default keys
+	}
+	FInputMap Defaults;
+	APlatformerPlayerController::MakeDefaultInputMap(Defaults);
+	std::vector<std::string> Errors = Config.GetErrors();
+	Config.ApplyTo(Defaults, &Errors);
+	for (const std::string& Error : Errors) DebugOut(L"[WARNING] %s: %hs\n", Path.c_str(), Error.c_str());
+	DebugOut(L"[INFO] Key bindings from %s\n", Path.c_str());
+}
+
 int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 {
 	FAutomationDriver* automation = FAutomationDriver::Get();
@@ -118,12 +145,15 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 	FInputSystem::Get().Init(hWnd, hInstance);
 	FInputSystem::Get().InitKeyboard();
 
-	UGameInstance::Get().Load(L"mario-sample.txt");
-	// Only a normal interactive run reads and writes the save game (runs and replays start from the
-	// defaults), unless --save-game names a file for a test.
+	// Only a normal interactive run uses the save game and Input.ini (scripts, recordings and replays
+	// start from the defaults), unless --save-game or --input-ini names a file for a test.
 	if (!automation->GetSaveGamePath().empty()) FSaveGame::Path = automation->GetSaveGamePath();
-	FSaveGame::bEnabled = !automation->GetSaveGamePath().empty() || automationInit == EAutomationInit::NotRequested && !FInputRecorder::Get()->IsRecording() && !FStateLog::Get()->IsOpen();
+	bool bNormalRun = automationInit == EAutomationInit::NotRequested && !FInputRecorder::Get()->IsRecording() && !FStateLog::Get()->IsOpen();
+	FSaveGame::bEnabled = bNormalRun || !automation->GetSaveGamePath().empty();
 	FSaveGame::Load();
+	LoadInputConfig(automation, bNormalRun);
+	// Opens the start level: the save game and the key bindings are ready before it.
+	UGameInstance::Get().Load(L"mario-sample.txt");
 
 	// Size the window so its client area is exactly the view at VIEW_SCALE (sharp integer scaling).
 	RECT windowRect = { 0, 0, VIEW_WIDTH * viewScale, VIEW_HEIGHT * viewScale };
