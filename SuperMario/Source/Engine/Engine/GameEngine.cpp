@@ -19,6 +19,7 @@
 #include "InputConfig.h"
 #include "InputMap.h"
 #include "PlatformerPlayerController.h"
+#include "AudioSystem.h"
 #include "SaveGame.h"
 #include "AssetIDs.h"
 
@@ -152,6 +153,9 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 	FSaveGame::bEnabled = bNormalRun || !automation->GetSaveGamePath().empty();
 	FSaveGame::Load();
 	LoadInputConfig(automation, bNormalRun);
+	// Sound in interactive play (a recording is still interactive play); in automation runs only with --sound.
+	bool bSound = automationInit == EAutomationInit::NotRequested ? !automation->IsMuted() : automation->WantsSound();
+	if (bSound) FAudioSystem::Get().Init(L"Content/Audio");
 	// Opens the start level: the save game and the key bindings are ready before it.
 	UGameInstance::Get().Load(L"mario-sample.txt");
 
@@ -165,6 +169,7 @@ int UGameEngine::Init(HINSTANCE hInstance, int nCmdShow)
 
 void UGameEngine::Shutdown()
 {
+	FAudioSystem::Get().Shutdown();
 	FAutomationDriver::Get()->Shutdown();
 }
 

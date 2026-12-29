@@ -84,6 +84,8 @@ EAutomationInit FAutomationDriver::InitFromCommandLine()
 		else if (Arg == L"--hidden") bHidden = true;
 		else if (Arg == L"--save-game" && i + 1 < Argc) SaveGamePath = Argv[++i];
 		else if (Arg == L"--input-ini" && i + 1 < Argc) InputConfigPath = Argv[++i];
+		else if (Arg == L"--mute") bMuted = true;
+		else if (Arg == L"--sound") bSound = true;
 	}
 	LocalFree(Argv);
 

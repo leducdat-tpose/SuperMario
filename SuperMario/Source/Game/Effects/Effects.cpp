@@ -1,4 +1,5 @@
 #include "Effects.h"
+#include "AudioSystem.h"
 #include "FlipbookComponent.h"
 
 #include <cstdlib>
@@ -115,7 +116,10 @@ void AEffects::Play(float X, float Y, int InType, int InPoint, float InAx, float
 	if (Type == EFFECT_TYPE_POINT && Point != 0)
 		CDataManager::getInstance()->AddPoint(Point);
 	else if (Type == EFFECT_TYPE_1UP)
+	{
 		CDataManager::getInstance()->AddLife(1);
+		FAudioSystem::Get().Play("OneUp");
+	}
 }
 
 FEffectPool& FEffectPool::Get()
@@ -156,6 +160,7 @@ void FEffectPool::Play(float X, float Y, int Type, int Point, float Ax, float Ay
 
 void FEffectPool::SpawnBrickCrumbs(float X, float Y)
 {
+	FAudioSystem::Get().Play("Break");
 	for (int i = 0; i < 4; i++) Play(X, Y, EFFECT_TYPE_BREAK_BRICK, 0);
 }
 

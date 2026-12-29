@@ -91,6 +91,10 @@ public:
 	const std::wstring& GetSaveGamePath() const { return SaveGamePath; }
 	// --input-ini <path>: tests use these key bindings even in a scripted run (empty: none given).
 	const std::wstring& GetInputConfigPath() const { return InputConfigPath; }
+	// --mute: no sound in a normal run (automation runs never have sound).
+	bool IsMuted() const { return bMuted; }
+	// --sound: sound also in a scripted run (to test the audio; it never changes the game).
+	bool WantsSound() const { return bSound; }
 	// Non-zero: simulate rendered frames of this length through the accumulator loop (test the loop).
 	DWORD GetSimulatedFrameMs() const { return SimulatedFrameMs; }
 	void Shutdown();
@@ -134,6 +138,8 @@ private:
 	bool bHidden = false;
 	std::wstring SaveGamePath;
 	std::wstring InputConfigPath;
+	bool bMuted = false;
+	bool bSound = false;
 	bool bFinished = false;
 	DWORD SimulatedFrameMs = 0;
 	std::vector<FCommand> Commands;

@@ -7,6 +7,9 @@
     <Filter Include="Source\Engine">
       <UniqueIdentifier>{f408f05b-5977-5bd4-8456-81cdef9cd6cd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Audio">
+      <UniqueIdentifier>{2405e9ff-5781-5231-82f8-9c480e5927c6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Components">
       <UniqueIdentifier>{d9326482-f495-58ba-83db-d50fd3f632f2}</UniqueIdentifier>
     </Filter>
@@ -78,6 +81,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Engine\Audio\AudioSystem.h">
+      <Filter>Source\Engine\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Components\BoxComponent.h">
       <Filter>Source\Engine\Components</Filter>
     </ClInclude>
@@ -338,6 +344,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Engine\Audio\AudioSystem.cpp">
+      <Filter>Source\Engine\Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Components\PlatformerMovementComponent.cpp">
       <Filter>Source\Engine\Components</Filter>
     </ClCompile>

@@ -1,4 +1,5 @@
 #include "Koopas.h"
+#include "AudioSystem.h"
 #include "FlipbookComponent.h"
 
 #include "Animations.h"
@@ -224,6 +225,7 @@ void AKoopas::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 		bWings = false;
 		SetState(KOOPAS_STATE_WALKING_LEFT);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+		FAudioSystem::Get().Play("Stomp");
 	}
 	else if ((State != KOOPAS_STATE_HIDE && State != KOOPAS_STATE_HIDE_FLIP) || State == KOOPAS_STATE_HIDE_MOVING)
 	{
@@ -232,6 +234,7 @@ void AKoopas::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 		FVector2D Location = GetActorLocation();
 		FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+		FAudioSystem::Get().Play("Stomp");
 	}
 	else if (State == KOOPAS_STATE_HIDE || State == KOOPAS_STATE_HIDE_FLIP)
 	{

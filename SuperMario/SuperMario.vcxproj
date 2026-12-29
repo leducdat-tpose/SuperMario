@@ -45,7 +45,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Gameplay;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Render;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Audio;$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Gameplay;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Render;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
@@ -60,7 +60,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Gameplay;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Render;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Engine\Audio;$(ProjectDir)Source\Engine\Components;$(ProjectDir)Source\Engine\Core;$(ProjectDir)Source\Engine\Engine;$(ProjectDir)Source\Engine\GameFramework;$(ProjectDir)Source\Engine\Input;$(ProjectDir)Source\Engine\Launch;$(ProjectDir)Source\Engine\Physics;$(ProjectDir)Source\Engine\Tests;$(ProjectDir)Source\Engine\World;$(ProjectDir)Source\Game\Actors;$(ProjectDir)Source\Game\Assets;$(ProjectDir)Source\Game\Automation;$(ProjectDir)Source\Game\Effects;$(ProjectDir)Source\Game\Enemies;$(ProjectDir)Source\Game\Gameplay;$(ProjectDir)Source\Game\Items;$(ProjectDir)Source\Game\Legacy;$(ProjectDir)Source\Game\Level;$(ProjectDir)Source\Game\Player;$(ProjectDir)Source\Game\Render;$(ProjectDir)Source\Game\UI;$(ProjectDir)Source\Game\WorldMap;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <AdditionalOptions>/w14263 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -81,6 +81,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Engine\Audio\AudioSystem.h" />
     <ClInclude Include="Source\Engine\Components\BoxComponent.h" />
     <ClInclude Include="Source\Engine\Components\PlatformerMovementComponent.h" />
     <ClInclude Include="Source\Engine\Core\Coverage.h" />
@@ -169,6 +170,7 @@
     <ClInclude Include="Source\Game\WorldMap\IntroScene.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Engine\Audio\AudioSystem.cpp" />
     <ClCompile Include="Source\Engine\Components\PlatformerMovementComponent.cpp" />
     <ClCompile Include="Source\Engine\Core\Json.cpp" />
     <ClCompile Include="Source\Engine\Core\Log.cpp" />

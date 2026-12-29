@@ -1,4 +1,5 @@
 #include "RandomGadget.h"
+#include "AudioSystem.h"
 #include "FlipbookComponent.h"
 
 #include <random>
@@ -58,6 +59,7 @@ void ARandomGadget::CollectGadget()
 	DeleteStartMs = FGameClock::NowMs();
 	CDataManager::getInstance()->SetIsFinishStage(UGameInstance::Get().GetCurrentLevel()->GetId(), true);
 	CDataManager::getInstance()->UpdateGadget(Collected);
+	FAudioSystem::Get().Play("Clear");
 }
 
 // Moved from CMario::OnCollisionWithRandomGadget, by way of CRandomGadget.

@@ -1,4 +1,5 @@
 #include "PlatformerPlayerController.h"
+#include "AudioSystem.h"
 #include "InputKeys.h"
 
 #include <algorithm>
@@ -127,6 +128,7 @@ void APlatformerPlayerController::OnPressed(const std::string& Action)
 	{
 		// Pausing stops the world in ULevel::Update and the game clock in UGameEngine.
 		UGameInstance::Get().PauseGame();
+		FAudioSystem::Get().Play("Pause");
 		if (UGameInstance::Get().GetIsPauseGame() != 1)
 		{
 			// Resumed: deliver the releases that happened during the pause.

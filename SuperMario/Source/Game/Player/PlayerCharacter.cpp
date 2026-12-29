@@ -1,4 +1,5 @@
 #include "PlayerCharacter.h"
+#include "AudioSystem.h"
 #include "FlipbookComponent.h"
 
 #include <cmath>
@@ -182,6 +183,7 @@ void APlayerCharacter::CollectCoin()
 {
 	Coin++;
 	CDataManager::getInstance()->AddCoin(1);
+	FAudioSystem::Get().Play("Coin");
 }
 
 void APlayerCharacter::Render() const
@@ -266,6 +268,7 @@ void APlayerCharacter::SetState(int InState)
 				if (IsRunningSpeed(V.X)) V.Y = -MARIO_JUMP_RUN_SPEED_Y;
 				else V.Y = -MARIO_JUMP_SPEED_Y;
 				if (Form->HasTail()) AllowToFly();
+				FAudioSystem::Get().Play("Jump");
 			}
 			else
 			{
@@ -301,6 +304,7 @@ void APlayerCharacter::SetState(int InState)
 	case MARIO_STATE_IDLE:
 		break;
 	case MARIO_STATE_DIE:
+		FAudioSystem::Get().Play("Die");
 		V.Y = -MARIO_JUMP_DEFLECT_SPEED;
 		V.X = 0;
 		Accel.X = 0;
@@ -309,6 +313,7 @@ void APlayerCharacter::SetState(int InState)
 		else LOG(LogMario, Error, "died without an APlatformerGameMode: no life lost, no return to the map");
 		break;
 	case MARIO_STATE_KICK:
+		FAudioSystem::Get().Play("Kick");
 		bKick = true;
 		KickStartMs = FGameClock::NowMs();
 		break;
@@ -329,6 +334,7 @@ void APlayerCharacter::SetLevel(int InLevel)
 		LOG(LogMario, Error, "SetLevel: unknown level %d", InLevel);
 		return;
 	}
+	if (InLevel != Level) FAudioSystem::Get().Play(InLevel > Level ? "PowerUp" : "PowerDown");
 	// Adjust position to avoid falling off platform
 	if (Level == MARIO_LEVEL_SMALL) MoveBy(0, -(MARIO_BIG_BBOX_HEIGHT - MARIO_SMALL_BBOX_HEIGHT) / 2);
 	if (Level == MARIO_LEVEL_SMALL && InLevel == MARIO_LEVEL_BIG)

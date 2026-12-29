@@ -1,4 +1,5 @@
 #include "Goomba.h"
+#include "AudioSystem.h"
 #include "FlipbookComponent.h"
 
 #include "Animations.h"
@@ -146,6 +147,7 @@ void AGoomba::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 		bWings = false;
 		SetState(GOOMBA_STATE_WALKING);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+		FAudioSystem::Get().Play("Stomp");
 	}
 	else if (State != GOOMBA_STATE_DIE)
 	{
@@ -154,6 +156,7 @@ void AGoomba::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 		FEffectPool::Get().Play(Location.X, Location.Y, EFFECT_TYPE_POINT, 100);
 		SetState(GOOMBA_STATE_DIE);
 		Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
+		FAudioSystem::Get().Play("Stomp");
 	}
 	else COVERAGE("Mario.Goomba.StompDying");	// already squashed: no bounce, no points
 }
