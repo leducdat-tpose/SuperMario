@@ -22,6 +22,8 @@
 #include "Log.h"
 #include "Coverage.h"
 #include "World.h"
+#include "Casts.h"
+#include "GameplayActor.h"
 
 FAutomationDriver* FAutomationDriver::Instance = nullptr;
 
@@ -356,7 +358,7 @@ void FAutomationDriver::Execute(const FCommand& Command)
 bool FAutomationDriver::IsAction(const std::string& Name)
 {
 	return Name == "teleport" || Name == "kill" || Name == "setlevel" || Name == "bbox" || Name == "overlay"
-		|| Name == "spawnprobe" || Name == "spawnrunner" || Name == "place";
+		|| Name == "spawnprobe" || Name == "spawnrunner" || Name == "place" || Name == "clearenemies";
 }
 
 // Type name as the state log writes it: no "class " and no C/A prefix ("CKoopas" -> "Koopas").
@@ -478,6 +480,21 @@ void FAutomationDriver::ExecuteAction(const FCommand& Command)
 		Found->Actor->SetActorLocation(FVector2D(X, Y));
 		Found->Actor->SetDebugVelocity(FVector2D(Vx, Vy));
 		Log("[INFO] frame %d place %d at %s,%s", Frame, Id, Arg(1).c_str(), Arg(2).c_str());
+		return;
+	}
+	if (Command.Name == "clearenemies")
+	{
+		// clearenemies: every enemy leaves the level (Tools/LevelCheck checks the geometry alone).
+		UWorld* World = Scene != nullptr ? Scene->GetWorld() : nullptr;
+		int Count = 0;
+		if (World != nullptr)
+		{
+			World->ForEachActor([&Count](AActor* Actor)
+			{
+				if (Cast<AEnemyBase>(Actor) != nullptr) { Actor->Destroy(); Count++; }
+			});
+		}
+		Log("[INFO] frame %d clearenemies: %d removed", Frame, Count);
 		return;
 	}
 	if (Command.Name == "spawnrunner")

@@ -40,6 +40,12 @@ python Tools\Automation\run_tests.py
   4. `ATitleGameMode::CountsLevelTime()` = false. Màn tiêu đề không có HUD nên trước đây đồng hồ không chạy; giờ đồng hồ thuộc game state (có ở mọi màn), nên phải tắt rõ ràng.
   5. Bỏ `time` / `UpdatePlayTime` / `SaveData` (chỉ ghi, không ai đọc) và `startInit` / `Unload` (không ai gọi). `IsLevelFinished` không còn chèn khoá như `operator[]` cũ; save chỉ ghi màn có `true` nên file không đổi.
   6. Macro `GADGET_*` / `DEFAULT_LIFE` … chuyển sang `PlatformerGameInstance.h`, giữ tên. Đổi sang enum để sau.
+- **Kiểm tra màn chơi** (`Tools/LevelCheck/level_check.py`, chi tiết ở docstring của file):
+  - `python Tools/LevelCheck/level_check.py SuperMario/scene01.txt --verify`: tìm đường tới đích bằng mô hình di chuyển (port từ `APlayerCharacter` + `FCollisionSystem`), quét mọi chỗ đứng tới được, rồi chạy đường đó trong game bằng automation (lệnh `clearenemies`, không có kẻ địch) và đọc statelog.
+  - Kết quả và ảnh ở `Saved/LevelCheck/<scene>.txt` / `.png`. Màn 1 (dạng nhỏ): đường đi 853 frame, PASS trong game; xu trên trời (cần bay) và phòng bí mật (cần ngồi vào ống) không tới được, đúng như mong đợi.
+  - `--calibrate`: so mô hình với log của `run_tests.py` (chạy test trước): 98,8% bước khớp tới 0,01 px; phần lệch là pause, tự đi sau đích, frame đầu màn.
+  - Chưa mô hình: kẻ địch, power-up, đuôi (bay), ngồi / ống, platform di chuyển. Mô hình dùng double, game dùng float: lệch ~0,01 px sau vài trăm bước, nên đường đi luôn phải được kiểm bằng `--verify`.
+  - `HiddenButton` không phải khối rắn lúc đầu (chỉ hiện khi gạch mở ra). Lưu ý: role `platform-end-oneway` trong `tileset_1.collision` tạo platform **rắn** (`APlatform::Init(..., bInHard)`), ngược với comment trong file đó; công cụ làm theo code.
 - **Cờ dòng lệnh của Phase 7** (chạy automation mặc định tắt hết, để test không phụ thuộc máy): `--save-game <file>`, `--input-ini <file>`, `--sound`, `--fade`, `--overlay` (lớp tối khi pause / game over); chơi thường: `--mute`. Chơi thường (không script, không `--record` / `--statelog`) mới đọc `Saved/SaveGame.json` và `Content/Config/Input.ini`.
 
 ### Đọc golden
@@ -79,6 +85,7 @@ Cơ chế quan trọng:
 
 ## 6. Việc tiếp theo
 
+0. Màn và kẻ địch mới của riêng game (người dùng duyệt ngày 2026-12-29; không dựa trên bố cục màn của game gốc): xong công cụ kiểm tra màn (`Tools/LevelCheck`). Tiếp: một màn mới tự thiết kế có replay đi hết màn (thêm vào `run_tests.py`), rồi 2–3 kẻ địch mới (hành vi riêng, art CC0 hoặc tự vẽ; hỏi trước khi tải file), sau đó tuỳ chọn bộ sinh màn đi qua cùng bộ kiểm tra. Mở rộng mô hình: dạng lớn + ngồi vào ống, đuôi.
 0. Phase 7 xong. Người dùng cần thử bằng tay: bàn phím thật, tay cầm thật, nghe âm thanh (agent không làm được).
 1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
 2. Phase 6 — còn lại: `AWorldMapNode` thay `CPath`; bước 2 tuỳ chọn (Tiled).
