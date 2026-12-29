@@ -4,6 +4,7 @@
 #include <vector>
 #include <unordered_map>
 
+#include "Delegate.h"
 #include "debug.h"
 #include "Level.h"
 
@@ -36,7 +37,9 @@ private:
 	{
 	}
 public:
-	int changeAlert;
+	// Broadcast after a change (the HUD listens): world, coins, lives or points; the cards.
+	TMulticastDelegate<void()> OnProgressChanged;
+	TMulticastDelegate<void()> OnCardsChanged;
 	static CDataManager* getInstance()
 	{
 		if (instance == NULL)
@@ -70,9 +73,9 @@ public:
 	void GetData(int& id_world, int& coin, int& life, int& point, vector<int>& gadgets);
 	void SaveData(int coin, int life, int point, int time);
 	void ResetData();
-	void UpdateIdWorld(int id_world) { this->id_world = id_world; }
-	void AddPoint(int point) { this->point += point; }
-	void AddCoin(int coin) { this->coin += coin; }
+	void UpdateIdWorld(int id_world) { this->id_world = id_world; OnProgressChanged.Broadcast(); }
+	void AddPoint(int point) { this->point += point; OnProgressChanged.Broadcast(); }
+	void AddCoin(int coin) { this->coin += coin; OnProgressChanged.Broadcast(); }
 	void AddLife(int life) { 
 		this->life += life;
 		if (this->life < 0)
@@ -80,6 +83,7 @@ public:
 			UGameInstance::Get().SetIsGameOver(1);
 			this->life = 0;
 		}
+		OnProgressChanged.Broadcast();
 	}
 	void UpdatePlayTime(int time) { this->time = time; }
 	void UpdateGadget(int index);
@@ -100,10 +104,11 @@ public:
 		life = InLife;
 		point = InPoint;
 		gadgets = InGadgets;
-		changeAlert = 1;	// the HUD redraws the cards
 		finishStageOverWorld_1.clear();
 		finishStageOverWorld_1[1] = false;
 		for (int Level : InFinishedLevels) finishStageOverWorld_1[Level] = true;
+		OnProgressChanged.Broadcast();
+		OnCardsChanged.Broadcast();
 	}
 	void SetIsFinishStage(int idScene, bool isFinish)
 	{

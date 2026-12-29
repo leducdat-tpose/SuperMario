@@ -19,8 +19,9 @@ void CDataManager::ResetData()
 	gadgets.push_back(GADGET_NONE);
 	gadgets.push_back(GADGET_NONE);
 	gadgets.push_back(GADGET_NONE);
-	changeAlert = 0;
 	finishStageOverWorld_1[1] = false;
+	OnProgressChanged.Broadcast();
+	OnCardsChanged.Broadcast();
 }
 
 void CDataManager::GetData(int& id_world, int& coin, int& life, int& point, vector<int>& gadgets)
@@ -38,6 +39,7 @@ void CDataManager::SaveData(int coin, int life, int point, int time)
 	this->life = life;
 	this->point = point;
 	this->time = time;
+	OnProgressChanged.Broadcast();
 }
 
 void CDataManager::UpdateGadget(int index)
@@ -47,7 +49,7 @@ void CDataManager::UpdateGadget(int index)
 		if (gadgets[i] == GADGET_NONE)
 		{
 			gadgets[i] = index;
-			changeAlert = 1;
+			OnCardsChanged.Broadcast();
 			return;
 		}
 	}

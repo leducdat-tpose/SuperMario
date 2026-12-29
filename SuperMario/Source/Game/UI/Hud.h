@@ -9,7 +9,8 @@
 /*
 	AHud - the status bar: world, lives, points, coins, power meter, cards, time, and the pause
 	sign (moved from the legacy CPlayer, same behaviour). Counts the level time and kills the player
-	when it runs out.
+	when it runs out. The progress comes from CDataManager's OnProgressChanged and OnCardsChanged
+	(bound from BeginPlay to EndPlay), not from reading it every step.
 
 	Not ticked by the world: the scene updates it once per step after the world (UpdateHud, also
 	while paused) and draws it last, over everything, as before.
@@ -24,8 +25,13 @@ public:
 	void UpdateHud(float DeltaMs);
 	void Render() const override;
 
+protected:
+	void BeginPlay() override;
+	void EndPlay(EEndPlayReason Reason) override;
+
 private:
-	void UpdateIndex();
+	void OnProgressChanged();
+	void OnCardsChanged();
 
 	LPSPRITE Sprite = nullptr;
 	LPSPRITE PauseGameSprite = nullptr;
@@ -36,7 +42,6 @@ private:
 	int Life = 0;
 	int Point = 0;
 	int Time = 0;
-	int ChangeAlert = 0;
 	std::vector<int> GadgetsList;
 	std::vector<LPSPRITE> MarioSpeed;
 	std::vector<LPSPRITE> GadgetsSprite;

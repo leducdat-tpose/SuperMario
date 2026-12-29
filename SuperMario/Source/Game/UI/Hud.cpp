@@ -26,27 +26,42 @@ void AHud::Init()
 	PauseGameSprite = Sprites->Get(ID_SPRITE_PAUSE_GAME);
 	MarioSpeedSub = (float)(MARIO_RUNNING_SPEED - MARIO_WALKING_SPEED) / 8;
 	for (int i = 1; i < 9; i++) MarioSpeed.push_back(Sprites->Get(ID_SPRITE_MARIO_SPEED + i * 10));
-	UpdateIndex();
-	for (int i = 0; i < 3; i++) GadgetsSprite.push_back(Sprites->Get(ID_SPRITE_GADGET + GadgetsList[i]));
+	OnCardsChanged();	// also reads the progress
 }
 
-void AHud::UpdateIndex()
+void AHud::BeginPlay()
+{
+	AActor::BeginPlay();
+	CDataManager* Data = CDataManager::getInstance();
+	Data->OnProgressChanged.AddMember(this, &AHud::OnProgressChanged);
+	Data->OnCardsChanged.AddMember(this, &AHud::OnCardsChanged);
+	OnCardsChanged();	// anything that changed between Init and now
+}
+
+void AHud::EndPlay(EEndPlayReason Reason)
+{
+	CDataManager* Data = CDataManager::getInstance();
+	Data->OnProgressChanged.RemoveAll(this);
+	Data->OnCardsChanged.RemoveAll(this);
+	AActor::EndPlay(Reason);
+}
+
+void AHud::OnProgressChanged()
 {
 	CDataManager::getInstance()->GetData(IdWorld, Coin, Life, Point, GadgetsList);
-	ChangeAlert = CDataManager::getInstance()->changeAlert;
-	if (ChangeAlert == 1)
-	{
-		GadgetsSprite.clear();
-		for (int i = 0; i < 3; i++) GadgetsSprite.push_back(CSprites::GetInstance()->Get(ID_SPRITE_GADGET + GadgetsList[i]));
-		CDataManager::getInstance()->changeAlert = 0;
-	}
+}
+
+void AHud::OnCardsChanged()
+{
+	OnProgressChanged();
+	GadgetsSprite.clear();
+	for (int i = 0; i < 3; i++) GadgetsSprite.push_back(CSprites::GetInstance()->Get(ID_SPRITE_GADGET + GadgetsList[i]));
 }
 
 void AHud::UpdateHud(float DeltaMs)
 {
 	ULevel* Scene = ULevel::GetCurrent();
 	APlayerCharacter* Mario = Scene != nullptr ? Scene->GetPlayerCharacter() : nullptr;
-	UpdateIndex();
 	if (Mario != nullptr && Mario->GetState() != MARIO_STATE_DIE && Scene->GetGameMode()->CountsLevelTime() && UGameInstance::Get().GetIsPauseGame() == -1)
 		Time += (int)DeltaMs;
 	int RemainTime = DEFAULT_TIME_PLAY - Time / CLOCKS_PER_SEC;
