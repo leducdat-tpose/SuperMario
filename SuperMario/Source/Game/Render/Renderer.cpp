@@ -327,7 +327,6 @@ LPTEXTURE FRenderer::LoadTexture(LPCWSTR texturePath)
 	return new CTexture(tex, gSpriteTextureRV);
 }
 
-// Never runs (the instance is never freed, like the legacy CGame); kept as the release list.
 void FRenderer::StartFadeIn(float DurationMs)
 {
 	if (!bFadeEnabled || DurationMs <= 0) return;
@@ -371,6 +370,7 @@ void FRenderer::DrawFade()
 	Draw(backBufferWidth / 2.0f, backBufferHeight / 2.0f, FadeTexture, nullptr, Alpha, backBufferWidth + 2, backBufferHeight + 2);
 }
 
+// Never runs (the instance is never freed, like the legacy CGame); kept as the release list.
 FRenderer::~FRenderer()
 {
 	delete FadeTexture;

@@ -2,7 +2,7 @@
 
 File này dành cho agent tiếp quản. Đọc hết trước khi sửa code. Kế hoạch đầy đủ ở [REFACTOR_PLAN.md](REFACTOR_PLAN.md); file này nói **đang ở đâu, làm thế nào, và làm gì tiếp**.
 
-Cập nhật: 2026-12-28, HEAD `bd56a6e` trên branch làm việc `refactor/phase-3` (`origin/master` ở `99fd993`).
+Cập nhật: 2026-12-29, branch làm việc `refactor/phase-3` (`origin/master` ở `31379e1`; phần âm thanh và fade chưa push).
 
 ---
 
@@ -30,9 +30,10 @@ python Tools\Automation\run_tests.py
 
 - Game chạy với thư mục làm việc `SuperMario/`.
 - **Thêm / xoá file .cpp/.h** → chạy `python Tools/Project/sync_project.py` để đồng bộ `.vcxproj` (giữ nguyên `/w14263` trong AdditionalOptions — cảnh báo hàm che hàm virtual, rất hữu ích khi port).
-- `run_tests.py`: selftest engine (98 check) + 26 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
+- `run_tests.py`: selftest engine (137 check) + 26 script (record → replay) so với `Tools/Automation/golden/*.state`; fail nếu log có `[ERROR]`. Mặc định chạy nền (`--hidden`). Tuỳ chọn: `--update`, `--config Release --twice`, `--verbose`, `--show`. Debug mất ~95 s.
 - **Không build lại trong lúc test đang chạy nền** (thay exe giữa chừng → kết quả sai).
-- Trạng thái cuối đã kiểm: Debug 27/27 và Release `--twice` 27/27 tại `bd56a6e`. Selftest: 98 check engine (test parity CCollision đã xoá cùng CCollision).
+- Trạng thái cuối đã kiểm: Debug 27/27, selftest 137 check (Phase 7). Release `--twice` kiểm lần cuối tại `bd56a6e`.
+- **Cờ dòng lệnh của Phase 7** (chạy automation mặc định tắt hết, để test không phụ thuộc máy): `--save-game <file>`, `--input-ini <file>`, `--sound`, `--fade`; chơi thường: `--mute`. Chơi thường (không script, không `--record` / `--statelog`) mới đọc `Saved/SaveGame.json` và `Content/Config/Input.ini`.
 
 ### Đọc golden
 
@@ -67,10 +68,11 @@ Cơ chế quan trọng:
 
 ## 5. Đã xong gần đây
 
-`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*` · Phase 4: `b6bbab9` `APawn`/`ACharacter`/`APlayerCharacter` (log đổi tên `Mario` → `PlayerCharacter`) · `3d03ecc` `UPowerForm` · `0c82627` `UPlayerFlightComponent` · `457669d` GameMode xử lý chết · Phase 5: `0add7d6` `Cast<T>`, `ApplyDamage` · `9512d82` base class actor · `0850baa` dọn `Legacy/` · Phase 6: `897e0ab` bảng va chạm tile · `bde0e0a` `[OBJECTS]` theo tên class · `f75493c` `[LEVEL]` + đích của ống · `2a2174f` `[GAMEMODE]` · `9e32d64` `OpenLevel` · `d632d35` world theo order key · `fa76a2f` tách `CGame` · `bd56a6e` `ULevel`, bỏ `CScene`. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
+`ff26e61` AMario · `3058a0a` AEffects/FEffectPool · `b472a91` world map + menu game over · `d5eacbc` AHud · `ff989b9` xoá cầu nối legacy (golden giống từng byte) · `11ec53e` input/controller · `eb4623d` pipeline animation · `a3b0459` `UFlipbookComponent`, bỏ 122 macro `ID_ANI_*` · Phase 4: `b6bbab9` `APawn`/`ACharacter`/`APlayerCharacter` (log đổi tên `Mario` → `PlayerCharacter`) · `3d03ecc` `UPowerForm` · `0c82627` `UPlayerFlightComponent` · `457669d` GameMode xử lý chết · Phase 5: `0add7d6` `Cast<T>`, `ApplyDamage` · `9512d82` base class actor · `0850baa` dọn `Legacy/` · Phase 6: `897e0ab` bảng va chạm tile · `bde0e0a` `[OBJECTS]` theo tên class · `f75493c` `[LEVEL]` + đích của ống · `2a2174f` `[GAMEMODE]` · `9e32d64` `OpenLevel` · `d632d35` world theo order key · `fa76a2f` tách `CGame` · `bd56a6e` `ULevel`, bỏ `CScene` · `a43f965` sửa bàn phím không nhận handle cửa sổ sau khi tách `CGame` · Phase 7: `9d05265` save game · `1320489` `Input.ini` · `a5b4138` XInput · `e1d9265` HUD qua delegate · `e3604ac` / `31379e1` sửa theo review (hành động nhiều phím, tay cầm khi DirectInput hỏng, ghi save an toàn) · `7ecff27` / `5c47e1e` âm thanh XAudio2 · `1e353e1` fade-in. Mọi bước: golden giống từng byte, ảnh giống từng pixel.
 
 ## 6. Việc tiếp theo
 
+0. Phase 7 còn lại: overlay pause / game over trong HUD; tách `UPlatformerGameInstance` / `APlatformerGameState` khỏi `CDataManager`. Người dùng cần thử bằng tay: bàn phím thật, tay cầm thật, nghe âm thanh (agent không làm được).
 1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
 2. Phase 6 — còn lại: `AWorldMapNode` thay `CPath`; bước 2 tuỳ chọn (Tiled).
 3. Phase 5 — còn lại: volume (`AKillVolume` thay `y > 624`, `ACameraBoundsVolume` thay số cứng của camera) làm cùng Phase 6; `UWingComponent` (cánh của paragoomba / parakoopa); không đổi tên class sang tên chung (chỉ làm đổi tên log).
@@ -89,3 +91,7 @@ Cơ chế quan trọng:
 - Script automation nhạy với vị trí/thời gian (`wait`, `place`); khi một script không còn đi qua nhánh cần thiết thì `expect_coverage` báo — chỉnh script chứ đừng xoá kiểm tra.
 - Check `IsBoxOf` trong một số actor là code chết (box không blocking) — giữ để giống code cũ, không phải bug.
 - Lá (`ASuperLeaf`) cố ý giữ bug cũ: chạm đất thì chìm qua sàn (có coverage `SuperLeaf.Landed`).
+- `UGameInstance::Load` mở màn đầu tiên ngay lập tức: thứ gì màn cần (save, `Input.ini`) phải nạp trước nó.
+- Handler của action có thể gửi thêm sự kiện phím (bỏ pause phát lại các lần nhả phím): không giữ iterator qua lúc dispatch.
+- Text của D3DX font được gom tới `End()` của sprite batch: vẽ gì đè lên text thì phải `Flush()` trước.
+- `sed -i` trong Git Bash có thể bỏ CR của file CRLF: sửa file bằng Python (`newline=''`).
