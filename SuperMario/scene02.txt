@@ -32,6 +32,9 @@ killY	440
 
 [OBJECTS]
 # class	x	y	extra fields per class
+PiranhaPlantNoShoot	664	314	1
+PiranhaPlant	888	346	1
+PiranhaPlant	2600	346	1
 StaticGeometry	0	0
 Player	48	352	1
 Brick	-8	0
@@ -65,12 +68,10 @@ Coin	160	288
 Coin	176	288
 Coin	192	288
 Goomba	304	360	1
-PiranhaPlantNoShoot	664	314	1
 Coin	592	272
 Coin	608	272
 Coin	624	272
 Goomba	832	360	1
-PiranhaPlant	888	346	1
 Coin	1008	288
 Coin	1024	288
 Coin	1040	288
@@ -99,12 +100,11 @@ Coin	2192	240
 Coin	2368	288
 Coin	2384	288
 ParaGoomba	2496	360	1
-PiranhaPlant	2600	346	1
 Koopas	2720	360	1
 Coin	2656	288
 Coin	2672	288
 Coin	2688	288
 RandomGadget	3104	320
-Portal	3160	352	3176	384	0
+Portal	3168	368	3184	400	0
 Hud	150	185
 SceneFadeIn	150	89

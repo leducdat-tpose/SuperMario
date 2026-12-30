@@ -45,8 +45,9 @@ def world_map_route(scene_path):
     level = next((name for name, f in scenes.items() if f == os.path.basename(scene_path)), None)
     if level is None or "WorldMap" not in scenes:
         raise SystemExit("%s is not a level of mario-sample.txt" % scene_path)
-    nodes = [([int(v) for v in n[3:7]], n[7]) for sec, n in _sections(os.path.join(GAME_DIR, scenes["WorldMap"]))
-             if sec == "[PATHOVERWORLD]" and len(n) >= 8]
+    # By the node's id field, as ULevel::GetCurrentPath; a move adds its offset to the current id.
+    nodes = {int(n[0]): ([int(v) for v in n[3:7]], n[7]) for sec, n in _sections(os.path.join(GAME_DIR, scenes["WorldMap"]))
+             if sec == "[PATHOVERWORLD]" and len(n) >= 8}
     seen, queue = {0: []}, [0]
     while queue:
         i = queue.pop(0)
@@ -54,7 +55,7 @@ def world_map_route(scene_path):
             return seen[i]
         for key, step in zip(DIRECTION_KEYS, nodes[i][0]):
             j = i + step
-            if step and 0 <= j < len(nodes) and j not in seen:
+            if step and j in nodes and j not in seen:
                 seen[j] = seen[i] + [key]
                 queue.append(j)
     raise SystemExit("no world map route to %s" % level)

@@ -30,11 +30,13 @@ PIPE_BODY = (11, 12)
 BLOCK = 97                                         # a solid blue block
 PINK = (13, 14, 15)                                # one-way floating platforms
 GREEN = (31, 32, 33)
-CLOUD = 24
+CLOUD = (26, 27)                                   # a cloud with no collision role (24 is solid)
 
 height = [None] * COLS          # terrain height per column (None: a pit)
 tiles = [[SKY] * COLS for _ in range(ROWS)]
 objects = []                    # (class, x, y, extra...)
+plants = []                     # listed before StaticGeometry, like level 1: the pipe tiles then
+                                # get a later order key and are drawn over a sunk plant
 
 
 def ground(c0, c1, h):
@@ -68,7 +70,7 @@ def pipe(c, h, plant=None):
         pair = PIPE_TOP if i == h - 1 else PIPE_BODY
         tiles[r][c], tiles[r][c + 1] = pair
     if plant:
-        objects.append((plant, c * 16 + 8, (base - h) * 16 + 10, 1))
+        plants.append((plant, c * 16 + 8, (base - h) * 16 + 10, 1))
 
 
 def floating(c0, c1, r, kind):
@@ -150,10 +152,13 @@ obj("RandomGadget", 194, 20)
 # their own into it, and it opens the next level (the world map), as in level 1.
 for r in range(0, BASE):
     tiles[r][199] = BLOCK
-objects.append(("Portal", 199 * 16 - 24, surface_y(198) - 24, 199 * 16 - 8, surface_y(198) + 8, 0))
+# Portal X Y R B: the game centres the box on X,Y with size (R-X, B-Y); this one is 16x32 against
+# the wall, its bottom 8 px below the ground's top (as in level 1).
+objects.append(("Portal", 199 * 16 - 16, surface_y(198) - 8, 199 * 16, surface_y(198) + 24, 0))
 # Clouds, for the look only.
-for c, r in ((8, 9), (30, 6), (57, 10), (84, 7), (115, 9), (142, 6), (172, 8), (190, 10)):
-    tiles[r][c] = CLOUD
+# Rows 14-15: the camera shows rows 14 and below unless the player climbs (cameraFollowUp).
+for c, r in ((6, 15), (25, 14), (58, 15), (92, 14), (122, 15), (152, 14), (174, 15), (188, 14)):
+    tiles[r][c], tiles[r][c + 1] = CLOUD
 
 
 def build_terrain():
@@ -162,7 +167,7 @@ def build_terrain():
         if h is None:
             continue
         for r in range(top_row(c), ROWS):
-            if tiles[r][c] not in (SKY, CLOUD):
+            if tiles[r][c] != SKY and tiles[r][c] not in CLOUD:
                 continue        # a pipe or a block already there
             tiles[r][c] = FILL
 
@@ -219,6 +224,7 @@ def write():
         "",
         "[OBJECTS]",
         "# class\tx\ty\textra fields per class",
+    ] + ["\t".join(str(v) for v in o) for o in plants] + [
         "StaticGeometry\t0\t0",
         "Player\t48\t%d\t1" % (BASE * 16 - 8 - 24),
     ] + left_wall + ["\t".join(str(v) for v in o) for o in objects] + [
