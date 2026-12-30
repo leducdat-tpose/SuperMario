@@ -1,0 +1,90 @@
+{
+ "character": "Hopper",
+ "textures": {
+  "50": "textures/enemies2.png"
+ },
+ "sprites": [
+  {
+   "id": 200001,
+   "texture": 50,
+   "rect": [
+    0,
+    0,
+    15,
+    15
+   ]
+  },
+  {
+   "id": 200002,
+   "texture": 50,
+   "rect": [
+    16,
+    0,
+    31,
+    15
+   ]
+  },
+  {
+   "id": 200003,
+   "texture": 50,
+   "rect": [
+    32,
+    0,
+    47,
+    15
+   ]
+  },
+  {
+   "id": 200004,
+   "texture": 50,
+   "rect": [
+    48,
+    0,
+    63,
+    15
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Idle",
+   "legacyId": 40000,
+   "frames": [
+    [
+     200001,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "Jump",
+   "legacyId": 40001,
+   "frames": [
+    [
+     200002,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "Squash",
+   "legacyId": 40002,
+   "frames": [
+    [
+     200003,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "KnockedOut",
+   "legacyId": 40003,
+   "frames": [
+    [
+     200004,
+     100
+    ]
+   ]
+  }
+ ]
+}

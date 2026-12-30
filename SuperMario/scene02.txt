@@ -20,6 +20,9 @@ Content/Flipbooks/Effects
 Content/Flipbooks/WorldMap
 Content/Flipbooks/Hud
 Content/Flipbooks/RandomGadget
+Content/Flipbooks/Hopper
+Content/Flipbooks/Spiker
+Content/Flipbooks/Buzzer
 
 #filePath	mapWidth	mapHeight	tileWidth	tileHeight	texID	texWidth	texHeight	collision
 [TILEMAP]
@@ -68,6 +71,7 @@ Coin	160	288
 Coin	176	288
 Coin	192	288
 Goomba	304	360	1
+Spiker	592	312	1
 Coin	592	272
 Coin	608	272
 Coin	624	272
@@ -78,6 +82,7 @@ Coin	1040	288
 Coin	1088	256
 Coin	1104	256
 Coin	1120	256
+Buzzer	1064	208	40	-1
 Brick	1248	320
 Brick	1264	320
 Brick	1280	320
@@ -91,7 +96,8 @@ Coin	1296	272
 Coin	1312	272
 Coin	1328	272
 Koopas	1424	360	1
-Goomba	1776	296	1
+Hopper	1488	360
+Spiker	1776	296	-1
 Goomba	1952	360	1
 Coin	2144	240
 Coin	2160	240
@@ -99,8 +105,10 @@ Coin	2176	240
 Coin	2192	240
 Coin	2368	288
 Coin	2384	288
+Buzzer	2344	272	32	1
 ParaGoomba	2496	360	1
 Koopas	2720	360	1
+Hopper	2800	360
 Coin	2656	288
 Coin	2672	288
 Coin	2688	288

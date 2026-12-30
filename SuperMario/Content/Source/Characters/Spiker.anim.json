@@ -1,0 +1,98 @@
+{
+ "character": "Spiker",
+ "textures": {
+  "50": "textures/enemies2.png"
+ },
+ "sprites": [
+  {
+   "id": 201001,
+   "texture": 50,
+   "rect": [
+    0,
+    16,
+    15,
+    31
+   ]
+  },
+  {
+   "id": 201002,
+   "texture": 50,
+   "rect": [
+    16,
+    16,
+    31,
+    31
+   ]
+  },
+  {
+   "id": 201003,
+   "texture": 50,
+   "rect": [
+    32,
+    16,
+    47,
+    31
+   ]
+  },
+  {
+   "id": 201004,
+   "texture": 50,
+   "rect": [
+    48,
+    16,
+    63,
+    31
+   ]
+  },
+  {
+   "id": 201005,
+   "texture": 50,
+   "rect": [
+    64,
+    16,
+    79,
+    31
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "WalkingLeft",
+   "legacyId": 40100,
+   "frames": [
+    [
+     201001,
+     150
+    ],
+    [
+     201002,
+     150
+    ]
+   ]
+  },
+  {
+   "name": "WalkingRight",
+   "legacyId": 40101,
+   "frames": [
+    [
+     201003,
+     150
+    ],
+    [
+     201004,
+     150
+    ]
+   ]
+  },
+  {
+   "name": "KnockedOut",
+   "legacyId": 40102,
+   "frames": [
+    [
+     201005,
+     100
+    ]
+   ]
+  }
+ ]
+}

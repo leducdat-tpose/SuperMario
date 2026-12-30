@@ -19,3 +19,4 @@ height	240
 20	textures\misc.png
 30	textures\scene_1_texture.png
 40	textures\maps.png
+50	textures\enemies2.png

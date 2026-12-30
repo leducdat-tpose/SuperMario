@@ -20,6 +20,9 @@
 #include "Portal.h"
 #include "Coin.h"
 #include "Goomba.h"
+#include "Hopper.h"
+#include "Spiker.h"
+#include "Buzzer.h"
 #include "Mushroom.h"
 #include "Platform.h"
 #include "LuckyBox.h"
@@ -226,6 +229,16 @@ const FActorClassRegistry& ULevel::GetObjectClasses()
 		DebugOut(L"[INFO] Player object has been created!\n");
 	});
 	Classes.Register("Goomba", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(false); });
+	// The game's own enemies: Hopper X Y; Spiker X Y direction(-1/1); Buzzer X Y range direction.
+	Classes.Register("Hopper", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AHopper>(FVector2D(X, Y))->Init(); });
+	Classes.Register("Spiker", [](ULevel& S, float X, float Y, FFields F)
+	{
+		S.world->SpawnActor<ASpiker>(FVector2D(X, Y))->Init(F.size() > 3 ? atoi(F[3].c_str()) : -1);
+	});
+	Classes.Register("Buzzer", [](ULevel& S, float X, float Y, FFields F)
+	{
+		S.world->SpawnActor<ABuzzer>(FVector2D(X, Y))->Init(F.size() > 3 ? (float)atof(F[3].c_str()) : 48.0f, F.size() > 4 ? atoi(F[4].c_str()) : -1);
+	});
 	Classes.Register("ParaGoomba", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AGoomba>(FVector2D(X, Y))->Init(true); });
 	// The koopa's sensor takes the next id.
 	Classes.Register("Koopas", [](ULevel& S, float X, float Y, FFields) { S.world->SpawnActor<AKoopas>(FVector2D(X, Y))->Init(false); });

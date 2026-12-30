@@ -207,6 +207,9 @@
     <ClInclude Include="Source\Game\Effects\Effects.h">
       <Filter>Source\Game\Effects</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Enemies\Buzzer.h">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Enemies\CheckFall.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
@@ -216,10 +219,16 @@
     <ClInclude Include="Source\Game\Enemies\Goomba.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\Enemies\Hopper.h">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\Enemies\Koopas.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Enemies\PiranhaPlant.h">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Enemies\Spiker.h">
       <Filter>Source\Game\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Gameplay\ActorClassRegistry.h">
@@ -437,6 +446,9 @@
     <ClCompile Include="Source\Game\Effects\Effects.cpp">
       <Filter>Source\Game\Effects</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Enemies\Buzzer.cpp">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Enemies\CheckFall.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
@@ -446,10 +458,16 @@
     <ClCompile Include="Source\Game\Enemies\Goomba.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Enemies\Hopper.cpp">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Enemies\Koopas.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Enemies\PiranhaPlant.cpp">
+      <Filter>Source\Game\Enemies</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Enemies\Spiker.cpp">
       <Filter>Source\Game\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Gameplay\GameInstance.cpp">

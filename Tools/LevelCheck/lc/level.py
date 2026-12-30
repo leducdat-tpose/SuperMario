@@ -43,7 +43,8 @@ SOLID_OBJECTS = {
 # Not solid: the hidden button (its box is off until a brick reveals it) and the teleport, a
 # non-blocking trigger (sitting on it moves the player; ATeleport bBlocking = false).
 BUMPABLE = {"LuckyBox", "LuckyBoxMushroom", "Brick", "GoldBrick"}
-ENEMIES = {"Goomba", "ParaGoomba", "Koopas", "ParaKoopas", "PiranhaPlant", "PiranhaPlantNoShoot"}
+ENEMIES = {"Goomba", "ParaGoomba", "Koopas", "ParaKoopas", "PiranhaPlant", "PiranhaPlantNoShoot",
+           "Hopper", "Spiker", "Buzzer"}
 
 
 @dataclass

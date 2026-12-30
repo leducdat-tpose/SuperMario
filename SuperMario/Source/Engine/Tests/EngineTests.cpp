@@ -468,6 +468,26 @@ namespace
 		CHECK(OneWay.AcceptsHit(0, -1) && !OneWay.AcceptsHit(0, 1) && !OneWay.AcceptsHit(1, 0));
 	}
 
+	void TestBlockingOverlap()
+	{
+		UBoxComponent Ground;
+		Ground.bBlocking = true;
+		Ground.BoxSize = FVector2D(32, 16);
+		Ground.SetWorldLocation(FVector2D(16, 8));		// 0..32 x 0..16
+		UBoxComponent Coin;		// not blocking
+		Coin.bBlocking = false;
+		Coin.BoxSize = FVector2D(16, 16);
+		Coin.SetWorldLocation(FVector2D(48, 8));
+		std::vector<ICollider*> Targets = { &Ground, &Coin };
+		auto Probe = [](float X, float Y) { return FBox2D(FVector2D(X - 1, Y), FVector2D(X + 1, Y + 4)); };
+		CHECK(FCollisionSystem::AnyBlockingOverlap(Probe(10, 0), Targets));		// on the ground
+		CHECK(!FCollisionSystem::AnyBlockingOverlap(Probe(40, 0), Targets));	// past its end (the coin does not count)
+		CHECK(!FCollisionSystem::AnyBlockingOverlap(Probe(33, 0), Targets));	// touching the edge only
+		CHECK(!FCollisionSystem::AnyBlockingOverlap(Probe(10, 0), Targets, &Ground));
+		Ground.bCollisionEnabled = false;
+		CHECK(!FCollisionSystem::AnyBlockingOverlap(Probe(10, 0), Targets));
+	}
+
 	// The interleaved step (BeginStep / TickActor / EnterPendingSpawns / EndStep): an actor entering
 	// during the step ticks in it but is not a collision target until the next step.
 	class ABoxActor : public AActor
@@ -602,6 +622,7 @@ int RunEngineTests(FILE* Out)
 	TestBox();
 	TestLegacyBox();
 	TestEdgeBox();
+	TestBlockingOverlap();
 	TestDelegates();
 	TestTimers();
 	TestWorldLifecycle();

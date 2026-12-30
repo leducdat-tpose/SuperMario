@@ -54,6 +54,10 @@ python Tools\Automation\run_tests.py
   - Kiểm tra: `level_check.py SuperMario/scene02.txt --verify` PASS (đường 983 frame, 26/26 xu tới được, mọi hộp của màn đánh được). Test hồi quy `Tools/Automation/level2_run.txt` là đường đi đó + về bản đồ (`expect_coverage Mario.Portal`); đổi màn thì sinh lại bằng công cụ kiểm tra rồi `run_tests.py level2_run --update`.
   - Công cụ kiểm tra giờ tự tìm đường trên bản đồ thế giới tới màn cần kiểm (BFS trên `[PATHOVERWORLD]` của `sceneintro.txt`), không còn cố định cho màn 1.
   - Chưa kiểm: chơi có kẻ địch (công cụ xoá kẻ địch); vị trí kẻ địch đặt ở chỗ rộng, nên người chơi thử bằng tay.
+- **Kẻ địch riêng của game** (`Source/Game/Enemies/Hopper|Spiker|Buzzer`), hình tự vẽ (`Tools/Art/draw_enemies2.py` vẽ từ bảng ký tự → `textures/enemies2.png`, texture id 50, và `Content/Source/Characters/<Tên>.anim.json`; rồi `python Tools/Animation/anim.py build`). Không dùng art bên ngoài.
+  - `Hopper X Y`: đứng chờ 900ms, nhảy về phía người chơi khi người chơi cách dưới 176px; dẫm thì bẹp. `Spiker X Y dir`: bò chậm, quay đầu ở tường **và ở mép đất** (nhìn trước chân bằng `FCollisionSystem::AnyBlockingOverlap`, hàm mới của engine, có selftest); dẫm thì bị gai (người chơi bị bật lên và mất dạng), chỉ đuôi / mai rùa trượt mới hạ được. `Buzzer X Y range dir`: bay qua lại hình sóng, xuyên địa hình; đường bay là hàm của thời gian từ lúc spawn (không trôi); dẫm, đuôi hay mai đều hạ được.
+  - Quyết định: hình bị hạ (KnockedOut) là bản lộn ngược vẽ sẵn trong texture, vì renderer không lật sprite; Spiker có bản đi trái / phải. Kẻ địch (cũ và mới) chỉ chạy khi gần khung hình; Buzzer khi bắt đầu chạy sẽ nhảy tới đúng chỗ trên đường bay của nó (ở ngoài màn hình nên không thấy).
+  - Màn 2 có 2 con mỗi loại. Test `enemies_new.txt` (sinh bởi `Tools/Automation/make_enemies_new.py`): Spiker quay ở tường / mép, dẫm Hopper, Hopper nhảy rồi đánh trúng, gai Spiker, dẫm Buzzer, Buzzer đâm vào, đuôi hạ Spiker. Chưa test: mai rùa hạ kẻ địch mới, chạm cạnh Spiker. Chưa ai chơi thử màn 2 có kẻ địch bằng tay.
 - **Cờ dòng lệnh của Phase 7** (chạy automation mặc định tắt hết, để test không phụ thuộc máy): `--save-game <file>`, `--input-ini <file>`, `--sound`, `--fade`, `--overlay` (lớp tối khi pause / game over); chơi thường: `--mute`. Chơi thường (không script, không `--record` / `--statelog`) mới đọc `Saved/SaveGame.json` và `Content/Config/Input.ini`.
 
 ### Đọc golden
@@ -93,7 +97,7 @@ Cơ chế quan trọng:
 
 ## 6. Việc tiếp theo
 
-0. Màn và kẻ địch mới của riêng game (người dùng duyệt ngày 2026-12-29; không dựa trên bố cục màn của game gốc): xong công cụ kiểm tra màn (`Tools/LevelCheck`) và màn 2 "Canyon Run" (có test `level2_run`). Tiếp: 2–3 kẻ địch mới (hành vi riêng, art CC0 hoặc tự vẽ; hỏi trước khi tải file), sau đó tuỳ chọn bộ sinh màn đi qua cùng bộ kiểm tra. Mở rộng mô hình: dạng lớn + ngồi vào ống, đuôi.
+0. Màn và kẻ địch mới của riêng game (người dùng duyệt ngày 2026-12-29; không dựa trên bố cục màn của game gốc): xong công cụ kiểm tra màn (`Tools/LevelCheck`) màn 2 "Canyon Run" (test `level2_run`) và 3 kẻ địch mới Hopper / Spiker / Buzzer (test `enemies_new`). Tiếp: tuỳ chọn bộ sinh màn đi qua cùng bộ kiểm tra. Mở rộng mô hình: dạng lớn + ngồi vào ống, đuôi.
 0. Phase 7 xong. Người dùng cần thử bằng tay: bàn phím thật, tay cầm thật, nghe âm thanh (agent không làm được).
 1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
 2. Phase 6 — còn lại: `AWorldMapNode` thay `CPath`; bước 2 tuỳ chọn (Tiled).

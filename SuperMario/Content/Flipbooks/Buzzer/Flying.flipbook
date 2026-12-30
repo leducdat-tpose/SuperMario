@@ -1,0 +1,1 @@
+{"name": "Buzzer/Flying", "legacyId": 40200, "frames": [{"sprite": 202001, "texture": 50, "rect": [0, 32, 15, 47], "ms": 80}, {"sprite": 202002, "texture": 50, "rect": [16, 32, 31, 47], "ms": 80}]}

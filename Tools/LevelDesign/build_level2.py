@@ -102,6 +102,7 @@ ground(32, 33, 1)
 ground(34, 35, 2)
 ground(36, 45, 3)
 pipe(41, 2, "PiranhaPlantNoShoot")
+objects.append(("Spiker", 37 * 16, surface_y(37) - 16, 1))   # guards the plateau, turns at its edge
 coins(37, 39, 17)
 # C. Down again; a field of pipes, a Goomba between them.
 ground(46, 60, 0)
@@ -113,19 +114,21 @@ floating(63, 65, 20, PINK)
 floating(68, 70, 18, PINK)
 coins(63, 65, 18)
 coins(68, 70, 16)
+objects.append(("Buzzer", 66 * 16 + 8, 13 * 16, 40, -1))     # high over the gap: stomp it or ignore it
 # E. Bricks with a hidden mushroom, a Koopa on the ground.
 ground(73, 95, 0)
 for c in range(78, 85):
     obj("LuckyBoxMushroom" if c == 81 else "Brick", c, 20)
 coins(79, 83, 17)
 walker("Koopas", 89)
+objects.append(("Hopper", 93 * 16, surface_y(93) - 16))
 # F. A 4-tile pit, then hills: up two steps, down two steps.
 ground(100, 105, 0)
 ground(106, 109, 2)
 ground(110, 113, 4)
 ground(114, 117, 2)
 ground(118, 140, 0)
-walker("Goomba", 111)
+objects.append(("Spiker", 111 * 16, surface_y(111) - 16, -1))  # on the hill top: jump over it
 walker("Goomba", 122)
 # G. An optional climb on green platforms above the ground, with coins on top.
 floating(128, 131, 20, GREEN)
@@ -135,11 +138,13 @@ coins(134, 137, 15)
 ground(144, 145, 2)
 ground(148, 149, 3)
 coins(148, 149, 18)
+objects.append(("Buzzer", 146 * 16 + 8, 17 * 16, 32, 1))     # in the way between the pillars: time the jump
 # I. Ground with a tall pipe, a ParaGoomba and a Koopa.
 ground(151, 177, 0)
 walker("ParaGoomba", 156)
 pipe(162, 3, "PiranhaPlant")
 walker("Koopas", 170)
+objects.append(("Hopper", 175 * 16, surface_y(175) - 16))
 blocks(166, 168, 20)
 coins(166, 168, 18)
 # J. A block staircase to the goal.
@@ -211,7 +216,8 @@ def write():
         "[ASSETS]",
     ] + ["Content/Flipbooks/" + a for a in (
         "Mario", "Brick", "Coin", "Goomba", "Cloud", "Mushroom", "Koopas", "LuckyBox", "PiranhaPlant",
-        "FireBall", "SuperLeaf", "HiddenButton", "Effects", "WorldMap", "Hud", "RandomGadget")] + [
+        "FireBall", "SuperLeaf", "HiddenButton", "Effects", "WorldMap", "Hud", "RandomGadget",
+        "Hopper", "Spiker", "Buzzer")] + [
         "",
         "#filePath\tmapWidth\tmapHeight\ttileWidth\ttileHeight\ttexID\ttexWidth\ttexHeight\tcollision",
         "[TILEMAP]",

@@ -75,6 +75,11 @@ public:
 	// Moves Source by its velocity for DeltaMs against Targets, resolving blocking hits.
 	static void Process(ICollisionSource& Source, float DeltaMs, const std::vector<ICollider*>& Targets);
 
+	// Whether a blocking collider that can be landed on (AcceptsHit from above) overlaps Probe,
+	// edges touching not counting; Ignore is skipped. A query for movers that look ahead (a
+	// walker that turns at the end of the ground).
+	static bool AnyBlockingOverlap(const FBox2D& Probe, const std::vector<ICollider*>& Targets, const ICollider* Ignore = nullptr);
+
 	// The sweep itself (moving box M by D against static box S). Time < 0 means no hit.
 	static void SweptAABB(const FBox2D& Moving, const FVector2D& Delta, const FBox2D& Static,
 		float& OutTime, float& OutNormalX, float& OutNormalY);

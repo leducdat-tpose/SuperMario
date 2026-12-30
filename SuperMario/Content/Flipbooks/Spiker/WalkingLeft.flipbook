@@ -1,0 +1,1 @@
+{"name": "Spiker/WalkingLeft", "legacyId": 40100, "frames": [{"sprite": 201001, "texture": 50, "rect": [0, 16, 15, 31], "ms": 150}, {"sprite": 201002, "texture": 50, "rect": [16, 16, 31, 31], "ms": 150}]}

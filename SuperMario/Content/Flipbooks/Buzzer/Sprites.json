@@ -1,0 +1,1 @@
+{"textures": {"50": "textures/enemies2.png"}, "sprites": [{"id": 202001, "texture": 50, "rect": [0, 32, 15, 47]}, {"id": 202002, "texture": 50, "rect": [16, 32, 31, 47]}, {"id": 202003, "texture": 50, "rect": [32, 32, 47, 47]}]}
