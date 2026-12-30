@@ -8,6 +8,7 @@ height	240
 1	scene01.txt	Level1
 2	sceneintro.txt	WorldMap
 3	scenetitle.txt	Title
+4	scene02.txt	Level2
 
 # id	file 
 [TEXTURES]

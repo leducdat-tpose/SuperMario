@@ -48,6 +48,12 @@ python Tools\Automation\run_tests.py
   - Chấm đạt bằng tín hiệu của game: script có `expect_coverage Mario.RandomGadget`, và không được chết hay đổi dạng trước đó. Đường đi bị cắt ngắn thì báo FAIL (đã thử).
   - Còn mở (theo review): mô hình dùng double; nếu một màn mới hay fail ở `--verify` vì đường đi sát mép thì giả lập float32, hoặc thử đường đi kế tiếp.
   - `HiddenButton` và `Teleport` không phải khối rắn (nút chỉ hiện khi gạch mở ra; ống là trigger không chặn). Lưu ý: role `platform-end-oneway` trong `tileset_1.collision` tạo platform **rắn** (`APlatform::Init(..., bInHard)`), ngược với comment trong file đó; công cụ làm theo code.
+- **Màn 2 "Canyon Run"** (`SuperMario/scene02.txt` + `scene02_map.txt`, tên `Level2`, scene id 4): bố cục tự thiết kế, không lấy từ map gốc; dùng tileset 1 và kẻ địch có sẵn. **Nguồn là `Tools/LevelDesign/build_level2.py`** (độ cao địa hình theo cột, ống, khối, đối tượng); hai file màn được sinh ra từ đó, sửa script rồi chạy lại, đừng sửa tay.
+  - Quyết định: đỉnh địa hình là một platform rắn (89/90/91), hai cạnh bên là tile `ground` (93/95) để bậc cao thành tường thật, ruột (94) chỉ để trang trí; script báo lỗi nếu một đỉnh chỉ rộng 1 ô. Cuối màn có tường khối xanh và một `Portal` như màn 1: sau đích Mario tự đi phải vào portal để về bản đồ thế giới (thiếu portal thì Mario kẹt ở tường).
+  - Bản đồ thế giới: nút 2 (Level1) nối phải sang nút 3 (126,20) rồi nút 4 (158,20) mở `Level2`, ô "2" trên hình. Chưa khoá theo việc xong màn 1 (game hiện không có cơ chế khoá).
+  - Kiểm tra: `level_check.py SuperMario/scene02.txt --verify` PASS (đường 983 frame, 26/26 xu tới được, mọi hộp của màn đánh được). Test hồi quy `Tools/Automation/level2_run.txt` là đường đi đó + về bản đồ (`expect_coverage Mario.Portal`); đổi màn thì sinh lại bằng công cụ kiểm tra rồi `run_tests.py level2_run --update`.
+  - Công cụ kiểm tra giờ tự tìm đường trên bản đồ thế giới tới màn cần kiểm (BFS trên `[PATHOVERWORLD]` của `sceneintro.txt`), không còn cố định cho màn 1.
+  - Chưa kiểm: chơi có kẻ địch (công cụ xoá kẻ địch); vị trí kẻ địch đặt ở chỗ rộng, nên người chơi thử bằng tay.
 - **Cờ dòng lệnh của Phase 7** (chạy automation mặc định tắt hết, để test không phụ thuộc máy): `--save-game <file>`, `--input-ini <file>`, `--sound`, `--fade`, `--overlay` (lớp tối khi pause / game over); chơi thường: `--mute`. Chơi thường (không script, không `--record` / `--statelog`) mới đọc `Saved/SaveGame.json` và `Content/Config/Input.ini`.
 
 ### Đọc golden
@@ -87,7 +93,7 @@ Cơ chế quan trọng:
 
 ## 6. Việc tiếp theo
 
-0. Màn và kẻ địch mới của riêng game (người dùng duyệt ngày 2026-12-29; không dựa trên bố cục màn của game gốc): xong công cụ kiểm tra màn (`Tools/LevelCheck`). Tiếp: một màn mới tự thiết kế có replay đi hết màn (thêm vào `run_tests.py`), rồi 2–3 kẻ địch mới (hành vi riêng, art CC0 hoặc tự vẽ; hỏi trước khi tải file), sau đó tuỳ chọn bộ sinh màn đi qua cùng bộ kiểm tra. Mở rộng mô hình: dạng lớn + ngồi vào ống, đuôi.
+0. Màn và kẻ địch mới của riêng game (người dùng duyệt ngày 2026-12-29; không dựa trên bố cục màn của game gốc): xong công cụ kiểm tra màn (`Tools/LevelCheck`) và màn 2 "Canyon Run" (có test `level2_run`). Tiếp: 2–3 kẻ địch mới (hành vi riêng, art CC0 hoặc tự vẽ; hỏi trước khi tải file), sau đó tuỳ chọn bộ sinh màn đi qua cùng bộ kiểm tra. Mở rộng mô hình: dạng lớn + ngồi vào ống, đuôi.
 0. Phase 7 xong. Người dùng cần thử bằng tay: bàn phím thật, tay cầm thật, nghe âm thanh (agent không làm được).
 1. Phần nhỏ còn lại của Phase 3: `USpriteComponent` cho sprite vẽ thẳng (cần đặt tên sprite trong `Sprites.json`); render queue theo `ERenderLayer` (đổi thứ tự vẽ → đổi hình có chủ ý); thông số movement đọc từ `Content/Config/Movement.ini`.
 2. Phase 6 — còn lại: `AWorldMapNode` thay `CPath`; bước 2 tuỳ chọn (Tiled).

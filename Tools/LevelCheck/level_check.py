@@ -114,7 +114,7 @@ def check(args):
     passed = path.goal_path is not None
     if args.verify and path.goal_path:
         scene_id = scene_id_of(args.scene)
-        text = game.script_for(path.goal_path)
+        text = game.script_for(path.goal_path, args.scene)
         code, script, state, log = game.run_script(text, OUT, name + "_path", args.config)
         ok, message = game.judge(lv, state, log, scene_id, {"small": 1, "big": 2}[args.form])
         report.append("in the game: %s - %s (script %s)" % ("PASS" if ok else "FAIL", message, os.path.relpath(script, ROOT)))
