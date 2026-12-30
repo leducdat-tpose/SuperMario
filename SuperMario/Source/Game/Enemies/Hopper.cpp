@@ -26,7 +26,7 @@ void AHopper::Tick(float DeltaMs)
 	unsigned long long Elapsed = FGameClock::NowMs() - StateStartMs;
 	if (State == HOPPER_STATE_SQUASHED && Elapsed > HOPPER_DIE_TIMEOUT) { Destroy(); return; }
 	if (State == HOPPER_STATE_KNOCKED_OUT && Elapsed > HOPPER_KNOCKED_OUT_TIMEOUT) { Destroy(); return; }
-	if (State == HOPPER_STATE_WAIT && Elapsed > HOPPER_WAIT_MS)
+	if (State == HOPPER_STATE_WAIT && bOnGround && Elapsed > HOPPER_WAIT_MS)
 	{
 		IPlayer* Player = ULevel::GetCurrentPlayer();
 		float PlayerX = 0, PlayerY = 0;
@@ -40,6 +40,7 @@ void AHopper::Tick(float DeltaMs)
 		}
 		else StateStartMs = FGameClock::NowMs();	// look again after another wait
 	}
+	bOnGround = false;
 	IntegrateVelocity(DeltaMs);
 	MoveAndCollide(DeltaMs);
 }
@@ -47,9 +48,30 @@ void AHopper::Tick(float DeltaMs)
 void AHopper::OnCollisionHit(const FHitResult& Hit)
 {
 	if (!Hit.Other->IsBlockingCollider()) return;
+	// The player's box blocks enemies (while they can be hurt), but it is not ground: landing on
+	// the player's head would otherwise leave the hopper riding it, as the player's own sweep can
+	// miss that contact (it sees the hopper's speed of the step before).
+	if (IPlayer* Player = FindRole<IPlayer>(Hit.Other))
+	{
+		// The player above it (coming down on it): a stomp, as if the player's sweep had seen it.
+		if (Hit.NormalY > 0)
+		{
+			FHitInfo Info;
+			Info.NormalY = -1;
+			Info.Time = Hit.Time;
+			OnStomped(Player, Info);
+		}
+		else if (State == HOPPER_STATE_JUMP || State == HOPPER_STATE_WAIT)
+		{
+			COVERAGE("Hopper.HitPlayer");
+			Player->DamagedMario();
+		}
+		return;
+	}
 	FVector2D& V = Velocity();
 	if (Hit.NormalY < 0)
 	{
+		bOnGround = true;
 		V = FVector2D(0.0f, 0.0f);
 		if (State == HOPPER_STATE_JUMP)
 		{

@@ -96,7 +96,6 @@ void FCollisionSystem::SweptAABB(const FBox2D& Moving, const FVector2D& Delta, c
 	}
 }
 
-// Port of CCollision::SweptAABB(objSrc, dt, objDest) + CCollisionEvent::WasCollided.
 bool FCollisionSystem::AnyBlockingOverlap(const FBox2D& Probe, const std::vector<ICollider*>& Targets, const ICollider* Ignore)
 {
 	for (ICollider* Target : Targets)
@@ -108,6 +107,7 @@ bool FCollisionSystem::AnyBlockingOverlap(const FBox2D& Probe, const std::vector
 	return false;
 }
 
+// Port of CCollision::SweptAABB(objSrc, dt, objDest) + CCollisionEvent::WasCollided.
 FCollisionSystem::FEvent FCollisionSystem::Sweep(const ICollisionSource& Source, float DeltaMs, ICollider* Target)
 {
 	FVector2D SourceVelocity = Source.GetCollisionVelocity();

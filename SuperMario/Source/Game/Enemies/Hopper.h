@@ -54,4 +54,5 @@ private:
 	void KnockOut(int Direction);
 
 	unsigned long long StateStartMs = 0;
+	bool bOnGround = false;	// stood on something last step (it only hops from the ground)
 };

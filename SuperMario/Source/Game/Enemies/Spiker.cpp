@@ -1,5 +1,7 @@
 #include "Spiker.h"
 
+#include <algorithm>
+
 #include "BoundingBoxDraw.h"
 #include "BoxComponent.h"
 #include "CollisionSystem.h"
@@ -9,6 +11,7 @@
 #include "GameClock.h"
 #include "Koopas.h"
 #include "PlayerTypes.h"
+#include "RoleLookup.h"
 #include "World.h"
 
 ASpiker::ASpiker() : AEnemyBase("Spiker")
@@ -38,6 +41,9 @@ bool ASpiker::HasGroundAhead() const
 	FBox2D Probe(FVector2D(FrontX - 1.0f, Body.Max.Y), FVector2D(FrontX + 1.0f, Body.Max.Y + SPIKER_PROBE_DEPTH));
 	std::vector<ICollider*> Targets;
 	GetWorld()->GatherColliders(Targets);
+	// The player's box blocks enemies but is not ground to walk onto.
+	Targets.erase(std::remove_if(Targets.begin(), Targets.end(),
+		[](ICollider* T) { return FindRole<IPlayer>(T) != nullptr; }), Targets.end());
 	return FCollisionSystem::AnyBlockingOverlap(Probe, Targets, Box);
 }
 
@@ -61,6 +67,24 @@ void ASpiker::Tick(float DeltaMs)
 void ASpiker::OnCollisionHit(const FHitResult& Hit)
 {
 	if (!Hit.Other->IsBlockingCollider()) return;
+	if (IPlayer* Player = FindRole<IPlayer>(Hit.Other))
+	{
+		// Walking (or falling) into the player hurts them; their box is not ground or a wall to it.
+		// The player coming down on it lands on its spikes (OnStomped).
+		if (Hit.NormalY > 0)
+		{
+			FHitInfo Info;
+			Info.NormalY = -1;
+			Info.Time = Hit.Time;
+			OnStomped(Player, Info);
+		}
+		else if (State == SPIKER_STATE_WALKING)
+		{
+			COVERAGE("Spiker.HitPlayer");
+			Player->DamagedMario();
+		}
+		return;
+	}
 	FVector2D& V = Velocity();
 	if (Hit.NormalY < 0) { V.Y = 0; bOnGround = true; }
 	else if (Hit.NormalY > 0) V.Y = 0;
@@ -87,7 +111,6 @@ void ASpiker::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 	COVERAGE("Mario.Spiker");
 	if (State != SPIKER_STATE_WALKING) return;
 	COVERAGE("Mario.Spiker.Spikes");
-	Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 	Player->DamagedMario();
 }
 

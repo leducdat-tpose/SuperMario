@@ -49,6 +49,7 @@ void ABuzzer::Tick(float DeltaMs)
 		MoveAndCollide(DeltaMs);	// cannot scan: moves freely
 		return;
 	}
+	if (DeltaMs <= 0) return;
 	float Ms = (float)(FGameClock::NowMs() - SpawnMs);
 	FVector2D Next = PathAt(Ms + DeltaMs);
 	// The velocity of this step (for the player's sweep against it and the state log).
@@ -79,7 +80,7 @@ void ABuzzer::OnStomped(IPlayer* Player, const FHitInfo& Hit)
 	COVERAGE("Mario.Buzzer");
 	if (State != BUZZER_STATE_FLYING) return;
 	COVERAGE("Mario.Buzzer.Stomp");
-	KnockOut(GetActorLocation().X);
+	KnockOut(Player->GetPlayerX());	// away from the player
 	Player->Deflect(-MARIO_JUMP_DEFLECT_SPEED);
 	FAudioSystem::Get().Play("Stomp");
 }

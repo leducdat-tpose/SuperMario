@@ -20,7 +20,7 @@
 	goomba, at the end of the ground (it looks a few px ahead of its front foot,
 	FCollisionSystem::AnyBlockingOverlap), so it guards a platform without falling off.
 
-	It cannot be stomped: landing on it hurts the player (and bounces them off), as does touching it.
+	It cannot be stomped: landing on it hurts the player, as does touching it or it walking into them.
 	Only the tail or a sliding shell knock it out. Roles: IStompable (for the player's contact),
 	IDamageable.
 */
